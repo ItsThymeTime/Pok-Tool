@@ -223,3 +223,458 @@ select.chipOn {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Not found ---------- */
+.notFound {
+  text-align: center;
+  padding: 32px 0;
+}
+
+.notFound h1 {
+  font-family: var(--font-ui);
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+
+.notFound p {
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+
+/* ---------- Entry ---------- */
+.pager {
+  display: flex;
+  gap: 12px;
+}
+
+.pager a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pager a:hover {
+  color: var(--accent);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.scan {
+  position: relative;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle at 50% 55%,
+    #fff 0 45%,
+    var(--accent-soft) 70%,
+    var(--screen-2)
+  );
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.scan .sprite,
+.scan .spriteMissing {
+  width: 78%;
+  height: 78%;
+  background: none;
+}
+
+.scan::before,
+.scan::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--accent);
+}
+
+.scan::before {
+  top: 10px;
+  left: 10px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.scan::after {
+  bottom: 10px;
+  right: 10px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.plate {
+  margin-top: 12px;
+  background: var(--ink);
+  color: var(--screen);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.plateNum {
+  font-family: var(--font-ui);
+  letter-spacing: 0.1em;
+  opacity: 0.75;
+  font-size: 13px;
+}
+
+.plateName {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.plateCat {
+  font-size: 14px;
+  opacity: 0.85;
+  margin-bottom: 8px;
+}
+
+.facts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fact {
+  flex: 1;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+.fact b {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.flavor {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.panel {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.panel h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.statHead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.hp {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.rankTag {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--screen);
+  padding: 3px 9px;
+  border-radius: 6px;
+  justify-self: start;
+}
+
+.attr {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 14px;
+}
+
+.attrName {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 13px;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #d5e2db;
+}
+
+.dotBase {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.dotMax {
+  border-color: var(--ink-soft);
+  background: repeating-linear-gradient(45deg, transparent 0 3px, var(--accent-soft) 3px 5px);
+}
+
+.attrVal {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.ability {
+  border-top: 1.5px dashed var(--line);
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.ability:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.ability summary {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+
+.ability p {
+  margin: 4px 0;
+  color: var(--ink-soft);
+}
+
+.ability a {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.tag {
+  margin-left: 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--highlight-ink);
+  background: var(--highlight);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+/* ---------- Evolution ---------- */
+.evo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.evoStage {
+  display: grid;
+  gap: 10px;
+}
+
+.evoNode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.evoMethod {
+  display: flex;
+  flex-direction: column;
+  max-width: 150px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-align: center;
+  border-top: 2px solid var(--ink);
+  padding-top: 4px;
+  position: relative;
+}
+
+.evo .evoMethod::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -7px;
+  border: 6px solid transparent;
+  border-left: 9px solid var(--ink);
+}
+
+.evoMon {
+  display: block;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  color: inherit;
+  text-decoration: none;
+  max-width: 110px;
+}
+
+.evoMon .sprite,
+.evoMon .spriteMissing {
+  display: block;
+  margin: 0 auto 2px;
+}
+
+.evoCurrent .sprite {
+  background: radial-gradient(
+    circle,
+    var(--accent-soft) 0 58%,
+    var(--accent) 59% 63%,
+    transparent 64%
+  );
+}
+
+.evoMissing {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.evoMissing li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.evoMissing .evoMethod {
+  flex-direction: row;
+  gap: 6px;
+  border: 0;
+  max-width: none;
+}
+
+.evoMissingName {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- Learnset ---------- */
+.learnset {
+  display: grid;
+  gap: 8px;
+}
+
+.learnRank {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.learnMoves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.move {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: inherit;
+  background: var(--screen);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 3px 8px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+.move i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--type);
+}
+
+@container (max-width: 600px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scan {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .learnRank {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .evo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .evoStage {
+    width: 100%;
+  }
+}

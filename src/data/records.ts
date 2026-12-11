@@ -5,8 +5,11 @@ import type { BuildWarning, EvolutionFamily } from './types.ts';
 /** pokemon/<file>.json: the dataset record plus its evolution family. */
 export type PokemonRecord = RawPokemon & { familyId: string };
 
-/** moves.json rows (the Foundry-only fields are stripped). */
-export type MoveRecord = Omit<RawMove, 'Attributes' | 'AddedEffects'>;
+/**
+ * moves.json rows. The build strips the Foundry-only `Attributes`/`AddedEffects`
+ * (optional in RawMove; `Omit` would erase the field types of a loose object).
+ */
+export type MoveRecord = RawMove;
 
 export type AbilityRecord = RawAbility;
 
@@ -22,3 +25,6 @@ export interface EvolutionsFile {
   /** Pokémon `_id` → family id. */
   familyOf: Record<string, string>;
 }
+
+/** One raw entry of a Pokémon's `Evolutions` list. */
+export type { RawEvolution as EvolutionRecord } from '../../scripts/data/schemas.ts';

@@ -1,5 +1,6 @@
 import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { DexLayout } from './dex/DexLayout';
+import { PokemonEntryScreen } from './dex/screens/PokemonEntryScreen';
 import { PokemonSearchScreen } from './dex/screens/PokemonSearchScreen';
 import { BoxScreen } from './screens/BoxScreen';
 import { DiceScreen } from './screens/DiceScreen';
@@ -19,7 +20,10 @@ export const routes: RouteObject[] = [
       {
         path: 'dex',
         element: <DexLayout />,
-        children: [{ index: true, element: <PokemonSearchScreen /> }],
+        children: [
+          { index: true, element: <PokemonSearchScreen /> },
+          { path: 'pokemon/:file', element: <PokemonEntryScreen /> },
+        ],
       },
       { path: 'box', element: <BoxScreen /> },
       { path: 'dice', element: <DiceScreen /> },
