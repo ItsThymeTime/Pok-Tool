@@ -1,8 +1,7 @@
 /* Design tokens from the approved Phase 0 mockups (docs/mockups/). */
 :root {
-  --shell: #d6332b;
+  --shell: #d2322a;
   --shell-dark: #a3221c;
-  --shell-light: #ef5a4f;
   --hinge: #7d1813;
   --lens: #2f9be8;
   --lens-ring: #f4f6f8;
@@ -20,6 +19,8 @@
   --highlight-ink: #3a2a00;
   --highlight-shadow: #b8901c;
   --page: #1b1d22;
+  /* The device's own labels (brand, buttons); text on the screen uses the two below. */
+  --font-device: 'Kdam Thmor Pro', system-ui, sans-serif;
   --font-ui: 'Chakra Petch', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   --radius: 14px;

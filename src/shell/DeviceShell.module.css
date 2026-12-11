@@ -21,7 +21,7 @@
     'top nav'
     'bezel bezel'
     'grille grille';
-  background: linear-gradient(160deg, var(--shell-light), var(--shell) 35%, var(--shell-dark));
+  background: var(--shell);
   border-radius: 28px;
   padding: 18px 18px 14px;
   box-shadow:
@@ -80,8 +80,9 @@
 }
 
 .brand {
-  font-family: var(--font-ui);
-  font-weight: 700;
+  font-family: var(--font-device);
+  /* Kdam Thmor Pro has a single weight. */
+  font-weight: 400;
   font-size: 22px;
   letter-spacing: 0.12em;
   color: #fff;
@@ -100,8 +101,8 @@
 }
 
 .navButton {
-  font-family: var(--font-ui);
-  font-weight: 600;
+  font-family: var(--font-device);
+  font-weight: 400;
   font-size: 15px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -207,8 +208,8 @@
   background: var(--highlight);
   box-shadow: 0 3px 0 var(--highlight-shadow);
   color: var(--highlight-ink);
-  font-family: var(--font-ui);
-  font-weight: 700;
+  font-family: var(--font-device);
+  font-weight: 400;
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
