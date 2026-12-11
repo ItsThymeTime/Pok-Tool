@@ -26,7 +26,7 @@ A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap 
 - Use `_id` as the key for dataset records. `DexID` is not unique (the Oinkologne forms share `0916`).
 
 ## Dataset quirks the build handles
-- Learnsets reference `FIre Blast` (typo), `Strength` and `Any Move`. Names are matched after normalizing (lowercase, no accents), so only the last two stay unresolved, as build warnings.
+- Learnsets reference `FIre Blast` (typo), and the `Strength` move record's name has a trailing space (`"Strength "`). Names are matched after normalizing (lowercase, no accents, trimmed), so both resolve. Only Mew's `Any Move` stays unresolved, as a build warning.
 - An evolution references `Flabebe` while the record is `Flabébé`; resolved by the same normalization.
 - Some DexIDs don't match DDL's pattern (`M1`, `PA`, `GF1`…).
 - Evolution `Speed` exists only for `Kind: "Level"` and can be `Unknown`.

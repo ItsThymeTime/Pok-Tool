@@ -17,6 +17,9 @@ export default defineConfig([
       reactRefresh.configs.vite,
     ],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
   },
   {
     // No magic numbers in game logic: rule values must come from src/rules/.
