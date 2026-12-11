@@ -38,3 +38,25 @@ export interface BuildWarning {
   /** The name as written in the dataset. */
   ref: string;
 }
+
+/** One evolution step between two Pokémon (by `_id`). */
+export interface EvolutionEdge {
+  from: string;
+  to: string;
+  kind: string;
+  speed?: string;
+  item?: string;
+  stat?: string;
+  value?: string;
+  special?: string;
+  /** Any other evolution details the dataset gives (e.g. Region, Stone, Move, Gender, Game). */
+  extra?: Record<string, string>;
+}
+
+/** Every Pokémon connected by evolution (megas included), with the steps between them. */
+export interface EvolutionFamily {
+  id: string;
+  roots: string[];
+  members: string[];
+  edges: EvolutionEdge[];
+}
