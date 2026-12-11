@@ -1,0 +1,261 @@
+/* Device shell from the approved mockup (docs/mockups/device-shell.html). */
+.page {
+  /* The device sizes itself from this container (a container can't query itself). */
+  container-type: inline-size;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.device {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'top nav'
+    'bezel bezel'
+    'grille grille';
+  background: linear-gradient(160deg, var(--shell-light), var(--shell) 35%, var(--shell-dark));
+  border-radius: 28px;
+  padding: 18px 18px 14px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.25),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 2px 4px 16px;
+  margin-bottom: 16px;
+  border-bottom: 3px solid var(--hinge);
+}
+
+.lens {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9bd6ff 0 12%, var(--lens) 38%, #145d9c 100%);
+  border: 6px solid var(--lens-ring);
+  box-shadow:
+    0 0 0 3px #b8bec6,
+    0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.leds {
+  display: flex;
+  gap: 8px;
+  align-self: flex-start;
+  padding-top: 4px;
+}
+
+.led {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+}
+
+.red {
+  background: #ff5a5a;
+  box-shadow: 0 0 6px #ff5a5a;
+}
+
+.yellow {
+  background: var(--highlight);
+}
+
+.green {
+  background: #5fd36a;
+}
+
+.brand {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-shadow: 0 2px 0 var(--hinge);
+  text-transform: uppercase;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 2px 4px 16px;
+  margin-bottom: 16px;
+  border-bottom: 3px solid var(--hinge);
+}
+
+.navButton {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--hinge);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 2px 0 rgba(255, 255, 255, 0.15);
+}
+
+.navButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.active {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 0 12px rgba(255, 216, 74, 0.6);
+}
+
+.bezel {
+  grid-area: bezel;
+  position: relative;
+  background: var(--bezel);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.screen {
+  display: block;
+  min-height: 540px;
+  padding: 18px;
+  border-radius: 8px;
+  background-color: var(--screen);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.025) 0 1px,
+    transparent 1px 3px
+  );
+  box-shadow:
+    inset 0 0 0 2px #0e1512,
+    inset 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+
+.diceTab {
+  position: absolute;
+  right: 30px;
+  bottom: -14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px 10px 4px 4px;
+  background: var(--highlight);
+  box-shadow: 0 3px 0 var(--highlight-shadow);
+  color: var(--highlight-ink);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.die {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: #fff;
+  border: 2px solid var(--highlight-ink);
+}
+
+.die::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--highlight-ink);
+}
+
+.grille {
+  grid-area: grille;
+  display: flex;
+  gap: 5px;
+  padding: 22px 6px 2px;
+}
+
+.grille span {
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--hinge);
+}
+
+/* Phone: device buttons move below the screen, within thumb reach. */
+@container (max-width: 600px) {
+  .device {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'top'
+      'bezel'
+      'nav';
+    border-radius: 24px;
+  }
+
+  .top {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .lens {
+    width: 46px;
+    height: 46px;
+    border-width: 4px;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+
+  .nav {
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 24px 0 2px;
+    margin: 0;
+    border-bottom: 0;
+  }
+
+  .navButton {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .bezel {
+    padding: 8px;
+  }
+
+  .screen {
+    padding: 12px;
+    min-height: 480px;
+  }
+
+  .grille {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 8px;
+  }
+}
