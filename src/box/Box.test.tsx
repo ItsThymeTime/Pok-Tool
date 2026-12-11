@@ -9,6 +9,8 @@ import { seedSave } from '../test/save';
 import { useFixtureData } from '../test/fixtureData';
 import { renderApp } from '../test/renderApp';
 import { readFileSync } from 'node:fs';
+import { vi } from 'vitest';
+import { defaultSaveStore } from '../save/store';
 
 function fullSheets(species: PokemonRecord): PokemonSheet[] {
   const slots: Slot[] = [];
@@ -38,9 +40,36 @@ describe('Add to Box and the Box list', () => {
   });
 
   it('the rank picker defaults to the suggested rank', async () => {
-    await renderApp('#/dex/pokemon/charcadet');
+    await renderApp('#/dex/pokemon/abomasnow');
     await userEvent.click(await screen.findByRole('button', { name: 'Add to Box' }));
-    expect(screen.getByRole('combobox', { name: 'Rank' })).toHaveValue('Starter');
+    expect(screen.getByRole('combobox', { name: 'Rank' })).toHaveValue('Expert');
+  });
+
+  it('saves the chosen rank and species', async () => {
+    await renderApp('#/dex/pokemon/abomasnow');
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to Box' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Rank' }), 'Rookie');
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(async () => {
+      const [saved] = (await readSave()).pokemon;
+      expect(saved.rank).toBe('Rookie');
+      expect(saved.speciesId).toBe('abomasnow');
+    });
+  });
+
+  it('the Dex entry still shows while the save is loading', async () => {
+    vi.spyOn(defaultSaveStore(), 'load').mockImplementation(() => new Promise(() => {}));
+    await renderApp('#/dex/pokemon/snover');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Snover' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add to Box' })).toBeNull();
+  });
+
+  it('the Dex entry still shows when the save is unreadable', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(defaultSaveStore(), 'load').mockResolvedValue({ version: 99 });
+    await renderApp('#/dex/pokemon/snover');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Snover' })).toBeInTheDocument();
+    expect(await screen.findByText("Your Box can't be opened right now.")).toBeInTheDocument();
   });
 
   it('a full Box says so', async () => {

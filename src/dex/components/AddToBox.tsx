@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { Component, Suspense, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { PokemonRecord } from '../../data/records';
 import { BOX_COUNT, RANKS, type Rank } from '../../rules';
@@ -10,7 +10,7 @@ import { sheetHref } from '../links';
 type Outcome = { kind: 'added'; uid: string; where: string } | { kind: 'full' } | null;
 
 /** "Add to Box": opens a small form (rank, Add) that saves a new Pokémon sheet. */
-export function AddToBox({
+function AddToBoxControl({
   species,
   suggestedRank,
 }: {
@@ -81,5 +81,33 @@ export function AddToBox({
         <p role="status">Your party and all {BOX_COUNT} boxes are full.</p>
       )}
     </div>
+  );
+}
+
+class SaveErrorCatcher extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed)
+      return <p className={styles.note}>Your Box can&apos;t be opened right now.</p>;
+    return this.props.children;
+  }
+}
+
+/**
+ * "Add to Box", kept apart from the entry: a slow or unreadable save must never
+ * hold up or replace the Pokédex entry.
+ */
+export function AddToBox(props: { species: PokemonRecord; suggestedRank: Rank }) {
+  return (
+    <SaveErrorCatcher>
+      <Suspense fallback={null}>
+        <AddToBoxControl {...props} />
+      </Suspense>
+    </SaveErrorCatcher>
   );
 }
