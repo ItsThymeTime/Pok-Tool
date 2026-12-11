@@ -18,5 +18,20 @@ export default defineConfig([
     ],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
+  {
+    // No magic numbers in game logic: rule values must come from src/rules/.
+    files: ['src/game/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.*'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          // Any number literal except 0 and 1 (-1 parses as minus + 1).
+          selector: "Literal[raw=/^[0-9.]/]:not([raw='0']):not([raw='1'])",
+          message: 'No magic numbers in game logic: import a named rule value from src/rules/.',
+        },
+      ],
+    },
+  },
   prettier,
 ]);

@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ADJACENT_RANK_WEIGHT,
+  AGE_TABLE,
+  CHAMPION_ATTRIBUTE_LIMIT_BONUS,
+  CRITICAL_FAILURE_MARGIN,
+  DEFAULT_TRAINER_AGE,
+  DEFAULT_TRAINER_RANK,
+  DIE_SIDES,
+  HIGH_RANK_BONUS,
+  HUMAN_ATTRIBUTE_LIMIT,
+  HUMAN_ATTRIBUTE_START,
+  HUMAN_BASE_HP,
+  LEGENDARY_RANK_OFFSET_BELOW,
+  MOVES_KNOWN_BONUS,
+  RANKS,
+  RANK_TABLE,
+  SOCIAL_ATTRIBUTE_LIMIT,
+  SOCIAL_ATTRIBUTE_START,
+  STANDARD_RANK_SPREAD,
+  STARTER_HAPPINESS,
+  STARTER_LOYALTY,
+  STARTING_MONEY,
+  SUCCESS_MIN_FACE,
+  SUGGESTED_RANK_WEIGHT,
+  WILL_BONUS,
+  maxHp,
+  maxMovesKnown,
+  maxWill,
+  rankIndex,
+} from './index';
+
+describe('ranks', () => {
+  it('rank order', () =>
+    expect(RANKS).toEqual([
+      'Starter',
+      'Rookie',
+      'Standard',
+      'Advanced',
+      'Expert',
+      'Ace',
+      'Master',
+      'Champion',
+    ]));
+
+  it('rankIndex follows rank order', () => {
+    expect(rankIndex('Starter')).toBe(0);
+    expect(rankIndex('Champion')).toBe(7);
+  });
+
+  it('rank table matches corebook p.30–31, 41', () => {
+    expect(RANK_TABLE.Starter).toEqual({
+      attributePoints: 0,
+      socialPoints: 0,
+      skillPoints: 5,
+      skillLimit: 1,
+      maxTargets: 1,
+    });
+    expect(RANK_TABLE.Rookie).toEqual({
+      attributePoints: 2,
+      socialPoints: 2,
+      skillPoints: 10,
+      skillLimit: 2,
+      maxTargets: 2,
+    });
+    expect(RANK_TABLE.Standard).toEqual({
+      attributePoints: 4,
+      socialPoints: 4,
+      skillPoints: 14,
+      skillLimit: 3,
+      maxTargets: 3,
+    });
+    expect(RANK_TABLE.Advanced).toEqual({
+      attributePoints: 6,
+      socialPoints: 6,
+      skillPoints: 17,
+      skillLimit: 4,
+      maxTargets: 4,
+    });
+    expect(RANK_TABLE.Expert).toEqual({
+      attributePoints: 8,
+      socialPoints: 8,
+      skillPoints: 19,
+      skillLimit: 5,
+      maxTargets: 5,
+    });
+    expect(RANK_TABLE.Ace).toEqual({
+      attributePoints: 10,
+      socialPoints: 10,
+      skillPoints: 20,
+      skillLimit: 5,
+      maxTargets: 6,
+    });
+    expect(RANK_TABLE.Master).toEqual({
+      attributePoints: 10,
+      socialPoints: 10,
+      skillPoints: 22,
+      skillLimit: 5,
+      maxTargets: 8,
+    });
+    expect(RANK_TABLE.Champion).toEqual({
+      attributePoints: 14,
+      socialPoints: 14,
+      skillPoints: 25,
+      skillLimit: 5,
+      maxTargets: 10,
+    });
+  });
+
+  it('master/champion bonuses (p.31)', () => {
+    expect(HIGH_RANK_BONUS).toEqual({
+      ranks: ['Master', 'Champion'],
+      extraSkillDice: 2,
+      derivedStatBonus: 3,
+    });
+    expect(CHAMPION_ATTRIBUTE_LIMIT_BONUS).toBe(2);
+  });
+});
+
+it('age table (p.41)', () =>
+  expect(AGE_TABLE).toEqual({
+    Child: { attributePoints: 0, socialPoints: 0 },
+    Teen: { attributePoints: 2, socialPoints: 2 },
+    Adult: { attributePoints: 4, socialPoints: 4 },
+    Senior: { attributePoints: 3, socialPoints: 6 },
+  }));
+
+it('character constants (p.22–28, 42, 44–45)', () => {
+  expect([
+    HUMAN_BASE_HP,
+    HUMAN_ATTRIBUTE_START,
+    HUMAN_ATTRIBUTE_LIMIT,
+    SOCIAL_ATTRIBUTE_START,
+    SOCIAL_ATTRIBUTE_LIMIT,
+  ]).toEqual([4, 1, 5, 1, 5]);
+  expect([
+    WILL_BONUS,
+    MOVES_KNOWN_BONUS,
+    STARTING_MONEY,
+    STARTER_HAPPINESS,
+    STARTER_LOYALTY,
+  ]).toEqual([3, 3, 2000, 2, 2]);
+  expect([DEFAULT_TRAINER_RANK, DEFAULT_TRAINER_AGE]).toEqual(['Rookie', 'Teen']);
+});
+
+it('formulas', () => {
+  expect(maxHp(4, 3)).toBe(7); // p.43 Chase
+  expect(maxWill(1)).toBe(4); // p.43 Chase
+  expect(maxMovesKnown(2)).toBe(5);
+});
+
+it('dice (p.35)', () =>
+  expect([DIE_SIDES, SUCCESS_MIN_FACE, CRITICAL_FAILURE_MARGIN]).toEqual([6, 4, 3]));
+
+it('generator weights (spec Phase 4)', () =>
+  expect([
+    LEGENDARY_RANK_OFFSET_BELOW,
+    STANDARD_RANK_SPREAD,
+    SUGGESTED_RANK_WEIGHT,
+    ADJACENT_RANK_WEIGHT,
+  ]).toEqual([1, 1, 60, 20]));
