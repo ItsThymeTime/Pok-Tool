@@ -59,6 +59,14 @@
     {
       "Learned": "Rookie",
       "Name": "Astonish"
+    },
+    {
+      "Learned": "Starter",
+      "Name": "FIre Blast"
+    },
+    {
+      "Learned": "Ace",
+      "Name": "Any Move"
     }
   ]
 }
