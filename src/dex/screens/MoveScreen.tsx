@@ -21,8 +21,13 @@ export function MoveScreen() {
   const move = byId(use(movesP)).get(id);
   if (!move) return <NotFound what="move" backTo="/dex/moves" backLabel="Back to moves" />;
 
-  const learners = use(loadMoveLearners())[move._id] ?? [];
-  const summaries = byId(use(loadPokemonIndex()));
+  const index = use(loadPokemonIndex());
+  const summaries = byId(index);
+  // Show learners in Dex order (the index is sorted by number).
+  const order = new Map(index.map((p, i) => [p.id, i]));
+  const learners = [...(use(loadMoveLearners())[move._id] ?? [])].sort(
+    (a, b) => (order.get(a.pokemonId) ?? 0) - (order.get(b.pokemonId) ?? 0),
+  );
   const count = new Set(learners.map((l) => l.pokemonId)).size;
 
   return (

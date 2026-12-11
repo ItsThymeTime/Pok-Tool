@@ -251,6 +251,7 @@ select.chipOn {
 }
 
 .pager a {
+  white-space: nowrap;
   color: inherit;
   text-decoration: none;
 }
@@ -730,7 +731,7 @@ select.chipOn {
 
 .factGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 8px;
   margin: 12px 0;
 }
@@ -770,4 +771,20 @@ select.chipOn {
 /* Gap under a search box that has no filter row. */
 .spacer {
   height: 16px;
+}
+
+@container (max-width: 600px) {
+  .attr {
+    grid-template-columns: 78px minmax(0, 1fr) 40px;
+    gap: 6px;
+  }
+
+  .dots {
+    gap: 3px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+  }
 }

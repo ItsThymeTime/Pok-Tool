@@ -55,9 +55,11 @@ describe('move page', () => {
     expect(fact('Target')).toHaveTextContent('Foe');
     const learners = within(screen.getByRole('region', { name: 'Learned by 3 Pokémon' }));
     const starter = within(learners.getByRole('group', { name: 'Starter' }));
-    for (const name of [/Charcadet/, /Armarouge/, /Ceruledge/]) {
-      expect(starter.getByRole('link', { name })).toBeInTheDocument();
-    }
+    expect(starter.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      '#/dex/pokemon/charcadet',
+      '#/dex/pokemon/armarouge',
+      '#/dex/pokemon/ceruledge',
+    ]);
   });
 
   it('counts learners whose learnset misspells the move', async () => {

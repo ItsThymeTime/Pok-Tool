@@ -16,7 +16,9 @@ A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap 
 - `public/data/`: **generated** by `build:data`, gitignored.
 - `src/rules/`: **every game rule value**, as named constants with corebook page comments.
 - `src/game/`: game logic (sheet math, generator). ESLint forbids numeric literals here except 0, 1 and -1.
-- `src/data/`: types shared by the data build and the app.
+- `src/data/`: types shared by the data build and the app, `normalize.ts` (name matching, used by both), and `client.ts`, which fetches `public/data/` files with one cached promise each. Screens read those with React `use()`. A failed fetch stays cached until `clearDataCache()` runs (the Retry button), so re-renders don't refetch in a loop.
+- `src/dex/`: the Pokédex (Phase 1). It holds the search/filter and evolution-layout logic as pure functions, the screens under `screens/`, and shared pieces under `components/`. All Dex routes live under `#/dex`, and search/filter state is kept in URL params.
+- `src/test/`: test helpers. `useFixtureData()` / `useRealData()` build a dataset and stub `fetch` to serve it. `renderApp(hash)` is async: React 19 drops a suspended render that starts inside a non-awaited `act`. For the same reason, `setup.ts` runs user events outside `act`. App tests are type-checked by `tsconfig.test.json`, which allows `node:` imports. The app tsconfig excludes them.
 
 ## Rules for working here
 - **No magic numbers.** Any rule value goes in `src/rules/` as a named export and is imported everywhere it's used. Colton wants to change one variable and have it apply everywhere.
