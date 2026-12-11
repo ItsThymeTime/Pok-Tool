@@ -1,0 +1,225 @@
+/* Pokédex screens, from the approved mockups (docs/mockups/device-shell.html, dex-entry.html). */
+
+/* ---------- Tabs, search and filters ---------- */
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--screen-2);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chipOn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+select.chip {
+  appearance: none;
+  padding-right: 26px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 52%,
+    calc(100% - 9px) 52%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+select.chipOn {
+  background-image:
+    linear-gradient(45deg, transparent 50%, #fff 50%),
+    linear-gradient(135deg, #fff 50%, transparent 50%);
+  background-color: var(--accent);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 0 14px;
+}
+
+.search::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 10px 0;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Result grid ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 100%;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--accent);
+}
+
+.num {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+.name {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 16px;
+  margin: 1px 0 4px;
+}
+
+.card .type {
+  font-size: 10px;
+  padding: 2px 7px;
+}
+
+.empty,
+.status {
+  font-family: var(--font-ui);
+  color: var(--ink-soft);
+  padding: 24px 0;
+  text-align: center;
+}
+
+.more {
+  display: block;
+  margin: 14px auto 0;
+}
+
+.error {
+  background: #fff;
+  border: 2px solid var(--shell);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.error h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  color: var(--shell-dark);
+}
+
+.error p {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* ---------- Shared pieces ---------- */
+.type {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--type);
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+/* The circle is a background, so it never clips the sprite. */
+.sprite {
+  flex: none;
+  object-fit: contain;
+  background: radial-gradient(circle, var(--accent-soft) 0 62%, transparent 63%);
+}
+
+.spriteMissing {
+  flex: none;
+  display: inline-block;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--screen-2) 0 40%,
+    var(--accent-soft) 41% 62%,
+    transparent 63%
+  );
+}
+
+@container (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

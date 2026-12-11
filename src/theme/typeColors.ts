@@ -42,3 +42,14 @@ export const TYPE_COLORS: Record<PokemonType, string> = {
   Steel: '#B7B7CE',
   Water: '#6390F0',
 };
+
+/** Move types that aren't Pokémon types. */
+export const OTHER_TYPE_COLORS: Record<string, string> = {
+  Typeless: '#8c8c80',
+  Varies: '#6b7280',
+};
+
+/** Badge color for any type name; unknown names get the `Varies` color. */
+export function typeColor(type: string): string {
+  return TYPE_COLORS[type as PokemonType] ?? OTHER_TYPE_COLORS[type] ?? OTHER_TYPE_COLORS.Varies;
+}

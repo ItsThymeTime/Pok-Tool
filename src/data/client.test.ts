@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { failNextFetch, useFixtureData } from '../test/fixtureData';
-import { loadAbilities, loadMoves, loadPokemonIndex, spriteUrl } from './client';
+import { clearDataCache, loadAbilities, loadMoves, loadPokemonIndex, spriteUrl } from './client';
 
 describe('data client', () => {
   useFixtureData();
@@ -15,9 +15,11 @@ describe('data client', () => {
     expect(loadMoves()).toBe(loadMoves());
   });
 
-  it('reports a failed fetch, then retries on the next call', async () => {
+  it('keeps a failed fetch until the cache is cleared', async () => {
     failNextFetch(404);
     await expect(loadAbilities()).rejects.toThrow(/Couldn't load abilities\.json \(404\)/);
+    await expect(loadAbilities()).rejects.toThrow(/404/);
+    clearDataCache();
     await expect(loadAbilities()).resolves.toHaveLength(14);
   });
 });

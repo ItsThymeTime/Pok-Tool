@@ -1,6 +1,7 @@
 import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { DexLayout } from './dex/DexLayout';
+import { PokemonSearchScreen } from './dex/screens/PokemonSearchScreen';
 import { BoxScreen } from './screens/BoxScreen';
-import { DexScreen } from './screens/DexScreen';
 import { DiceScreen } from './screens/DiceScreen';
 import { GmScreen } from './screens/GmScreen';
 import { DeviceShell } from './shell/DeviceShell';
@@ -15,7 +16,11 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <Navigate to="/dex" replace /> },
-      { path: 'dex', element: <DexScreen /> },
+      {
+        path: 'dex',
+        element: <DexLayout />,
+        children: [{ index: true, element: <PokemonSearchScreen /> }],
+      },
       { path: 'box', element: <BoxScreen /> },
       { path: 'dice', element: <DiceScreen /> },
       { path: 'gm', element: <GmScreen /> },

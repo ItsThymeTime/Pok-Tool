@@ -22,16 +22,14 @@ export function loadJson<T>(file: string): Promise<T> {
       if (!res.ok) throw new Error(`Couldn't load ${file} (${res.status})`);
       return res.json() as Promise<T>;
     });
-    // Forget failures so the next call (e.g. a Retry button) fetches again.
-    promise.catch(() => {
-      if (cache.get(file) === promise) cache.delete(file);
-    });
+    // A failure stays cached, so re-renders can't refetch in a loop, until clearDataCache().
+    promise.catch(() => {});
     cache.set(file, promise);
   }
   return promise;
 }
 
-/** Drop every cached file (Retry, tests). */
+/** Drop every cached file, failures included, so the next calls fetch again (Retry, tests). */
 export function clearDataCache(): void {
   cache.clear();
 }
