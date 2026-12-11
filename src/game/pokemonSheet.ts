@@ -159,11 +159,11 @@ function isHighRank(rank: Rank): boolean {
   return HIGH_RANK_BONUS.ranks.includes(rank);
 }
 
-function attributeBase(species: PokemonRecord, attr: PokemonAttribute): number {
+export function attributeBase(species: PokemonRecord, attr: PokemonAttribute): number {
   return species[attr];
 }
 
-function attributeCap(species: PokemonRecord, attr: PokemonAttribute, rank: Rank): number {
+export function attributeCap(species: PokemonRecord, attr: PokemonAttribute, rank: Rank): number {
   const max = species[`Max${attr}`];
   return rank === 'Champion' ? max + CHAMPION_ATTRIBUTE_LIMIT_BONUS : max;
 }
