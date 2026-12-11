@@ -51,3 +51,160 @@
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ---- Pool roller ---- */
+.roller {
+  display: grid;
+  gap: 12px;
+}
+
+.presetLabel {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Same look as the Dex filter chips. */
+.chip {
+  min-width: 38px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--screen-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 140px);
+  gap: 8px 12px;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fields input,
+.fields select {
+  padding: 6px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.chip:focus-visible,
+.fields input:focus-visible,
+.fields select:focus-visible,
+.roll:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The roll button is the device's yellow, like the Roll dice tab. */
+.roll {
+  justify-self: start;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--highlight);
+  box-shadow: 0 3px 0 var(--highlight-shadow);
+  color: var(--highlight-ink);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.roll:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.result {
+  display: grid;
+  gap: 6px;
+}
+
+.result:empty {
+  display: none;
+}
+
+.faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A die: a rounded square with its number. */
+.face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.face[data-hit] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.count {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.outcome {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.outcome[data-outcome='success'] {
+  color: var(--accent);
+}
+
+.outcome[data-outcome='failure'] {
+  color: var(--ink-soft);
+}
+
+.outcome[data-outcome='critical-failure'] {
+  color: var(--shell-dark);
+}

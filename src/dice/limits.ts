@@ -15,3 +15,5 @@ export const MAX_REQUIRED = 10;
 export const MAX_ACCURACY_PENALTY = 5;
 /** Rolls kept in the session history. */
 export const DICE_HISTORY_LIMIT = 50;
+/** The pool the roller starts with. */
+export const DEFAULT_POOL = 2;

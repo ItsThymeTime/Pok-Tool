@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef } from 'react';
 import { useDice } from './DiceContext';
 import styles from './dice.module.css';
+import { PoolRoller } from './PoolRoller';
 
 /** The dice roller: a sub-screen that slides up over whatever screen is showing. */
 export function DiceDrawer() {
-  const { isOpen, close } = useDice();
+  const { isOpen, close, preset, presetId } = useDice();
   const headingId = useId();
   const ref = useRef<HTMLElement>(null);
 
@@ -34,6 +35,7 @@ export function DiceDrawer() {
           ×
         </button>
       </header>
+      <PoolRoller key={presetId} preset={preset} />
     </section>
   );
 }

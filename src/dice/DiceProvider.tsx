@@ -7,14 +7,18 @@ import { DICE_HISTORY_LIMIT } from './limits';
 export function DiceProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [preset, setPreset] = useState<RollPreset | null>(null);
+  const [presetId, setPresetId] = useState(0);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const nextId = useRef(1);
   const opener = useRef<HTMLElement | null>(null);
 
   const open = useCallback((next?: RollPreset) => {
     if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement;
-    // A new object each time, so the same preset twice still resets the roller.
-    if (next) setPreset({ ...next });
+    if (next) {
+      setPreset(next);
+      // Bumped every time, so the same preset twice still resets the roller.
+      setPresetId((id) => id + 1);
+    }
     setIsOpen(true);
   }, []);
 
@@ -35,6 +39,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
     () => ({
       isOpen,
       preset,
+      presetId,
       open,
       close,
       toggle: () => (isOpen ? close() : open()),
@@ -42,7 +47,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
       record,
       clearHistory,
     }),
-    [isOpen, preset, open, close, history, record, clearHistory],
+    [isOpen, preset, presetId, open, close, history, record, clearHistory],
   );
   return <DiceContext value={value}>{children}</DiceContext>;
 }

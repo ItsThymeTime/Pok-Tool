@@ -19,6 +19,8 @@ export interface DiceState {
   isOpen: boolean;
   /** The latest preset passed to `open`, or null. */
   preset: RollPreset | null;
+  /** Changes with every preset passed to `open`, so the roller can start fresh for it. */
+  presetId: number;
   /** Open the drawer. With a preset, the roller is set up for it. */
   open(preset?: RollPreset): void;
   /** Close the drawer and give focus back to whatever opened it. */
