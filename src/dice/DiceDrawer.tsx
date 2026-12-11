@@ -3,6 +3,7 @@ import { ChanceRoller } from './ChanceRoller';
 import { useDice } from './DiceContext';
 import styles from './dice.module.css';
 import { PoolRoller } from './PoolRoller';
+import { RollHistory } from './RollHistory';
 
 type Mode = 'pool' | 'chance';
 const MODES: { mode: Mode; label: string }[] = [
@@ -79,6 +80,7 @@ export function DiceDrawer() {
       <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${mode}`}>
         {mode === 'pool' ? <PoolRoller key={presetId} preset={preset} /> : <ChanceRoller />}
       </div>
+      <RollHistory />
     </section>
   );
 }
