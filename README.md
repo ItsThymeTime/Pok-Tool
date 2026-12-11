@@ -3,6 +3,9 @@
 ## Description
 A tool designed to assist players with the ttrpg "PokéRole". This tool is used as a PokéDex, player tool, and GM/DM tool.
 
+**What is PokéRole?**
+PokéRole is a TTRPG game set in the Pokémon universe centered around a d6 system. The corebook can be found ./EN_Pokerole Corebook v3.pdf.
+
 ## Requirements
 ### PokéDex
 1. Allow the user to search for specific Pokémon
