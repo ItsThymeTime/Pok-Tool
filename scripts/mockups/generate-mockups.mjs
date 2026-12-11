@@ -11,7 +11,6 @@ fs.mkdirSync(out, { recursive: true });
 const SHA = '5c926e9f96664aceb110ffa675411a7f525532db';
 const RAW = `https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/${SHA}/images`;
 const book = (img) => `${RAW}/BookSprites/${img}`;
-const home = (img) => `${RAW}/HomeSprites/${img}`;
 const readJson = (folder, name) =>
   JSON.parse(fs.readFileSync(path.join(data, folder, `${name}.json`), 'utf8'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -79,7 +78,7 @@ body.preview { margin: 0; padding: 24px; background: #1b1d22; color: #e8e8e8; fo
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
 .dex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .dex-card { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
-.dex-card img { width: 56px; height: 56px; object-fit: contain; background: radial-gradient(circle, var(--accent-soft) 0 60%, transparent 61%); border-radius: 50%; flex: none; }
+.dex-card img { width: 60px; height: 60px; object-fit: contain; background: radial-gradient(circle, var(--accent-soft) 0 62%, transparent 63%); flex: none; }
 .dex-num { font-family: var(--font-ui); font-size: 12px; color: var(--ink-soft); letter-spacing: .08em; }
 .dex-name { font-family: var(--font-ui); font-weight: 700; font-size: 16px; margin: 1px 0 4px; }
 .dex-card .type { font-size: 10px; padding: 2px 7px; }
@@ -117,8 +116,8 @@ body.preview { margin: 0; padding: 24px; background: #1b1d22; color: #e8e8e8; fo
 .ability p { margin: 3px 0 0; color: var(--ink-soft); }
 .evo { display: flex; align-items: center; gap: 12px; }
 .evo-mon { text-align: center; font-family: var(--font-ui); font-weight: 600; font-size: 13px; }
-.evo-mon img { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto 2px; background: radial-gradient(circle, var(--accent-soft) 0 60%, transparent 61%); border-radius: 50%; }
-.evo-mon.current img { outline: 3px solid var(--accent); }
+.evo-mon img { width: 76px; height: 76px; object-fit: contain; display: block; margin: 0 auto 2px; background: radial-gradient(circle, var(--accent-soft) 0 62%, transparent 63%); }
+.evo-mon.current img { background: radial-gradient(circle, var(--accent-soft) 0 58%, var(--accent) 59% 63%, transparent 64%); }
 .evo-branches { display: grid; gap: 8px; }
 .evo-step { display: flex; align-items: center; gap: 10px; }
 .evo-arrow { font-size: 12px; color: var(--ink-soft); max-width: 150px; text-align: center; border-top: 2px solid var(--ink); padding-top: 4px; position: relative; }
@@ -306,8 +305,7 @@ const party = [
   ['Flabebe', 'Petal', 'Starter', 'f'],
   ["Farfetch'd", 'Sir Leek', 'Standard', 'm'],
 ];
-const HOME_SPRITES = new Set(fs.readdirSync(path.join(root, 'Pokerole-Data', 'images', 'HomeSprites')));
-const sprite = (p) => `<img src="${HOME_SPRITES.has(p.Image) ? home(p.Image) : book(p.Image)}" alt="">`;
+const sprite = (p) => `<img src="${book(p.Image)}" alt="">`;
 const partyCards = party.map(([n, nick, rank, g]) => {
   const p = readJson('Pokedex', n);
   return `<div class="pmon"><div><div class="top"><span class="rank">${rank}</span><span class="${g === 'm' ? 'g-m' : 'g-f'}">${g === 'm' ? '♂' : '♀'}</span></div><div class="nick">${esc(nick)}</div></div>${sprite(p)}</div>`;
@@ -334,6 +332,6 @@ const boxContent = `<div class="screen-title"><span>Box</span><small>Trainer · 
 </div>`;
 fs.writeFileSync(
   path.join(out, 'box-screen.html'),
-  page('Box screen', 'Trainer card, party and PC on one screen (sprites: Pokémon HOME art, which covers every Pokémon), following the layout of the group’s screenshot: party down the left (rank badge instead of level, gender, nickname, sprite), the current box as a 6×5 grid on the right with box switching, All boxes and Search.', 'Box', boxContent),
+  page('Box screen', 'Trainer card, party and PC on one screen (sprites: the corebook art from the dataset), following the layout of the group’s screenshot: party down the left (rank badge instead of level, gender, nickname, sprite), the current box as a 6×5 grid on the right with box switching, All boxes and Search.', 'Box', boxContent),
 );
 console.log('wrote', fs.readdirSync(out));
