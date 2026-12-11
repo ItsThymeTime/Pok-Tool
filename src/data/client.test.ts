@@ -31,13 +31,14 @@ describe('spriteUrl', () => {
     );
   });
 
-  it("uses the Home sprite where the dataset's Book sprite is another Pokémon", () => {
-    // BookSprites/egg.png is Alolan Exeggutor; sceptile-mega-form.png is plain Sceptile.
+  it("swaps in a correct image where the dataset's Book sprite is another Pokémon", () => {
+    // BookSprites/egg.png is Alolan Exeggutor, and there's no Book egg: use the Home sprite.
     expect(spriteUrl('abc', 'egg.png')).toBe(
       'https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/abc/images/HomeSprites/egg.png',
     );
+    // BookSprites/sceptile-mega-form.png is plain Sceptile; the Mega's Book art is sceptilemega.png.
     expect(spriteUrl('abc', 'sceptile-mega-form.png')).toMatch(
-      /\/abc\/images\/HomeSprites\/sceptile-mega-form\.png$/,
+      /\/abc\/images\/BookSprites\/sceptilemega\.png$/,
     );
   });
 });

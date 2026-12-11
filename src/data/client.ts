@@ -49,10 +49,10 @@ export const loadEvolutions = () => loadJson<EvolutionsFile>('evolutions.json');
  * mapped to a correct image. Remove an entry once Pokerole-Data fixes the file.
  */
 export const BOOK_SPRITE_FIXES: Record<string, string> = {
-  // BookSprites/egg.png is Alolan Exeggutor.
+  // BookSprites/egg.png is Alolan Exeggutor, and there's no Book egg.
   'egg.png': 'HomeSprites/egg.png',
-  // BookSprites/sceptile-mega-form.png is regular Sceptile.
-  'sceptile-mega-form.png': 'HomeSprites/sceptile-mega-form.png',
+  // BookSprites/sceptile-mega-form.png is regular Sceptile; the Mega's Book art is sceptilemega.png.
+  'sceptile-mega-form.png': 'BookSprites/sceptilemega.png',
 };
 
 /** Book sprite URL, pinned to the dataset commit the data was built from. */
