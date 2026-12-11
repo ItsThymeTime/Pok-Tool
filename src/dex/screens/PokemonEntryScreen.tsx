@@ -10,7 +10,9 @@ import {
 import { normalizeName } from '../../data/normalize';
 import type { EvolutionRecord, PokemonRecord } from '../../data/records';
 import type { EvolutionEdge, PokemonSummary } from '../../data/types';
+import { SWITCH_FORM_IDS } from '../../rules/forms';
 import { RANKS } from '../../rules/ranks';
+import { AddToBox } from '../components/AddToBox';
 import { MoveChip } from '../components/MoveChip';
 import { NotFound } from '../components/NotFound';
 import { Panel } from '../components/Panel';
@@ -63,6 +65,9 @@ function Entry({ index, at }: { index: PokemonSummary[]; at: number }) {
           )}
         </small>
       </div>
+      {!summary.isMega && !SWITCH_FORM_IDS.includes(summary.id) && (
+        <AddToBox species={p} suggestedRank={summary.suggestedRank} />
+      )}
       <div className={styles.entry}>
         <div>
           <div className={styles.scan}>

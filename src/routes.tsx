@@ -8,6 +8,7 @@ import { PokemonEntryScreen } from './dex/screens/PokemonEntryScreen';
 import { PokemonSearchScreen } from './dex/screens/PokemonSearchScreen';
 import { BoxScreen } from './screens/BoxScreen';
 import { GmScreen } from './screens/GmScreen';
+import { PokemonSheetScreen } from './screens/PokemonSheetScreen';
 import { DeviceShell } from './shell/DeviceShell';
 
 export const routes: RouteObject[] = [
@@ -33,6 +34,7 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: 'box', element: <BoxScreen /> },
+      { path: 'box/pokemon/:uid', element: <PokemonSheetScreen /> },
       { path: 'gm', element: <GmScreen /> },
       { path: '*', element: <Navigate to="/dex" replace /> },
     ],

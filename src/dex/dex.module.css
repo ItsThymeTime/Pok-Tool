@@ -801,3 +801,6 @@ select.chipOn {
   padding: var(--screen-inset-top, 14px) 0 8px;
   background: var(--screen);
 }
+.addToBox {
+  margin-bottom: 12px;
+}
