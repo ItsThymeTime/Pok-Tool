@@ -32,3 +32,8 @@ A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap 
 - Evolution `Speed` exists only for `Kind: "Level"` and can be `Unknown`.
 - Megas are detected from evolution data (`From` + `Kind: "Mega"`), not by name: `Meganium` and `Yanmega` aren't Megas.
 - File/ID names can contain `'` and `%` (`Farfetch'd`, `Zygarde 10%`). Output file names go through `fileSlug`.
+
+## Deploying
+- `.github/workflows/update-data.yml` runs nightly (and by hand). It moves the dataset submodule to the latest upstream commit, and commits only if `npm test` and `npm run build` pass. Then it calls the deploy workflow.
+- `.github/workflows/deploy.yml` publishes `dist/` to GitHub Pages, but only when the repo variable `PAGES_ENABLED` is `true`.
+- **Going live:** make the repo public, set Settings → Pages → Source to "GitHub Actions", and add the repo variable `PAGES_ENABLED=true`. The site is served at `/Pok-Tool/`.
