@@ -251,5 +251,17 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
 **Decided by Colton (2026-12-11):**
 8. Dice (Phase 2): Chance Dice trigger on any 6; an accuracy penalty removes N successes before the requirement is checked.
 9. Sheets (Phase 3): tapping a move rolls its accuracy and damage pools.
+10. Phase 3 field list approved with changes; the full list is in `2026-12-11-phase-3-sheet-fields.md`. In short:
+   - An Options page holds the Defense option (p.27) and a Lethal damage toggle. Options are saved in the JSON export.
+   - Combat: 5 actions per round. A used move greys out until the action counter is reset. Successes needed follow the action count, and a Critical Hit adds its 2 dice automatically.
+   - An Evolve button, shown only when the Pokémon can afford it, confirms the cost first. Fast 10, Medium 30, Slow 50; non-Level evolutions are free. Training Points are never spent any other way.
+   - Evolutions that need something besides Training Points warn what it is (e.g. Dawn Stone, Loyalty 5), without blocking.
+   - Megas and battle forms get an on/off switch. Pokémon that change form easily (Rotom, Deoxys…) get a Change Form button that can move between any of their forms. Some forms are standalone Pokémon with no button: Oricorio, Origin Dialga and Palkia, Calyrex's riders.
+   - The full form lists are in the field-list doc. Form and evolution questions always go to Colton.
+   - Each switch is locked until its requirement is met, e.g. holding the Mega Stone plus a charged Key Stone. Mega Evolving spends 1 Key Stone charge and 1 of the Pokémon's Will, and each new round asks to spend a charge to stay Mega. Megas, Primals and Ultra Burst track their own HP, Will and status.
+   - Battle Bond is a level from 1 to 5, worked out from Happiness and Loyalty. Only one party Pokémon may hold the top level. At level 5, a once-per-battle button restores full HP, Will and statuses.
+   - Forms triggered by an ability in battle, and Eternamax, use Change Form.
+   - A Pokémon may out-rank its trainer, with a warning. Point budgets can't be overspent, and Training Points can't go negative.
+   - The type chart is the main games' chart. 3 boxes × 30 slots, with no way to add boxes. One held item. No gender or shiny.
 
 **Still open:** nothing blocking.
