@@ -16,10 +16,24 @@ const readJson = (folder, name) =>
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 const TYPE_COLORS = {
-  Normal: '#A8A77A', Fire: '#EE8130', Water: '#6390F0', Electric: '#F7D02C', Grass: '#7AC74C',
-  Ice: '#96D9D6', Fighting: '#C22E28', Poison: '#A33EA1', Ground: '#E2BF65', Flying: '#A98FF3',
-  Psychic: '#F95587', Bug: '#A6B91A', Rock: '#B6A136', Ghost: '#735797', Dragon: '#6F35FC',
-  Dark: '#705746', Steel: '#B7B7CE', Fairy: '#D685AD',
+  Normal: '#A8A77A',
+  Fire: '#EE8130',
+  Water: '#6390F0',
+  Electric: '#F7D02C',
+  Grass: '#7AC74C',
+  Ice: '#96D9D6',
+  Fighting: '#C22E28',
+  Poison: '#A33EA1',
+  Ground: '#E2BF65',
+  Flying: '#A98FF3',
+  Psychic: '#F95587',
+  Bug: '#A6B91A',
+  Rock: '#B6A136',
+  Ghost: '#735797',
+  Dragon: '#6F35FC',
+  Dark: '#705746',
+  Steel: '#B7B7CE',
+  Fairy: '#D685AD',
 };
 const typeChip = (t) => `<span class="type" style="--type:${TYPE_COLORS[t]}">${t}</span>`;
 const types = (p) => [p.Type1, p.Type2].filter(Boolean).map(typeChip).join('');
@@ -232,9 +246,21 @@ function page(title, description, active, content) {
 }
 
 // ---------- Device shell: the Dex home ----------
-const homeMons = ['Bulbasaur', 'Charmander', 'Squirtle', 'Pikachu', 'Eevee', 'Snover', 'Flabebe', 'Charcadet'].map((n) => readJson('Pokedex', n));
+const homeMons = [
+  'Bulbasaur',
+  'Charmander',
+  'Squirtle',
+  'Pikachu',
+  'Eevee',
+  'Snover',
+  'Flabebe',
+  'Charcadet',
+].map((n) => readJson('Pokedex', n));
 const cards = homeMons
-  .map((p) => `<div class="dex-card"><img src="${book(p.Image)}" alt=""><div><div class="dex-num">#${p.DexID}</div><div class="dex-name">${esc(p.Name)}</div>${types(p)}</div></div>`)
+  .map(
+    (p) =>
+      `<div class="dex-card"><img src="${book(p.Image)}" alt=""><div><div class="dex-num">#${p.DexID}</div><div class="dex-name">${esc(p.Name)}</div>${types(p)}</div></div>`,
+  )
   .join('');
 const homeContent = `<div class="screen-title"><span>Pokédex</span><small>1,200 entries</small></div>
 <div class="search">Search by name or number…</div>
@@ -242,7 +268,12 @@ const homeContent = `<div class="screen-title"><span>Pokédex</span><small>1,200
 <div class="dex-grid">${cards}</div>`;
 fs.writeFileSync(
   path.join(out, 'device-shell.html'),
-  page('Device shell', 'The app frame: red Pokédex shell, lens and status lights, screen panel, device buttons (Dex · Box · Dice · GM) and the Roll dice tab that opens the dice drawer from any screen. Shown here on the Pokédex home.', 'Dex', homeContent),
+  page(
+    'Device shell',
+    'The app frame: red Pokédex shell, lens and status lights, screen panel, device buttons (Dex · Box · Dice · GM) and the Roll dice tab that opens the dice drawer from any screen. Shown here on the Pokédex home.',
+    'Dex',
+    homeContent,
+  ),
 );
 
 // ---------- Dex entry: Charcadet ----------
@@ -250,28 +281,39 @@ const c = readJson('Pokedex', 'Charcadet');
 const ATTRS = ['Strength', 'Dexterity', 'Vitality', 'Special', 'Insight'];
 const DOT_SLOTS = 7;
 const attrRows = ATTRS.map((a) => {
-  const base = c[a], max = c[`Max${a}`];
-  const dots = Array.from({ length: DOT_SLOTS }, (_, i) => `<span class="dot ${i < base ? 'base' : i < max ? 'max' : 'off'}"></span>`).join('');
+  const base = c[a],
+    max = c[`Max${a}`];
+  const dots = Array.from(
+    { length: DOT_SLOTS },
+    (_, i) => `<span class="dot ${i < base ? 'base' : i < max ? 'max' : 'off'}"></span>`,
+  ).join('');
   return `<div class="attr"><span>${a}</span><span class="dots">${dots}</span><span class="val">${base} / ${max}</span></div>`;
 }).join('');
-const abilities = [c.Ability1, c.Ability2].filter(Boolean).map((n) => {
-  const a = readJson('Abilities', n);
-  return `<div class="ability"><b>${esc(a.Name)}</b><p>${esc(a.Effect)}</p></div>`;
-}).join('');
+const abilities = [c.Ability1, c.Ability2]
+  .filter(Boolean)
+  .map((n) => {
+    const a = readJson('Abilities', n);
+    return `<div class="ability"><b>${esc(a.Name)}</b><p>${esc(a.Effect)}</p></div>`;
+  })
+  .join('');
 const RANKS = ['Starter', 'Rookie', 'Standard', 'Advanced', 'Expert', 'Ace', 'Master', 'Champion'];
 const learn = RANKS.map((r) => {
   const ms = c.Moves.filter((m) => m.Learned === r);
   if (!ms.length) return '';
-  const chips = ms.map((m) => {
-    const mv = readJson('Moves', m.Name);
-    return `<span class="move" style="--type:${TYPE_COLORS[mv.Type]}"><i></i>${esc(mv.Name)}</span>`;
-  }).join('');
+  const chips = ms
+    .map((m) => {
+      const mv = readJson('Moves', m.Name);
+      return `<span class="move" style="--type:${TYPE_COLORS[mv.Type]}"><i></i>${esc(mv.Name)}</span>`;
+    })
+    .join('');
   return `<div class="learn-rank"><span class="rank">${r}</span><div class="learn-moves">${chips}</div></div>`;
 }).join('');
-const evoTargets = c.Evolutions.filter((e) => e.To).map((e) => {
-  const t = readJson('Pokedex', e.To);
-  return `<div class="evo-step"><div class="evo-arrow">${esc(e.Special || e.Speed || e.Kind)}</div><div class="evo-mon"><img src="${book(t.Image)}" alt="">${esc(t.Name)}</div></div>`;
-}).join('');
+const evoTargets = c.Evolutions.filter((e) => e.To)
+  .map((e) => {
+    const t = readJson('Pokedex', e.To);
+    return `<div class="evo-step"><div class="evo-arrow">${esc(e.Special || e.Speed || e.Kind)}</div><div class="evo-mon"><img src="${book(t.Image)}" alt="">${esc(t.Name)}</div></div>`;
+  })
+  .join('');
 const entryContent = `<div class="screen-title"><span>Pokédex entry</span><small>◀ #0934 · #0936 ▶</small></div>
 <div class="entry">
   <div>
@@ -293,7 +335,12 @@ const entryContent = `<div class="screen-title"><span>Pokédex entry</span><smal
 </div>`;
 fs.writeFileSync(
   path.join(out, 'dex-entry.html'),
-  page('Pokédex entry', 'A Pokédex entry styled as a scan result, using Charcadet’s real data: scan window, name plate, type badges, size, flavor text, base attributes as dots (filled = base, hatched = trainable up to the limit), abilities, evolution line with conditions, and the learnset grouped by rank.', 'Dex', entryContent),
+  page(
+    'Pokédex entry',
+    'A Pokédex entry styled as a scan result, using Charcadet’s real data: scan window, name plate, type badges, size, flavor text, base attributes as dots (filled = base, hatched = trainable up to the limit), abilities, evolution line with conditions, and the learnset grouped by rank.',
+    'Dex',
+    entryContent,
+  ),
 );
 
 // ---------- Box screen ----------
@@ -306,11 +353,20 @@ const party = [
   ["Farfetch'd", 'Sir Leek', 'Standard', 'm'],
 ];
 const sprite = (p) => `<img src="${book(p.Image)}" alt="">`;
-const partyCards = party.map(([n, nick, rank, g]) => {
-  const p = readJson('Pokedex', n);
-  return `<div class="pmon"><div><div class="top"><span class="rank">${rank}</span><span class="${g === 'm' ? 'g-m' : 'g-f'}">${g === 'm' ? '♂' : '♀'}</span></div><div class="nick">${esc(nick)}</div></div>${sprite(p)}</div>`;
-}).join('');
-const boxMons = { 0: ['Pichu', 'Pip', 'Starter'], 1: ['Bulbasaur', 'Sprout', 'Rookie'], 2: ['Growlithe', 'Rusty', 'Standard'], 7: ['Squirtle', 'Bubbles', 'Rookie'], 9: ['Rotom', 'Zap', 'Advanced'], 14: ['Gengar', 'Grin', 'Expert'] };
+const partyCards = party
+  .map(([n, nick, rank, g]) => {
+    const p = readJson('Pokedex', n);
+    return `<div class="pmon"><div><div class="top"><span class="rank">${rank}</span><span class="${g === 'm' ? 'g-m' : 'g-f'}">${g === 'm' ? '♂' : '♀'}</span></div><div class="nick">${esc(nick)}</div></div>${sprite(p)}</div>`;
+  })
+  .join('');
+const boxMons = {
+  0: ['Pichu', 'Pip', 'Starter'],
+  1: ['Bulbasaur', 'Sprout', 'Rookie'],
+  2: ['Growlithe', 'Rusty', 'Standard'],
+  7: ['Squirtle', 'Bubbles', 'Rookie'],
+  9: ['Rotom', 'Zap', 'Advanced'],
+  14: ['Gengar', 'Grin', 'Expert'],
+};
 const cells = Array.from({ length: 30 }, (_, i) => {
   const m = boxMons[i];
   if (!m) return '<div class="cell"></div>';
@@ -332,6 +388,11 @@ const boxContent = `<div class="screen-title"><span>Box</span><small>Trainer · 
 </div>`;
 fs.writeFileSync(
   path.join(out, 'box-screen.html'),
-  page('Box screen', 'Trainer card, party and PC on one screen (sprites: the corebook art from the dataset), following the layout of the group’s screenshot: party down the left (rank badge instead of level, gender, nickname, sprite), the current box as a 6×5 grid on the right with box switching, All boxes and Search.', 'Box', boxContent),
+  page(
+    'Box screen',
+    'Trainer card, party and PC on one screen (sprites: the corebook art from the dataset), following the layout of the group’s screenshot: party down the left (rank badge instead of level, gender, nickname, sprite), the current box as a 6×5 grid on the right with box switching, All boxes and Search.',
+    'Box',
+    boxContent,
+  ),
 );
 console.log('wrote', fs.readdirSync(out));
