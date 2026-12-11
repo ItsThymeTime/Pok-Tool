@@ -90,6 +90,21 @@
   text-transform: uppercase;
 }
 
+.gear {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  background: var(--highlight);
+  color: #1a1a1a;
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+}
+
 .nav {
   grid-area: nav;
   display: flex;

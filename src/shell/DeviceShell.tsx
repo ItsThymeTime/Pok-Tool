@@ -2,6 +2,7 @@ import { useCallback, useRef, type ReactNode } from 'react';
 import { useDice } from '../dice/DiceContext';
 import { DiceDrawer } from '../dice/DiceDrawer';
 import { DiceProvider } from '../dice/DiceProvider';
+import { Link } from 'react-router';
 import { SaveProvider } from '../save/SaveProvider';
 import { defaultSaveStore } from '../save/store';
 import styles from './DeviceShell.module.css';
@@ -39,6 +40,9 @@ function Device({ children }: { children: ReactNode }) {
             <span className={`${styles.led} ${styles.green}`} />
           </div>
           <div className={styles.brand}>PokéTool</div>
+          <Link to="/options" className={styles.gear} aria-label="Options">
+            <span aria-hidden="true">⚙</span>
+          </Link>
         </header>
         <NavBar />
         <div className={styles.bezel}>
