@@ -139,13 +139,18 @@
   box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
 }
 
-/* The glass: fixed frame with the scanlines and inner shadow. */
+/* The glass: fixed frame with the scanlines. */
 .screen {
+  --frame-pad: 6px;
+  --edge-fade: 12px;
+  position: relative;
+  /* Keeps the overlay's z-index inside the glass, under the dice tab. */
+  isolation: isolate;
   flex: 1;
   min-height: 0;
   display: flex;
   overflow: hidden;
-  padding: 6px;
+  padding: var(--frame-pad);
   border-radius: 8px;
   background-color: var(--screen);
   background-image: repeating-linear-gradient(
@@ -153,15 +158,31 @@
     rgba(0, 0, 0, 0.025) 0 1px,
     transparent 1px 3px
   );
+}
+
+/* Over the glass: content fades out at the top and bottom edges instead of sliding
+   under the rounded corners, with the frame's inner shadow on top. This is an overlay,
+   not a mask on the scroller: masking the scrolling element makes every scroll step
+   repaint the whole list. */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--screen) var(--frame-pad), transparent) top / 100%
+      calc(var(--frame-pad) + var(--edge-fade)) no-repeat,
+    linear-gradient(transparent, var(--screen) var(--edge-fade)) bottom / 100%
+      calc(var(--frame-pad) + var(--edge-fade)) no-repeat;
   box-shadow:
     inset 0 0 0 2px #0e1512,
     inset 0 6px 14px rgba(0, 0, 0, 0.18);
 }
 
-/* What scrolls inside the glass. Content fades out at the top and bottom edges
-   instead of sliding under the frame's rounded corners. */
+/* What scrolls inside the glass. */
 .screenScroll {
-  --edge-fade: 12px;
   /* Screens read this to pin things to the top of the glass (see .searchBar). */
   --screen-inset-top: 14px;
   flex: 1;
@@ -171,20 +192,6 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
   padding: var(--screen-inset-top) 12px;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 var(--edge-fade),
-    #000 calc(100% - var(--edge-fade)),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 var(--edge-fade),
-    #000 calc(100% - var(--edge-fade)),
-    transparent
-  );
 }
 
 .diceTab {
@@ -286,7 +293,7 @@
   }
 
   .screen {
-    padding: 4px;
+    --frame-pad: 4px;
   }
 
   .screenScroll {
