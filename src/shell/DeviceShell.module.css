@@ -101,6 +101,9 @@
 }
 
 .navButton {
+  /* Links and the Dice button look the same. */
+  border: 0;
+  cursor: pointer;
   font-family: var(--font-device);
   font-weight: 400;
   font-size: 15px;

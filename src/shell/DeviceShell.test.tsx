@@ -18,9 +18,11 @@ describe('device shell', () => {
 
   it('shows the four device buttons', async () => {
     await renderApp('#/');
-    for (const name of ['Dex', 'Box', 'Dice', 'GM']) {
+    for (const name of ['Dex', 'Box', 'GM']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
+    // Dice opens the drawer over the current screen instead of going to a page.
+    expect(screen.getByRole('button', { name: 'Dice' })).toBeInTheDocument();
   });
 
   it('redirects / to the Pokédex', async () => {

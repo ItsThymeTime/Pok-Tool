@@ -1,4 +1,7 @@
 import { useCallback, useRef, type ReactNode } from 'react';
+import { useDice } from '../dice/DiceContext';
+import { DiceDrawer } from '../dice/DiceDrawer';
+import { DiceProvider } from '../dice/DiceProvider';
 import styles from './DeviceShell.module.css';
 import { NavBar } from './NavBar';
 import { ScrollScreenToTopContext } from './screen';
@@ -6,6 +9,15 @@ import { useScreenScroll } from './useScreenScroll';
 
 /** The Pokédex device frame every screen renders inside. */
 export function DeviceShell({ children }: { children: ReactNode }) {
+  return (
+    <DiceProvider>
+      <Device>{children}</Device>
+    </DiceProvider>
+  );
+}
+
+function Device({ children }: { children: ReactNode }) {
+  const dice = useDice();
   const screenRef = useRef<HTMLElement>(null);
   useScreenScroll(screenRef);
   const scrollToTop = useCallback(() => {
@@ -30,9 +42,14 @@ export function DeviceShell({ children }: { children: ReactNode }) {
             <main ref={screenRef} className={styles.screenScroll}>
               <ScrollScreenToTopContext value={scrollToTop}>{children}</ScrollScreenToTopContext>
             </main>
+            <DiceDrawer />
           </div>
-          {/* Opens the dice drawer in Phase 2. */}
-          <button type="button" className={styles.diceTab}>
+          <button
+            type="button"
+            className={styles.diceTab}
+            aria-expanded={dice.isOpen}
+            onClick={dice.toggle}
+          >
             <span className={styles.die} aria-hidden="true" />
             Roll dice
           </button>

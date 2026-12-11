@@ -7,7 +7,6 @@ import { MoveSearchScreen } from './dex/screens/MoveSearchScreen';
 import { PokemonEntryScreen } from './dex/screens/PokemonEntryScreen';
 import { PokemonSearchScreen } from './dex/screens/PokemonSearchScreen';
 import { BoxScreen } from './screens/BoxScreen';
-import { DiceScreen } from './screens/DiceScreen';
 import { GmScreen } from './screens/GmScreen';
 import { DeviceShell } from './shell/DeviceShell';
 
@@ -34,7 +33,6 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: 'box', element: <BoxScreen /> },
-      { path: 'dice', element: <DiceScreen /> },
       { path: 'gm', element: <GmScreen /> },
       { path: '*', element: <Navigate to="/dex" replace /> },
     ],
