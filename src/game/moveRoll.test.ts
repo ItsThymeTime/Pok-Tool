@@ -73,6 +73,21 @@ describe('movePools', () => {
     expect(movePools(move({ Damage2: 'Happiness' }), stats, ['Ghost'], 0).damage).toBe(7);
   });
 
+  it('an unknown Damage2 gives a hand roll', () => {
+    expect(
+      movePools(move({ Damage2: 'Missing happiness' }), stats, ['Ghost'], 0).damage,
+    ).toBeNull();
+  });
+
+  it('extra skill dice need a skill part', () => {
+    expect(movePools(move({ Accuracy2: '' }), stats, ['Ghost'], 2).accuracy).toBe(3);
+  });
+
+  it('an unknown option in a slash field gives a null pool', () => {
+    const p = movePools(move({ Damage1: "Target'sStrength/Special" }), stats, ['Ghost'], 0);
+    expect(p.damage).toBeNull();
+  });
+
   it('high critical is read from the effect text', () => {
     expect(movePools(move({ Effect: 'High Critical.' }), stats, ['Ghost'], 0).highCritical).toBe(
       true,

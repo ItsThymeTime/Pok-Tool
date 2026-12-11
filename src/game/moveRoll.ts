@@ -67,7 +67,8 @@ function pick(field: string, stats: Record<string, number>, choice?: string): Po
     .filter((o) => o !== '');
   const known = options.filter((o) => has(stats, o));
   if (known.length === 0 || known.length < options.length) {
-    // some part of the field can't be worked out
+    // Any unknown option makes the whole pool unknown, so Foul Play's "Target'sStrength/Special"
+    // can't silently become Special.
     return { options, chosen: null, value: null };
   }
   const chosen =
@@ -96,14 +97,15 @@ export function movePools(
   const accuracy =
     attribute.value === null || (skill !== null && skill.value === null)
       ? null
-      : attribute.value + (skill?.value ?? 0) + extraSkillDice;
+      : attribute.value + (skill === null ? 0 : skill.value! + extraSkillDice);
 
   const isSupport = move.Category === SUPPORT;
   const damageField = move.Damage1 ?? '';
   const damageSource = damageField === '' ? null : pick(damageField, stats, choice?.damage);
   const power = powerOf(move.Power, stats);
   let damage: number | null = null;
-  if (!isSupport && damageSource?.value != null && power !== null) {
+  const modifierKnown = (move.Damage2 ?? '') === '' || move.Damage2 === HAPPINESS;
+  if (!isSupport && damageSource?.value != null && power !== null && modifierKnown) {
     damage = damageSource.value + power + (move.Damage2 === HAPPINESS ? stats[HAPPINESS] : 0);
   }
   const stab = damage !== null && speciesTypes.includes(move.Type ?? '');
