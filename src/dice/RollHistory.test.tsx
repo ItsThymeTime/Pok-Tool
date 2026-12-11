@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { scorePool } from '../game/dice';
 import { useFixtureData } from '../test/fixtureData';
 import { renderApp } from '../test/renderApp';
 import { useDice } from './DiceContext';
@@ -61,9 +62,30 @@ describe('roll history', () => {
   });
 
   it(`keeps the last ${DICE_HISTORY_LIMIT} rolls`, async () => {
-    await openRoller();
-    for (let i = 0; i <= DICE_HISTORY_LIMIT; i++) await roll();
+    // Records straight into the history: rolling 51 times through the UI is too slow.
+    function RecordMany() {
+      const { open, record } = useDice();
+      const recordMany = () => {
+        open();
+        for (let i = 1; i <= DICE_HISTORY_LIMIT + 1; i++) record(scorePool([4]), `Roll ${i}`);
+      };
+      return (
+        <button type="button" onClick={recordMany}>
+          Record many
+        </button>
+      );
+    }
+    render(
+      <DiceProvider>
+        <RecordMany />
+        <DiceDrawer />
+      </DiceProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Record many' }));
     expect(items()).toHaveLength(DICE_HISTORY_LIMIT);
+    // Newest first; the oldest roll is the one dropped.
+    expect(within(items()[0]).getByText(`Roll ${DICE_HISTORY_LIMIT + 1}`)).toBeInTheDocument();
+    expect(within(items()[DICE_HISTORY_LIMIT - 1]).getByText('Roll 2')).toBeInTheDocument();
   });
 });
 
