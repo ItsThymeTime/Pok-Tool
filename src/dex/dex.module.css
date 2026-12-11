@@ -759,3 +759,15 @@ select.chipOn {
   gap: 8px;
   margin-bottom: 12px;
 }
+
+.count {
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Gap under a search box that has no filter row. */
+.spacer {
+  height: 16px;
+}
