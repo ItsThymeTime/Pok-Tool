@@ -30,17 +30,33 @@ function details(e: RawEvolution): Omit<EvolutionEdge, 'from' | 'to'> {
   return out;
 }
 
-/** Merge two descriptions of the same edge; the "To" side (the evolving Pokémon's record) wins. */
+/** Edge fields as flat key/value pairs (extra fields prefixed), for comparing two sides. */
+function flatFields(e: EvolutionEdge): Map<string, string> {
+  const { extra, ...fields } = e;
+  const out = new Map<string, string>();
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined) out.set(k, v);
+  for (const [k, v] of Object.entries(extra ?? {})) out.set(`extra.${k}`, v);
+  return out;
+}
+
+/**
+ * Combine two descriptions of the same edge. The "To" side (the evolving Pokémon's own record)
+ * wins. If the sides disagree on Kind, the To side is used whole so methods are never mixed.
+ */
 function merge(
   fromSide: EvolutionEdge | undefined,
   toSide: EvolutionEdge | undefined,
-): EvolutionEdge {
-  if (!fromSide) return toSide!;
-  if (!toSide) return fromSide;
+): { edge: EvolutionEdge; conflict: boolean } {
+  if (!fromSide) return { edge: toSide!, conflict: false };
+  if (!toSide) return { edge: fromSide, conflict: false };
+  if (fromSide.kind !== toSide.kind) return { edge: toSide, conflict: true };
+  const a = flatFields(fromSide);
+  const b = flatFields(toSide);
+  const conflict = [...a].some(([k, v]) => b.has(k) && b.get(k) !== v);
   const extra = { ...fromSide.extra, ...toSide.extra };
   const merged: EvolutionEdge = { ...fromSide, ...toSide };
   if (Object.keys(extra).length > 0) merged.extra = extra;
-  return merged;
+  return { edge: merged, conflict };
 }
 
 export function buildEvolutionFamilies(d: Dataset): {
@@ -62,6 +78,10 @@ export function buildEvolutionFamilies(d: Dataset): {
         warnings.push({ kind: 'unknown-evolution-target', from: p._id, ref: otherName });
         continue;
       }
+      if (other === p._id) {
+        warnings.push({ kind: 'self-evolution', from: p._id, ref: otherName });
+        continue;
+      }
       const [from, to] = e.To !== undefined ? [p._id, other] : [other, p._id];
       const key = `${from}\u0000${to}`;
       const entry = sides.get(key) ?? {};
@@ -72,7 +92,14 @@ export function buildEvolutionFamilies(d: Dataset): {
     }
   }
 
-  const edges = [...sides.values()].map((s) => merge(s.viaFrom, s.viaTo));
+  const names = new Map(d.pokemon.map((p) => [p._id, p.Name]));
+  const edges = [...sides.values()].map((s) => {
+    const { edge, conflict } = merge(s.viaFrom, s.viaTo);
+    if (conflict) {
+      warnings.push({ kind: 'conflicting-evolution', from: edge.from, ref: names.get(edge.to)! });
+    }
+    return edge;
+  });
   const neighbours = new Map<string, Set<string>>(d.pokemon.map((p) => [p._id, new Set()]));
   for (const e of edges) {
     neighbours.get(e.from)!.add(e.to);

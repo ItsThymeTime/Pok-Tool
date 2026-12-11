@@ -32,7 +32,14 @@ export interface AbilityHolder {
 
 /** A dataset reference that couldn't be resolved. Reported, not fatal. */
 export interface BuildWarning {
-  kind: 'unknown-move' | 'unknown-ability' | 'unknown-evolution-target';
+  kind:
+    | 'unknown-move'
+    | 'unknown-ability'
+    | 'unknown-evolution-target'
+    /** The two Pokémon describe the same evolution differently; the evolving Pokémon's record is used. */
+    | 'conflicting-evolution'
+    /** A Pokémon lists itself as its own evolution; the link is dropped. */
+    | 'self-evolution';
   /** `_id` of the record holding the reference. */
   from: string;
   /** The name as written in the dataset. */

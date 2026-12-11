@@ -67,3 +67,10 @@ describe('update-data.yml', () => {
     expect(deploy.with.ref).toBe('${{ needs.update.outputs.sha }}');
   });
 });
+
+describe('.gitmodules', () => {
+  it('pins the dataset submodule to its master branch for --remote updates', () => {
+    const gitmodules = readFileSync('.gitmodules', 'utf8');
+    expect(gitmodules).toMatch(/\[submodule "Pokerole-Data"\][^[]*branch = master/);
+  });
+});

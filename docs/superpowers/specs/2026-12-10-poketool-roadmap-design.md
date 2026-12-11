@@ -88,7 +88,7 @@ Colton picked **A** on 2026-12-10.
      - **reverse indexes**: move → Pokémon (with the rank each learns it at) and ability → Pokémon (marking which slot: 1, 2, hidden or event)
      - **evolution families**, built by following `To`/`From` links into full chains
   4. Record the dataset's commit SHA in the build output, shown in the About page.
-- **Sprites:** loaded from GitHub raw URLs **pinned to the submodule's commit SHA**, so images always match the data version. Book sprites for Pokédex entries, Box sprites for party/PC slots. Not copied into the deploy.
+- **Sprites:** loaded from GitHub raw URLs **pinned to the submodule's commit SHA**, so images always match the data version. **Book sprites everywhere**, including party/PC slots (decided by Colton at the Phase 0 mockup review, 2026-12-10; Box sprites are missing for 168 Pokémon). Not copied into the deploy.
 - **Auto-update:** two GitHub Actions workflows.
   - `deploy.yml`: on push to `main`, build and deploy to Pages.
   - `update-data.yml`: nightly cron, also runnable by hand. It updates the submodule to the latest upstream; if anything changed, runs the build including validation, and commits and pushes only if the build passes. That push then triggers the deploy.

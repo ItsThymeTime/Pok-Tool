@@ -26,11 +26,15 @@ A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap 
 - Use `_id` as the key for dataset records. `DexID` is not unique (the Oinkologne forms share `0916`).
 
 ## Dataset quirks the build handles
-- Learnsets reference `FIre Blast` (typo), and the `Strength` move record's name has a trailing space (`"Strength "`). Names are matched after normalizing (lowercase, no accents, trimmed), so both resolve. Only Mew's `Any Move` stays unresolved, as a build warning.
+- Learnsets reference `FIre Blast` (typo), and the `Strength` move record's name has a trailing space (`"Strength "`). Names are matched after normalizing (lowercase, no accents, trimmed), so both resolve. Mew's `Any Move` stays unresolved, as a build warning.
 - An evolution references `Flabebe` while the record is `Flabébé`; resolved by the same normalization.
 - Some DexIDs don't match DDL's pattern (`M1`, `PA`, `GF1`…).
 - Evolution `Speed` exists only for `Kind: "Level"` and can be `Unknown`.
 - Megas are detected from evolution data (`From` + `Kind: "Mega"`), not by name: `Meganium` and `Yanmega` aren't Megas.
+- Evolutions can disagree between the two Pokémon's records (7 today, e.g. Aipom → Ambipom). The evolving Pokémon's own record is used whole, with a `conflicting-evolution` warning. `Pawmot` lists itself as its pre-evolution; the link is dropped, with a `self-evolution` warning.
+- Evolution families aren't always trees: Palafin Zero ↔ Hero and the four Ogerpon masks link to each other. A family's `roots` can be empty; UI must not assume a single root.
+- Move types include `Typeless` and `Varies` besides the 18 Pokémon types (`TYPE_COLORS` covers only the 18).
+- Sprites: use Book sprites everywhere (Colton's decision). Box sprites are missing for 168 Pokémon.
 - File/ID names can contain `'` and `%` (`Farfetch'd`, `Zygarde 10%`). Output file names go through `fileSlug`.
 
 ## Deploying

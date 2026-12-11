@@ -73,4 +73,64 @@ describe('buildEvolutionFamilies', () => {
     expect(result.families).toHaveLength(1);
     expect(result.families[0].id).toBe('abomasnow');
   });
+
+  it('takes the evolving side whole when the two sides disagree on Kind', () => {
+    const a = {
+      ...byName('Snover'),
+      Evolutions: [{ To: 'Abomasnow', Kind: 'Special', Special: 'Learning Ice Punch' }],
+    };
+    const b = {
+      ...byName('Abomasnow'),
+      Evolutions: [{ From: 'Snover', Kind: 'Level', Speed: 'Medium' }],
+    };
+    const result = buildEvolutionFamilies({ ...data, pokemon: [a, b] });
+    const e = result.families[0].edges.find((x) => x.from === 'snover' && x.to === 'abomasnow');
+    expect(e).toEqual({
+      from: 'snover',
+      to: 'abomasnow',
+      kind: 'Special',
+      special: 'Learning Ice Punch',
+    });
+    expect(result.warnings).toContainEqual({
+      kind: 'conflicting-evolution',
+      from: 'snover',
+      ref: 'Abomasnow',
+    });
+  });
+
+  it('warns when the two sides give different values for the same field', () => {
+    const a = {
+      ...byName('Snover'),
+      Evolutions: [{ To: 'Abomasnow', Kind: 'Level', Speed: 'Fast' }],
+    };
+    const b = {
+      ...byName('Abomasnow'),
+      Evolutions: [{ From: 'Snover', Kind: 'Level', Speed: 'Medium' }],
+    };
+    const result = buildEvolutionFamilies({ ...data, pokemon: [a, b] });
+    expect(result.families[0].edges[0].speed).toBe('Fast');
+    expect(result.warnings).toContainEqual({
+      kind: 'conflicting-evolution',
+      from: 'snover',
+      ref: 'Abomasnow',
+    });
+  });
+
+  it('does not warn when both sides agree', () =>
+    expect(warnings.filter((w) => w.kind === 'conflicting-evolution')).toEqual([]));
+
+  it('drops and warns on a Pokémon that evolves from itself', () => {
+    const p = {
+      ...byName('Abomasnow'),
+      Evolutions: [{ From: 'Abomasnow', Kind: 'Level', Speed: 'Slow' }],
+    };
+    const result = buildEvolutionFamilies({ ...data, pokemon: [p] });
+    expect(result.families[0].edges).toEqual([]);
+    expect(result.families[0].roots).toEqual(['abomasnow']);
+    expect(result.warnings).toContainEqual({
+      kind: 'self-evolution',
+      from: 'abomasnow',
+      ref: 'Abomasnow',
+    });
+  });
 });
