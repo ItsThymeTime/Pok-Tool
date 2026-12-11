@@ -1,11 +1,16 @@
 // @vitest-environment node
 import { ESLint } from 'eslint';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 
 const MESSAGE = /No magic numbers in game logic/;
 
+// ESLint's first run loads the whole config and its plugins, which can take several seconds.
+const COLD_START_TIMEOUT_MS = 60_000;
+const eslint = new ESLint();
+beforeAll(() => eslint.lintText('', { filePath: 'src/game/warmup.ts' }), COLD_START_TIMEOUT_MS);
+
 async function magicNumberErrors(code: string, filePath: string) {
-  const [r] = await new ESLint().lintText(code, { filePath });
+  const [r] = await eslint.lintText(code, { filePath });
   return r.messages.filter((m) => MESSAGE.test(m.message));
 }
 

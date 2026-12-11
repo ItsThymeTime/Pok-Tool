@@ -26,7 +26,7 @@ describe('move search', () => {
   it('filters by category, in the URL', async () => {
     await renderApp('#/dex/moves');
     await userEvent.selectOptions(await screen.findByLabelText('Category'), 'Support');
-    await screen.findByRole('heading', { name: /3 moves/ });
+    await screen.findByRole('heading', { name: /\b3 moves\b/ });
     expect(
       results()
         .getAllByRole('link')

@@ -15,7 +15,7 @@ describe('ability search', () => {
       '14 abilities',
     );
     await userEvent.type(screen.getByLabelText('Search abilities'), 'aroma');
-    await screen.findByRole('heading', { name: /2 abilities/ });
+    await screen.findByRole('heading', { name: /\b2 abilities\b/ });
     expect(results().getByRole('link', { name: /Aroma Veil/ })).toHaveAttribute(
       'href',
       '#/dex/abilities/aroma-veil',

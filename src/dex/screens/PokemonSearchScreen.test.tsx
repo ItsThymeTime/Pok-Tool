@@ -21,7 +21,7 @@ describe('Pokémon search screen', () => {
   it('searches as you type and keeps the query in the URL', async () => {
     await renderApp('#/dex');
     await userEvent.type(await screen.findByLabelText('Search Pokémon'), 'oink');
-    await screen.findByRole('heading', { name: /2 entries/ });
+    await screen.findByRole('heading', { name: /\b2 entries\b/ });
     expect(
       results()
         .getAllByRole('link')
@@ -36,7 +36,7 @@ describe('Pokémon search screen', () => {
   it('filters by type and good starter', async () => {
     await renderApp('#/dex');
     await userEvent.selectOptions(await screen.findByLabelText('Type'), 'Fire');
-    await screen.findByRole('heading', { name: /3 entries/ });
+    await screen.findByRole('heading', { name: /\b3 entries\b/ });
     for (const name of [/Charcadet/, /Armarouge/, /Ceruledge/]) {
       expect(results().getByRole('link', { name })).toBeInTheDocument();
     }
@@ -64,7 +64,7 @@ describe('Pokémon search screen', () => {
 
   it('shows Book sprites pinned to the dataset commit', async () => {
     const { container } = await renderApp('#/dex');
-    await screen.findByRole('heading', { name: /11 entries/ });
+    await screen.findByRole('heading', { name: /\b11 entries\b/ });
     await waitFor(() =>
       expect(
         container.querySelector(
@@ -79,7 +79,7 @@ describe('Pokémon search screen', () => {
     await renderApp('#/dex');
     expect(await screen.findByText("Couldn't read the Pokédex data.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByRole('heading', { name: /11 entries/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /\b11 entries\b/ })).toBeInTheDocument();
   });
 
   it('has tabs for Pokémon, moves and abilities', async () => {
