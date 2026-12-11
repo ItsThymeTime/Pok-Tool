@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { failNextFetch, useFixtureData } from '../test/fixtureData';
-import { clearDataCache, loadAbilities, loadMoves, loadPokemonIndex, spriteUrl } from './client';
+import {
+  clearDataCache,
+  loadAbilities,
+  loadItems,
+  loadMoves,
+  loadNatures,
+  loadPokemonIndex,
+  spriteUrl,
+} from './client';
 
 describe('data client', () => {
   useFixtureData();
@@ -9,6 +17,11 @@ describe('data client', () => {
     const index = await loadPokemonIndex();
     expect(index).toHaveLength(11);
     expect(index[0].id).toBe("farfetch'd");
+  });
+
+  it('loads items and natures', async () => {
+    expect((await loadItems()).map((i) => i.Name)).toEqual(['Abomasite']);
+    expect((await loadNatures()).map((n) => n.Name)).toEqual(['Adamant']);
   });
 
   it('fetches each file once', () => {

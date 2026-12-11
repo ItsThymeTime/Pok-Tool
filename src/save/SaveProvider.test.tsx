@@ -1,0 +1,123 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Component, Suspense, type ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import type { PokemonRecord } from '../data/records';
+import { readSave } from '../test/save';
+import { useSave } from './SaveContext';
+import { SaveProvider } from './SaveProvider';
+import { createMemoryStore, defaultSaveStore, type SaveStore } from './store';
+import type { SaveData } from './types';
+
+const snover = {
+  _id: 'snover',
+  Name: 'Snover',
+  Ability1: 'Snow Warning',
+  Ability2: '',
+  HiddenAbility: '',
+  EventAbilities: '',
+} as unknown as PokemonRecord;
+
+class Catch extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  render() {
+    return this.state.error ? <p role="alert">{this.state.error.message}</p> : this.props.children;
+  }
+}
+
+function Consumer() {
+  const save = useSave();
+  const [first] = save.data.pokemon;
+  return (
+    <div>
+      <p>{save.data.pokemon.length} Pokémon</p>
+      <button type="button" onClick={() => save.addPokemon(snover, 'Starter')}>
+        Add
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          save.updatePokemon(first.uid, (s) => ({ ...s, nickname: 'Frosty' }));
+          save.updatePokemon(first.uid, (s) => ({ ...s, notes: 'Likes snow' }));
+        }}
+      >
+        Edit twice
+      </button>
+    </div>
+  );
+}
+
+async function renderWith(store: SaveStore) {
+  await act(async () => {
+    render(
+      <SaveProvider store={store}>
+        <Catch>
+          <Suspense fallback={<p>Loading save…</p>}>
+            <Consumer />
+          </Suspense>
+        </Catch>
+      </SaveProvider>,
+    );
+  });
+}
+
+describe('SaveProvider', () => {
+  it('adds a Pokémon and persists it', async () => {
+    await renderWith(defaultSaveStore());
+    await userEvent.click(await screen.findByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('1 Pokémon')).toBeInTheDocument();
+    await waitFor(async () => expect((await readSave()).pokemon).toHaveLength(1));
+    const [saved] = (await readSave()).pokemon;
+    expect(saved).toMatchObject({ speciesId: 'snover', slot: { area: 'party', index: 0 } });
+  });
+
+  it('an invalid save is reported and never overwritten', async () => {
+    // React logs errors that a boundary catches; keep the test output clean.
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const store = { load: async () => ({ version: 99 }), save: vi.fn() };
+    await renderWith(store);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Your saved Pokémon couldn't be read.",
+    );
+    expect(store.save).not.toHaveBeenCalled();
+    logged.mockRestore();
+  });
+
+  it('saves keep the order of changes', async () => {
+    const memory = createMemoryStore();
+    let writing = 0;
+    let overlapped = false;
+    const gates: (() => void)[] = [];
+    // Each write waits until the test lets it finish.
+    const store: SaveStore = {
+      load: () => memory.load(),
+      save: async (data: SaveData) => {
+        writing++;
+        if (writing > 1) overlapped = true;
+        await new Promise<void>((resolve) => gates.push(resolve));
+        await memory.save(data);
+        writing--;
+      },
+    };
+    await renderWith(store);
+    await userEvent.click(await screen.findByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(gates).toHaveLength(1));
+    await userEvent.click(screen.getByRole('button', { name: 'Edit twice' }));
+    // Only the first write has started; the edits wait their turn.
+    expect(gates).toHaveLength(1);
+    for (let n = 0; n < 3; n++) {
+      await waitFor(() => expect(gates.length).toBeGreaterThan(n));
+      gates[n]();
+    }
+    await waitFor(async () =>
+      expect((await memory.load()) as SaveData).toMatchObject({
+        pokemon: [{ nickname: 'Frosty', notes: 'Likes snow' }],
+      }),
+    );
+    expect(overlapped).toBe(false);
+    expect(gates).toHaveLength(3);
+  });
+});

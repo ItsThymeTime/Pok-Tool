@@ -6,7 +6,9 @@ import type {
   AbilityRecord,
   DataMeta,
   EvolutionsFile,
+  ItemRecord,
   MoveRecord,
+  NatureRecord,
   PokemonRecord,
 } from './records.ts';
 import type { AbilityHolder, MoveLearner, PokemonSummary } from './types.ts';
@@ -43,6 +45,8 @@ export const loadMoveLearners = () => loadJson<Record<string, MoveLearner[]>>('m
 export const loadAbilityHolders = () =>
   loadJson<Record<string, AbilityHolder[]>>('ability-holders.json');
 export const loadEvolutions = () => loadJson<EvolutionsFile>('evolutions.json');
+export const loadItems = () => loadJson<ItemRecord[]>('items.json');
+export const loadNatures = () => loadJson<NatureRecord[]>('natures.json');
 
 /**
  * Book sprites that are wrong in the dataset (a copy of another Pokémon's art),

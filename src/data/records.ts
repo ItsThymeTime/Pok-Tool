@@ -1,5 +1,11 @@
 /** Shapes of the files `npm run build:data` writes to public/data/. */
-import type { RawAbility, RawMove, RawPokemon } from '../../scripts/data/schemas.ts';
+import type {
+  RawAbility,
+  RawItem,
+  RawMove,
+  RawNature,
+  RawPokemon,
+} from '../../scripts/data/schemas.ts';
 import type { BuildWarning, EvolutionFamily } from './types.ts';
 
 /** pokemon/<file>.json: the dataset record plus its evolution family. */
@@ -12,6 +18,10 @@ export type PokemonRecord = RawPokemon & { familyId: string };
 export type MoveRecord = RawMove;
 
 export type AbilityRecord = RawAbility;
+
+export type ItemRecord = RawItem;
+
+export type NatureRecord = RawNature;
 
 export interface DataMeta {
   datasetSha: string;

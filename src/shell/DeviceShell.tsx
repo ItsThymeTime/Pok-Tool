@@ -2,6 +2,8 @@ import { useCallback, useRef, type ReactNode } from 'react';
 import { useDice } from '../dice/DiceContext';
 import { DiceDrawer } from '../dice/DiceDrawer';
 import { DiceProvider } from '../dice/DiceProvider';
+import { SaveProvider } from '../save/SaveProvider';
+import { defaultSaveStore } from '../save/store';
 import styles from './DeviceShell.module.css';
 import { NavBar } from './NavBar';
 import { ScrollScreenToTopContext } from './screen';
@@ -10,9 +12,11 @@ import { useScreenScroll } from './useScreenScroll';
 /** The Pokédex device frame every screen renders inside. */
 export function DeviceShell({ children }: { children: ReactNode }) {
   return (
-    <DiceProvider>
-      <Device>{children}</Device>
-    </DiceProvider>
+    <SaveProvider store={defaultSaveStore()}>
+      <DiceProvider>
+        <Device>{children}</Device>
+      </DiceProvider>
+    </SaveProvider>
   );
 }
 
