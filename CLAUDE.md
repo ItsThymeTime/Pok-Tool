@@ -1,0 +1,34 @@
+# PokéTool — notes for Claude
+
+A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap and design are in `docs/superpowers/specs/2026-12-10-poketool-roadmap-design.md`, and phase plans are in `docs/superpowers/plans/`.
+
+## Commands
+- `npm run dev`: dev server
+- `npm run build:data`: rebuild `public/data/` from the dataset
+- `npm run build`: build:data, then type-check, then Vite build to `dist/`
+- `npm run preview`: serve `dist/` at `http://localhost:4173/Pok-Tool/`
+- `npm test`: Vitest (includes an integration test against the real dataset)
+- `npm run lint`, `npm run format`
+
+## Layout
+- `Pokerole-Data/`: **git submodule** (community dataset). Read only `v3.0/`. Never edit it.
+- `scripts/`: Node build scripts. `scripts/data/` holds schemas, loader and index builders.
+- `public/data/`: **generated** by `build:data`, gitignored.
+- `src/rules/`: **every game rule value**, as named constants with corebook page comments.
+- `src/game/`: game logic (sheet math, generator). ESLint forbids numeric literals here except 0, 1 and -1.
+- `src/data/`: types shared by the data build and the app.
+
+## Rules for working here
+- **No magic numbers.** Any rule value goes in `src/rules/` as a named export and is imported everywhere it's used. Colton wants to change one variable and have it apply everywhere.
+- **Rules questions** not answered by the dataset or README go to Colton. Don't guess.
+- **Never commit the corebook PDF** (`EN_Pokerole Corebook v3.pdf`; it's gitignored and 182 MB).
+- **Never stage `README.md`** unless Colton asks. Stage exact paths, never `git add -A` / `git add .`.
+- Use `_id` as the key for dataset records. `DexID` is not unique (the Oinkologne forms share `0916`).
+
+## Dataset quirks the build handles
+- Learnsets reference `FIre Blast` (typo), `Strength` and `Any Move`. Names are matched after normalizing (lowercase, no accents), so only the last two stay unresolved, as build warnings.
+- An evolution references `Flabebe` while the record is `Flabébé`; resolved by the same normalization.
+- Some DexIDs don't match DDL's pattern (`M1`, `PA`, `GF1`…).
+- Evolution `Speed` exists only for `Kind: "Level"` and can be `Unknown`.
+- Megas are detected from evolution data (`From` + `Kind: "Mega"`), not by name: `Meganium` and `Yanmega` aren't Megas.
+- File/ID names can contain `'` and `%` (`Farfetch'd`, `Zygarde 10%`). Output file names go through `fileSlug`.

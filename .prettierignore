@@ -1,0 +1,7 @@
+Pokerole-Data
+dist
+coverage
+public/data
+.superpowers
+package-lock.json
+docs
