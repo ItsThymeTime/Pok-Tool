@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokéTool mockup — Box screen</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+:root {
+  --shell: #d6332b; --shell-dark: #a3221c; --shell-light: #ef5a4f; --hinge: #7d1813;
+  --lens: #2f9be8; --lens-ring: #f4f6f8;
+  --bezel: #23272e; --screen: #e7f2ec; --screen-2: #d6e8de; --ink: #17302a; --ink-soft: #4a6359;
+  --accent: #137d6f; --accent-soft: #c3e3d8; --line: #b9d3c7;
+  --male: #2f7de1; --female: #e0457b;
+  --font-ui: 'Chakra Petch', system-ui, sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body.preview { margin: 0; padding: 24px; background: #1b1d22; color: #e8e8e8; font-family: var(--font-body); }
+.preview-note { max-width: 1480px; margin: 0 auto 20px; font-family: var(--font-ui); letter-spacing: .04em; }
+.preview-note h1 { margin: 0 0 4px; font-size: 20px; }
+.preview-note p { margin: 0; color: #a9adb6; font-size: 14px; }
+.frames { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.frame-label { font-family: var(--font-ui); font-size: 13px; color: #a9adb6; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .08em; }
+.frame-desktop { width: 1040px; }
+.frame-phone { width: 390px; }
+
+/* ---------- Device shell ---------- */
+.device { container-type: inline-size; background: linear-gradient(160deg, var(--shell-light), var(--shell) 35%, var(--shell-dark)); border-radius: 28px; padding: 18px 18px 14px; box-shadow: inset 0 2px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(0,0,0,.25), 0 18px 40px rgba(0,0,0,.45); color: var(--ink); font-family: var(--font-body); }
+.device-top { display: flex; align-items: center; gap: 16px; padding: 2px 4px 16px; border-bottom: 3px solid var(--hinge); margin-bottom: 16px; }
+.lens { width: 64px; height: 64px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9bd6ff 0 12%, var(--lens) 38%, #145d9c 100%); border: 6px solid var(--lens-ring); box-shadow: 0 0 0 3px #b8bec6, 0 4px 10px rgba(0,0,0,.35); }
+.leds { display: flex; gap: 8px; align-self: flex-start; padding-top: 4px; }
+.led { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(0,0,0,.35); }
+.led.red { background: #ff5a5a; box-shadow: 0 0 6px #ff5a5a; } .led.yellow { background: #ffd84a; } .led.green { background: #5fd36a; }
+.brand { font-family: var(--font-ui); font-weight: 700; font-size: 22px; letter-spacing: .12em; color: #fff; text-shadow: 0 2px 0 var(--hinge); text-transform: uppercase; }
+.device-nav { margin-left: auto; display: flex; gap: 10px; }
+.dev-btn { font-family: var(--font-ui); font-weight: 600; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-decoration: none; padding: 9px 18px; border-radius: 999px; background: var(--hinge); box-shadow: inset 0 -3px 0 rgba(0,0,0,.35), 0 2px 0 rgba(255,255,255,.15); }
+.dev-btn.active { background: #ffd84a; color: #3a2a00; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2), 0 0 12px rgba(255,216,74,.6); }
+.bezel { position: relative; background: var(--bezel); border-radius: 18px; padding: 14px; box-shadow: inset 0 3px 8px rgba(0,0,0,.6); }
+.screen { background: var(--screen); background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 1px, transparent 1px 3px); border-radius: 8px; min-height: 540px; padding: 18px; box-shadow: inset 0 0 0 2px #0e1512, inset 0 6px 14px rgba(0,0,0,.18); }
+.screen-title { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-ui); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--accent); border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
+.screen-title small { color: var(--ink-soft); font-weight: 500; letter-spacing: .06em; }
+.dice-tab { position: absolute; right: 30px; bottom: -14px; font-family: var(--font-ui); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: #3a2a00; background: #ffd84a; border: 0; border-radius: 10px 10px 4px 4px; padding: 8px 14px; box-shadow: 0 3px 0 #b8901c; display: flex; gap: 8px; align-items: center; }
+.die { width: 16px; height: 16px; border-radius: 4px; background: #fff; border: 2px solid #3a2a00; position: relative; }
+.die::after { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #3a2a00; top: 4px; left: 4px; box-shadow: 0 0 0 0 #3a2a00; }
+.device-bottom { display: flex; align-items: center; gap: 12px; padding: 22px 6px 2px; }
+.grille { display: flex; gap: 5px; } .grille span { width: 34px; height: 5px; border-radius: 3px; background: var(--hinge); }
+.bottom-nav { display: none; }
+.type { display: inline-block; font-family: var(--font-ui); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--type); padding: 3px 10px; border-radius: 999px; text-shadow: 0 1px 1px rgba(0,0,0,.35); margin-right: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--screen-2); border: 1.5px solid var(--line); color: var(--ink); }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rank { font-family: var(--font-ui); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: var(--screen); padding: 3px 10px; border-radius: 6px; }
+.btn { font-family: var(--font-ui); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 14px; border: 0; border-radius: 10px; padding: 10px 16px; background: var(--ink); color: var(--screen); }
+
+/* ---------- Dex home ---------- */
+.search { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 16px; color: var(--ink-soft); }
+.search::before { content: ''; width: 14px; height: 14px; border: 2.5px solid var(--ink); border-radius: 50%; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+.dex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.dex-card { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+.dex-card img { width: 56px; height: 56px; object-fit: contain; background: radial-gradient(circle, var(--accent-soft) 0 60%, transparent 61%); border-radius: 50%; flex: none; }
+.dex-num { font-family: var(--font-ui); font-size: 12px; color: var(--ink-soft); letter-spacing: .08em; }
+.dex-name { font-family: var(--font-ui); font-weight: 700; font-size: 16px; margin: 1px 0 4px; }
+.dex-card .type { font-size: 10px; padding: 2px 7px; }
+
+/* ---------- Dex entry ---------- */
+.entry { display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
+.scan { position: relative; aspect-ratio: 1; background: radial-gradient(circle at 50% 55%, #fff 0 45%, var(--accent-soft) 70%, var(--screen-2)); border: 2px solid var(--ink); border-radius: 14px; display: grid; place-items: center; }
+.scan img { width: 78%; height: 78%; object-fit: contain; }
+.scan::before, .scan::after { content: ''; position: absolute; width: 26px; height: 26px; border: 3px solid var(--accent); }
+.scan::before { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.scan::after { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+.plate { margin-top: 12px; background: var(--ink); color: var(--screen); border-radius: 12px; padding: 10px 14px; }
+.plate .num { font-family: var(--font-ui); letter-spacing: .1em; opacity: .75; font-size: 13px; }
+.plate .name { font-family: var(--font-ui); font-weight: 700; font-size: 26px; letter-spacing: .06em; text-transform: uppercase; }
+.plate .cat { font-size: 14px; opacity: .85; margin-bottom: 8px; }
+.facts { display: flex; gap: 8px; margin-top: 10px; }
+.fact { flex: 1; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.fact b { display: block; font-family: var(--font-ui); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.flavor { margin-top: 10px; font-size: 14px; line-height: 1.5; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.panel { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.panel h3 { margin: 0 0 10px; font-family: var(--font-ui); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.stat-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.hp { font-family: var(--font-ui); font-weight: 700; font-size: 15px; }
+.attr { display: grid; grid-template-columns: 96px 1fr 48px; align-items: center; gap: 8px; padding: 3px 0; font-size: 14px; }
+.attr span:first-child { font-family: var(--font-ui); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+.dots { display: flex; gap: 5px; }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); }
+.dot.base { background: var(--ink); }
+.dot.max { border-style: solid; border-color: var(--ink-soft); background: repeating-linear-gradient(45deg, transparent 0 3px, var(--accent-soft) 3px 5px); }
+.dot.off { border-color: #d5e2db; }
+.attr .val { font-family: var(--font-ui); font-weight: 600; text-align: right; color: var(--ink-soft); }
+.ability { border-top: 1.5px dashed var(--line); padding: 8px 0; font-size: 14px; }
+.ability:first-of-type { border-top: 0; padding-top: 0; }
+.ability b { font-family: var(--font-ui); font-size: 15px; }
+.ability p { margin: 3px 0 0; color: var(--ink-soft); }
+.evo { display: flex; align-items: center; gap: 12px; }
+.evo-mon { text-align: center; font-family: var(--font-ui); font-weight: 600; font-size: 13px; }
+.evo-mon img { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto 2px; background: radial-gradient(circle, var(--accent-soft) 0 60%, transparent 61%); border-radius: 50%; }
+.evo-mon.current img { outline: 3px solid var(--accent); }
+.evo-branches { display: grid; gap: 8px; }
+.evo-step { display: flex; align-items: center; gap: 10px; }
+.evo-arrow { font-size: 12px; color: var(--ink-soft); max-width: 150px; text-align: center; border-top: 2px solid var(--ink); padding-top: 4px; position: relative; }
+.evo-arrow::after { content: ''; position: absolute; right: -2px; top: -7px; border: 6px solid transparent; border-left: 9px solid var(--ink); }
+.learnset { display: grid; gap: 8px; }
+.learn-rank { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: start; }
+.learn-moves { display: flex; flex-wrap: wrap; gap: 6px; }
+.move { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: var(--screen); border: 1.5px solid var(--line); border-radius: 8px; padding: 3px 8px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.move i { width: 9px; height: 9px; border-radius: 50%; background: var(--type); }
+
+/* ---------- Box screen ---------- */
+.trainer { display: flex; gap: 14px; align-items: center; background: var(--ink); color: var(--screen); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+.avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-family: var(--font-ui); font-weight: 700; font-size: 22px; color: #fff; border: 3px solid var(--screen); flex: none; }
+.t-name { font-family: var(--font-ui); font-weight: 700; font-size: 20px; letter-spacing: .05em; }
+.t-sub { font-size: 13px; opacity: .8; }
+.t-stats { margin-left: auto; display: flex; gap: 18px; align-items: center; font-family: var(--font-ui); white-space: nowrap; }
+.t-stats b { display: block; font-size: 11px; letter-spacing: .1em; opacity: .7; text-transform: uppercase; }
+.badges { display: flex; gap: 4px; } .badges i { width: 14px; height: 14px; border-radius: 4px; transform: rotate(45deg); border: 2px solid var(--screen); opacity: .35; } .badges i.got { background: #ffd84a; border-color: #ffd84a; opacity: 1; }
+.boxwrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; }
+.boxwrap > div { min-width: 0; }
+.party-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: var(--ink); color: var(--screen); border-radius: 999px; padding: 7px 14px; margin-bottom: 10px; font-size: 14px; }
+.party { display: grid; gap: 8px; }
+.pmon { display: grid; grid-template-columns: 1fr 64px; align-items: center; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 72px; }
+.pmon .top { display: flex; align-items: center; gap: 8px; }
+.pmon .nick { font-family: var(--font-ui); font-weight: 700; font-size: 17px; margin-top: 4px; }
+.pmon img { width: 64px; height: 64px; object-fit: contain; }
+.g-m, .g-f { font-size: 18px; line-height: 1; font-weight: 700; } .g-m { color: var(--male); } .g-f { color: var(--female); }
+.boxhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.boxhead .arrow { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--screen); display: grid; place-items: center; font-family: var(--font-ui); font-weight: 700; }
+.boxhead .boxname { flex: 1; text-align: center; font-family: var(--font-ui); font-weight: 700; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; background: var(--screen-2); border: 2px solid var(--ink); border-radius: 999px; padding: 6px; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.cell { aspect-ratio: 1; background: var(--screen-2); border: 1.5px solid var(--line); border-radius: 10px; display: grid; place-items: center; position: relative; }
+.cell img { width: 84%; height: 84%; object-fit: contain; }
+.cell.sel { background: #ffe58a; border: 2.5px solid #b8901c; }
+.cell .tip { position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--ink); color: var(--screen); font-family: var(--font-ui); font-size: 12px; padding: 4px 9px; border-radius: 6px; z-index: 2; }
+.boxactions { display: flex; gap: 10px; margin-top: 12px; }
+.boxactions .btn { flex: 1; }
+.note { margin-top: 14px; font-size: 12px; color: var(--ink-soft); }
+
+/* ---------- Phone layout (container width) ---------- */
+@container (max-width: 600px) {
+  .device { border-radius: 24px; }
+  .device-top { padding-bottom: 12px; margin-bottom: 12px; }
+  .lens { width: 46px; height: 46px; border-width: 4px; }
+  .brand { font-size: 17px; }
+  .device-top .device-nav { display: none; }
+  .bezel { padding: 8px; }
+  .screen { padding: 12px; min-height: 620px; }
+  .bottom-nav { display: flex; gap: 6px; margin-left: auto; }
+  .bottom-nav .dev-btn { padding: 8px 12px; font-size: 13px; }
+  .grille { display: none; }
+  .device-bottom { padding-top: 22px; }
+  .dex-grid { grid-template-columns: 1fr; }
+  .entry { grid-template-columns: 1fr; }
+  .scan { max-width: 240px; margin: 0 auto; }
+  .learn-rank { grid-template-columns: 1fr; }
+  .trainer { flex-wrap: wrap; }
+  .t-stats { margin-left: 0; width: 100%; justify-content: space-between; }
+  .boxwrap { grid-template-columns: minmax(0, 1fr); }
+  .t-stats { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 14px; }
+  .t-stats > div:last-child { grid-column: 1 / -1; }
+  .boxactions { flex-wrap: wrap; }
+  .boxactions .btn { flex: 1 1 40%; }
+  .grid { gap: 4px; }
+  .party { grid-template-columns: repeat(6, 104px); overflow-x: auto; padding-bottom: 6px; }
+  .pmon { grid-template-columns: 1fr; text-align: center; padding: 6px; }
+  .pmon img { width: 56px; height: 56px; margin: 0 auto; order: -1; }
+  .pmon .top { justify-content: center; }
+  .pmon .nick { font-size: 14px; }
+  .evo { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body class="preview">
+<!-- Approved theme: (pending Colton's review) -->
+<header class="preview-note"><h1>PokéTool mockup — Box screen</h1><p>Trainer card, party and PC on one screen (sprites: Pokémon HOME art, which covers every Pokémon), following the layout of the group’s screenshot: party down the left (rank badge instead of level, gender, nickname, sprite), the current box as a 6×5 grid on the right with box switching, All boxes and Search. Sprites load from the dataset on GitHub, so this page needs an internet connection.</p></header>
+<div class="frames">
+  <section class="frame frame-desktop"><div class="frame-label">Desktop</div><div class="device">
+  <header class="device-top">
+    <div class="lens"></div>
+    <div class="leds"><span class="led red"></span><span class="led yellow"></span><span class="led green"></span></div>
+    <div class="brand">PokéTool</div>
+    <nav class="device-nav"><a class="dev-btn" href="#">Dex</a><a class="dev-btn active" href="#">Box</a><a class="dev-btn" href="#">Dice</a><a class="dev-btn" href="#">GM</a></nav>
+  </header>
+  <div class="bezel">
+    <div class="screen"><div class="screen-title"><span>Box</span><small>Trainer · party · PC</small></div>
+<div class="trainer"><div class="avatar">C</div><div><div class="t-name">Chase</div><div class="t-sub">Rookie · Teen · Nature: Adamant</div></div>
+  <div class="t-stats"><div><b>HP</b>7 / 7</div><div><b>Will</b>4 / 4</div><div><b>Money</b>₽2,000</div><div><b>Badges</b><span class="badges"><i class="got"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
+<div class="boxwrap">
+  <div><div class="party-title">● Current party</div><div class="party"><div class="pmon"><div><div class="top"><span class="rank">Standard</span><span class="g-m">♂</span></div><div class="nick">Cinder</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/charcadet.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Rookie</span><span class="g-f">♀</span></div><div class="nick">Sparky</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/pikachu.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Rookie</span><span class="g-m">♂</span></div><div class="nick">Biscuit</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/eevee.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Standard</span><span class="g-f">♀</span></div><div class="nick">Frosty</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/snover.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Starter</span><span class="g-f">♀</span></div><div class="nick">Petal</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/flabebe.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Standard</span><span class="g-m">♂</span></div><div class="nick">Sir Leek</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/farfetchd.png" alt=""></div></div></div>
+  <div>
+    <div class="boxhead"><span class="arrow">◀</span><span class="boxname">Box 1</span><span class="arrow">▶</span></div>
+    <div class="grid"><div class="cell sel"><span class="tip">Pip · Starter</span><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/pichu.png" alt=""></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/bulbasaur.png" alt=""></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/growlithe.png" alt=""></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/squirtle.png" alt=""></div><div class="cell"></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/rotom.png" alt=""></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/gengar.png" alt=""></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
+    <div class="boxactions"><button class="btn">▦ All boxes</button><button class="btn">⌕ Search</button><button class="btn">⇩ Export</button></div>
+    <p class="note">Drag between party and box on desktop; tap a Pokémon, then tap a slot to move it on phones. Tap a Pokémon to open its full sheet.</p>
+  </div>
+</div></div>
+    <button class="dice-tab"><span class="die"></span>Roll dice</button>
+  </div>
+  <div class="device-bottom"><div class="grille"><span></span><span></span><span></span></div><nav class="bottom-nav"><a class="dev-btn" href="#">Dex</a><a class="dev-btn active" href="#">Box</a><a class="dev-btn" href="#">Dice</a><a class="dev-btn" href="#">GM</a></nav></div>
+</div></section>
+  <section class="frame frame-phone"><div class="frame-label">Phone (390px)</div><div class="device">
+  <header class="device-top">
+    <div class="lens"></div>
+    <div class="leds"><span class="led red"></span><span class="led yellow"></span><span class="led green"></span></div>
+    <div class="brand">PokéTool</div>
+    <nav class="device-nav"><a class="dev-btn" href="#">Dex</a><a class="dev-btn active" href="#">Box</a><a class="dev-btn" href="#">Dice</a><a class="dev-btn" href="#">GM</a></nav>
+  </header>
+  <div class="bezel">
+    <div class="screen"><div class="screen-title"><span>Box</span><small>Trainer · party · PC</small></div>
+<div class="trainer"><div class="avatar">C</div><div><div class="t-name">Chase</div><div class="t-sub">Rookie · Teen · Nature: Adamant</div></div>
+  <div class="t-stats"><div><b>HP</b>7 / 7</div><div><b>Will</b>4 / 4</div><div><b>Money</b>₽2,000</div><div><b>Badges</b><span class="badges"><i class="got"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
+<div class="boxwrap">
+  <div><div class="party-title">● Current party</div><div class="party"><div class="pmon"><div><div class="top"><span class="rank">Standard</span><span class="g-m">♂</span></div><div class="nick">Cinder</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/charcadet.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Rookie</span><span class="g-f">♀</span></div><div class="nick">Sparky</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/pikachu.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Rookie</span><span class="g-m">♂</span></div><div class="nick">Biscuit</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/eevee.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Standard</span><span class="g-f">♀</span></div><div class="nick">Frosty</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/snover.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Starter</span><span class="g-f">♀</span></div><div class="nick">Petal</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/flabebe.png" alt=""></div><div class="pmon"><div><div class="top"><span class="rank">Standard</span><span class="g-m">♂</span></div><div class="nick">Sir Leek</div></div><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/farfetchd.png" alt=""></div></div></div>
+  <div>
+    <div class="boxhead"><span class="arrow">◀</span><span class="boxname">Box 1</span><span class="arrow">▶</span></div>
+    <div class="grid"><div class="cell sel"><span class="tip">Pip · Starter</span><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/pichu.png" alt=""></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/bulbasaur.png" alt=""></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/growlithe.png" alt=""></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/squirtle.png" alt=""></div><div class="cell"></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/rotom.png" alt=""></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"><img src="https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/5c926e9f96664aceb110ffa675411a7f525532db/images/HomeSprites/gengar.png" alt=""></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
+    <div class="boxactions"><button class="btn">▦ All boxes</button><button class="btn">⌕ Search</button><button class="btn">⇩ Export</button></div>
+    <p class="note">Drag between party and box on desktop; tap a Pokémon, then tap a slot to move it on phones. Tap a Pokémon to open its full sheet.</p>
+  </div>
+</div></div>
+    <button class="dice-tab"><span class="die"></span>Roll dice</button>
+  </div>
+  <div class="device-bottom"><div class="grille"><span></span><span></span><span></span></div><nav class="bottom-nav"><a class="dev-btn" href="#">Dex</a><a class="dev-btn active" href="#">Box</a><a class="dev-btn" href="#">Dice</a><a class="dev-btn" href="#">GM</a></nav></div>
+</div></section>
+</div>
+</body>
+</html>
