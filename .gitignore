@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/data/
+coverage/
+*.local
+.DS_Store
+EN_Pokerole Corebook v3.pdf
