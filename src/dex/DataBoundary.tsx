@@ -1,7 +1,8 @@
 import { Component, Suspense, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigationType } from 'react-router';
 import { clearDataCache } from '../data/client';
 import styles from './dex.module.css';
+import { isSearchEdit } from './useUrlState';
 
 interface CatcherProps {
   children: ReactNode;
@@ -32,7 +33,16 @@ class ErrorCatcher extends Component<CatcherProps, { error: Error | null }> {
 
 /** Shows "Scanning…" while data loads, and an error with Retry if it fails. */
 export function DataBoundary({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  // Remount the screen for every navigation except its own search edits, so a
+  // search box always matches the URL after a tab tap or Back.
+  const [screenKey, setScreenKey] = useState(location.key);
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (location.key !== seenKey) {
+    setSeenKey(location.key);
+    if (!isSearchEdit(location.state, navigationType)) setScreenKey(location.key);
+  }
   const [attempt, setAttempt] = useState(0);
   const retry = () => {
     clearDataCache();
@@ -40,7 +50,7 @@ export function DataBoundary({ children }: { children: ReactNode }) {
   };
   return (
     // A new page or a retry starts with a fresh boundary.
-    <ErrorCatcher key={`${pathname}#${attempt}`} onRetry={retry}>
+    <ErrorCatcher key={`${screenKey}#${attempt}`} onRetry={retry}>
       <Suspense
         fallback={
           <p className={styles.status} role="status">

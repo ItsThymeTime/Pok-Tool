@@ -18,11 +18,24 @@ export function useUrlState() {
           }
           return next;
         },
-        { replace: true },
+        { replace: true, state: { [SEARCH_EDIT]: true } },
       ),
     [setParams],
   );
   return [params, update] as const;
+}
+
+/** Marks history entries written by a screen's own search/filter edits. */
+export const SEARCH_EDIT = 'poketoolSearchEdit';
+
+/** True when the current location came from a screen editing its own search params. */
+export function isSearchEdit(state: unknown, navigationType: string): boolean {
+  return (
+    navigationType === 'REPLACE' &&
+    typeof state === 'object' &&
+    state !== null &&
+    (state as Record<string, unknown>)[SEARCH_EDIT] === true
+  );
 }
 
 /**

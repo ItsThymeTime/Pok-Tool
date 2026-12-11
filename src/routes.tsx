@@ -1,4 +1,4 @@
-import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, type RouteObject } from 'react-router';
 import { DexLayout } from './dex/DexLayout';
 import { AbilityScreen } from './dex/screens/AbilityScreen';
 import { AbilitySearchScreen } from './dex/screens/AbilitySearchScreen';
@@ -16,6 +16,8 @@ export const routes: RouteObject[] = [
     path: '/',
     element: (
       <DeviceShell>
+        {/* New pages open at the top; Back restores the page's position. */}
+        <ScrollRestoration getKey={(location) => location.pathname} />
         <Outlet />
       </DeviceShell>
     ),
