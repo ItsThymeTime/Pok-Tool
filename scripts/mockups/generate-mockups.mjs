@@ -220,7 +220,7 @@ function page(title, description, active, content) {
 <style>${CSS}</style>
 </head>
 <body class="preview">
-<!-- Approved theme: (pending Colton's review) -->
+<!-- Approved theme: Colton approved these mockups on 2026-12-10 (round 2). Decisions: device shell, screen palette and fonts (Chakra Petch + Inter) as shown; art is never clipped (circles are drawn behind images); Book sprites everywhere, including the Box screen. -->
 <header class="preview-note"><h1>PokéTool mockup — ${title}</h1><p>${description} Sprites load from the dataset on GitHub, so this page needs an internet connection.</p></header>
 <div class="frames">
   <section class="frame frame-desktop"><div class="frame-label">Desktop</div>${device(active, content)}</section>
