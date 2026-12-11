@@ -141,6 +141,8 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
 ### Phase 2 — Dice roller (players and GM)
 - Global drawer, reachable from every screen.
 - Roll an N-d6 pool. Successes are 4–6. Optionally set a required number of successes; the result shows success/failure, and **critical failure** when 3 or more short.
+- **Accuracy penalty** (e.g. "Low Accuracy -1"): remove N successes after the roll, before checking the requirement (decided by Colton, 2026-12-11).
+- **Chance Dice mode**: roll N dice; the effect triggers if any die shows a 6 (decided by Colton, 2026-12-11).
 - Quick pool buttons, a roll history for the session, and dice animation (respecting reduced-motion).
 - Hook point for Phase 3: tapping an attribute + skill on a sheet opens the roller with that pool pre-filled.
 - **Exit:** nobody at the table needs physical dice.
@@ -167,6 +169,7 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
   - drag/drop between party and boxes, with tap-to-move on mobile
   - box naming, All Boxes overview, search across party + PC
 - Tap a Pokémon → full sheet view with roll buttons wired to Phase 2.
+- **Tap a move on a sheet → roll its accuracy pool and its damage pool** (requested by Colton, 2026-12-11; held for this phase).
 - **Export/import** as `.json` file download/upload, in three shapes:
   - one Pokémon
   - the trainer on their own
@@ -244,5 +247,9 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
    - fully random picks the species first
    - choosing both the Pokémon and the rank skips the species' usual ranks, but stats always follow that rank's rules
    - random Pokémon at a chosen rank is weighted toward species suggested at that rank
+
+**Decided by Colton (2026-12-11):**
+8. Dice (Phase 2): Chance Dice trigger on any 6; an accuracy penalty removes N successes before the requirement is checked.
+9. Sheets (Phase 3): tapping a move rolls its accuracy and damage pools.
 
 **Still open:** nothing blocking.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ADJACENT_RANK_WEIGHT,
+  CHANCE_DIE_TRIGGER_FACE,
   AGE_TABLE,
   CHAMPION_ATTRIBUTE_LIMIT_BONUS,
   CRITICAL_FAILURE_MARGIN,
@@ -151,6 +152,9 @@ it('formulas', () => {
 
 it('dice (p.35)', () =>
   expect([DIE_SIDES, SUCCESS_MIN_FACE, CRITICAL_FAILURE_MARGIN]).toEqual([6, 4, 3]));
+
+it('Chance Dice trigger on a 6 (Colton, 2026-12-11)', () =>
+  expect(CHANCE_DIE_TRIGGER_FACE).toBe(6));
 
 it('generator weights (spec Phase 4)', () =>
   expect([

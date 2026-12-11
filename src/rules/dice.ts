@@ -6,3 +6,8 @@ export const DIE_SIDES = 6;
 export const SUCCESS_MIN_FACE = 4;
 /** Falling this many successes (or more) short of the requirement is a Critical Failure. */
 export const CRITICAL_FAILURE_MARGIN = 3;
+/**
+ * Chance Dice: roll the number of dice an effect asks for; the effect happens if any die
+ * shows this face. Decided by Colton, 2026-12-11.
+ */
+export const CHANCE_DIE_TRIGGER_FACE = 6;
