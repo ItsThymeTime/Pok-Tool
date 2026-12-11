@@ -1,4 +1,4 @@
-import { use, useDeferredValue, useMemo, useState } from 'react';
+import { use, useMemo } from 'react';
 import { loadPokemonIndex } from '../../data/client';
 import { RANKS, type Rank } from '../../rules/ranks';
 import { POKEMON_TYPES } from '../../theme/typeColors';
@@ -7,16 +7,14 @@ import { ResultList } from '../components/ResultList';
 import { SearchBox } from '../components/SearchBox';
 import styles from '../dex.module.css';
 import { filterPokemon, searchPokemon } from '../search';
-import { useUrlState } from '../useUrlState';
+import { useSearchQuery } from '../useUrlState';
 
 const isRank = (s: string | null): s is Rank => RANKS.includes(s as Rank);
 
 /** Pokédex home: search by name or number, filter by type, rank, legendary, good starter. */
 export function PokemonSearchScreen() {
   const index = use(loadPokemonIndex());
-  const [params, update] = useUrlState();
-  const [query, setQuery] = useState(params.get('q') ?? '');
-  const deferredQuery = useDeferredValue(query);
+  const { query, setQuery, deferred: deferredQuery, params, update } = useSearchQuery();
 
   const type = params.get('type') ?? '';
   const rankParam = params.get('rank');
@@ -58,10 +56,7 @@ export function PokemonSearchScreen() {
         label="Search Pokémon"
         placeholder="Search by name or number…"
         value={query}
-        onChange={(q) => {
-          setQuery(q);
-          update({ q });
-        }}
+        onChange={setQuery}
       />
       <div className={styles.filters}>
         <label className={styles.visuallyHidden} htmlFor="dex-type">

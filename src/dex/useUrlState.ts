@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useDeferredValue, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 /**
@@ -23,4 +23,19 @@ export function useUrlState() {
     [setParams],
   );
   return [params, update] as const;
+}
+
+/**
+ * A search box's text, kept in the `q` URL param. The input stays responsive:
+ * `deferred` is the value to filter with.
+ */
+export function useSearchQuery() {
+  const [params, update] = useUrlState();
+  const [query, setQueryState] = useState(params.get('q') ?? '');
+  const deferred = useDeferredValue(query);
+  const setQuery = (q: string) => {
+    setQueryState(q);
+    update({ q });
+  };
+  return { query, setQuery, deferred, params, update };
 }

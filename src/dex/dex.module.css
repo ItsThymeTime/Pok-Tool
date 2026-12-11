@@ -678,3 +678,84 @@ select.chipOn {
     width: 100%;
   }
 }
+
+/* ---------- Move / ability lists and pages ---------- */
+.rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.row:hover,
+.row:focus-visible {
+  border-color: var(--accent);
+}
+
+.rowName {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+  min-width: 150px;
+}
+
+.rowMeta {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.rowText {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.factGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.factGrid .fact dt {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.factGrid .fact dd {
+  margin: 0;
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rankGroup {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
