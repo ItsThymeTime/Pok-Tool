@@ -144,7 +144,8 @@
   cursor: not-allowed;
 }
 
-.result {
+.result,
+.resultBody {
   display: grid;
   gap: 6px;
 }

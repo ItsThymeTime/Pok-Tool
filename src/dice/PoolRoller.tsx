@@ -99,17 +99,18 @@ export function PoolRoller({ preset }: { preset: RollPreset | null }) {
       <button type="button" className={styles.roll} disabled={!valid} onClick={roll}>
         Roll
       </button>
-      <div role="status" className={styles.result}>
+      {/* Read out whole, and remounted per roll, so a repeat of the same result is announced. */}
+      <div role="status" aria-atomic="true" className={styles.result}>
         {last && (
-          <>
-            <DiceFaces key={rollCount} faces={last.faces} isHit={isSuccessFace} animate />
+          <div key={rollCount} className={styles.resultBody}>
+            <DiceFaces faces={last.faces} isHit={isSuccessFace} animate />
             <p className={styles.count}>{describeSuccesses(last)}</p>
             {outcome && (
               <p className={styles.outcome} data-outcome={last.outcome}>
                 {outcome}
               </p>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>

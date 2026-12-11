@@ -11,7 +11,11 @@ const MODES: { mode: Mode; label: string }[] = [
   { mode: 'chance', label: 'Chance dice' },
 ];
 
-/** The dice roller: a sub-screen that slides up over whatever screen is showing. */
+/**
+ * The dice roller: a sub-screen that slides up over whatever screen is showing.
+ * It stays mounted while closed (just hidden), so the roller keeps its settings and
+ * last result between uses.
+ */
 export function DiceDrawer() {
   const { isOpen, close, preset, presetId } = useDice();
   const headingId = useId();
@@ -29,8 +33,6 @@ export function DiceDrawer() {
     if (isOpen) ref.current?.querySelector<HTMLElement>('button, input, select')?.focus();
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   // Left/Right move between the tabs, as in the usual tabs pattern.
   const onTabKey = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -45,6 +47,7 @@ export function DiceDrawer() {
       role="dialog"
       aria-labelledby={headingId}
       className={styles.drawer}
+      hidden={!isOpen}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.stopPropagation();
@@ -69,7 +72,7 @@ export function DiceDrawer() {
             role="tab"
             className={styles.tab}
             aria-selected={mode === m.mode}
-            aria-controls={`${tabsId}-panel`}
+            aria-controls={`${tabsId}-${m.mode}-panel`}
             tabIndex={mode === m.mode ? 0 : -1}
             onClick={() => choose(m.mode)}
           >
@@ -77,8 +80,22 @@ export function DiceDrawer() {
           </button>
         ))}
       </div>
-      <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${mode}`}>
-        {mode === 'pool' ? <PoolRoller key={presetId} preset={preset} /> : <ChanceRoller />}
+      {/* Both rollers stay mounted, so switching tabs keeps each one's settings. */}
+      <div
+        id={`${tabsId}-pool-panel`}
+        role="tabpanel"
+        aria-labelledby={`${tabsId}-pool`}
+        hidden={mode !== 'pool'}
+      >
+        <PoolRoller key={presetId} preset={preset} />
+      </div>
+      <div
+        id={`${tabsId}-chance-panel`}
+        role="tabpanel"
+        aria-labelledby={`${tabsId}-chance`}
+        hidden={mode !== 'chance'}
+      >
+        <ChanceRoller />
       </div>
       <RollHistory />
     </section>

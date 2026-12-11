@@ -54,14 +54,15 @@ export function ChanceRoller() {
       <button type="button" className={styles.roll} disabled={!valid} onClick={roll}>
         Roll
       </button>
-      <div role="status" className={styles.result}>
+      {/* Read out whole, and remounted per roll, so a repeat of the same result is announced. */}
+      <div role="status" aria-atomic="true" className={styles.result}>
         {last && (
-          <>
-            <DiceFaces key={rollCount} faces={last.faces} isHit={isChanceTrigger} animate />
+          <div key={rollCount} className={styles.resultBody}>
+            <DiceFaces faces={last.faces} isHit={isChanceTrigger} animate />
             <p className={styles.count} data-triggered={last.triggered || undefined}>
               {describeRoll(last)}
             </p>
-          </>
+          </div>
         )}
       </div>
     </div>
