@@ -17,3 +17,5 @@ export const MAX_ACCURACY_PENALTY = 5;
 export const DICE_HISTORY_LIMIT = 50;
 /** The pool the roller starts with. */
 export const DEFAULT_POOL = 2;
+/** Chance Dice the roller starts with; most effects in the dataset roll 3. */
+export const DEFAULT_CHANCE_DICE = 3;

@@ -208,3 +208,43 @@
 .outcome[data-outcome='critical-failure'] {
   color: var(--shell-dark);
 }
+
+/* ---- Mode tabs ---- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--screen-2);
+  width: fit-content;
+}
+
+.tab {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Chance Dice: "Triggered!" stands out. */
+.count[data-triggered] {
+  color: var(--accent);
+}
