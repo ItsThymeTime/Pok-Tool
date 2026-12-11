@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { POKEMON_TYPES } from '../theme/typeColors';
 import {
   ADJACENT_RANK_WEIGHT,
+  BATTLE_BOND_LEVELS,
+  BOX_COUNT,
+  BOX_SLOTS,
+  CRITICAL_BONUS_DICE,
+  CRITICAL_MARGIN,
+  EVOLUTION_COST_BY_SPEED,
+  HIGH_CRITICAL_MARGIN,
+  MAX_ACTIONS_PER_ROUND,
+  OTHER_EVOLUTION_COST,
+  PARTY_SIZE,
+  TYPE_CHART,
   CHANCE_DIE_TRIGGER_FACE,
   AGE_TABLE,
   CHAMPION_ATTRIBUTE_LIMIT_BONUS,
@@ -163,3 +175,49 @@ it('generator weights (spec Phase 4)', () =>
     SUGGESTED_RANK_WEIGHT,
     ADJACENT_RANK_WEIGHT,
   ]).toEqual([1, 1, 60, 20]));
+
+it("battle bond minimums are Colton's table", () =>
+  expect(BATTLE_BOND_LEVELS.map((l) => [l.level, l.happiness, l.loyalty])).toEqual([
+    [1, 3, 3],
+    [2, 4, 3],
+    [3, 4, 4],
+    [4, 5, 4],
+    [5, 5, 5],
+  ]));
+
+it('evolution costs', () => {
+  expect(EVOLUTION_COST_BY_SPEED).toEqual({ Fast: 10, Medium: 30, Slow: 50 });
+  expect(OTHER_EVOLUTION_COST).toBe(0);
+});
+
+it('combat values', () =>
+  expect([
+    MAX_ACTIONS_PER_ROUND,
+    CRITICAL_MARGIN,
+    HIGH_CRITICAL_MARGIN,
+    CRITICAL_BONUS_DICE,
+  ]).toEqual([5, 3, 2, 2]));
+
+it('box size', () => expect([PARTY_SIZE, BOX_COUNT, BOX_SLOTS]).toEqual([6, 3, 30]));
+
+describe('type chart spot checks', () => {
+  it('known entries', () => {
+    expect(TYPE_CHART.Electric.noEffect).toEqual(['Ground']);
+    expect(TYPE_CHART.Fighting.superEffective).toEqual(
+      expect.arrayContaining(['Normal', 'Ice', 'Rock', 'Dark', 'Steel']),
+    );
+    expect(TYPE_CHART.Dragon.noEffect).toEqual(['Fairy']);
+    expect(TYPE_CHART.Fire.notVeryEffective).toEqual(
+      expect.arrayContaining(['Fire', 'Water', 'Rock', 'Dragon']),
+    );
+  });
+
+  it('every attacking type is a key and lists hold only known types', () => {
+    expect(Object.keys(TYPE_CHART).sort()).toEqual([...POKEMON_TYPES].sort());
+    for (const entry of Object.values(TYPE_CHART)) {
+      for (const list of [entry.superEffective, entry.notVeryEffective, entry.noEffect]) {
+        for (const t of list) expect(POKEMON_TYPES).toContain(t);
+      }
+    }
+  });
+});

@@ -41,3 +41,35 @@ export function maxWill(insight: number): number {
 export function maxMovesKnown(insight: number): number {
   return insight + MOVES_KNOWN_BONUS;
 }
+
+/** The five Pokémon Attributes (p.22). */
+export const POKEMON_ATTRIBUTES = [
+  'Strength',
+  'Dexterity',
+  'Vitality',
+  'Special',
+  'Insight',
+] as const;
+export type PokemonAttribute = (typeof POKEMON_ATTRIBUTES)[number];
+
+/** The five Social Attributes (p.24). */
+export const SOCIAL_ATTRIBUTES = ['Tough', 'Cool', 'Beauty', 'Cute', 'Clever'] as const;
+export type SocialAttribute = (typeof SOCIAL_ATTRIBUTES)[number];
+
+/** Pokémon Skills by group (p.25). */
+export const POKEMON_SKILL_GROUPS = {
+  Fight: ['Brawl', 'Channel', 'Clash', 'Evasion'],
+  Survival: ['Alert', 'Athletic', 'Nature', 'Stealth'],
+  Social: ['Charm', 'Etiquette', 'Intimidate', 'Perform'],
+} as const;
+
+/** All twelve Pokémon Skills (p.25). */
+export const POKEMON_SKILLS = [
+  ...POKEMON_SKILL_GROUPS.Fight,
+  ...POKEMON_SKILL_GROUPS.Survival,
+  ...POKEMON_SKILL_GROUPS.Social,
+] as const;
+export type PokemonSkill = (typeof POKEMON_SKILLS)[number];
+
+/** Skills start at 0 points (p.25). */
+export const SKILL_START = 0;
