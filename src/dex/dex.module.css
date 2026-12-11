@@ -788,3 +788,16 @@ select.chipOn {
     height: 12px;
   }
 }
+
+/* The search bar sticks to the very top of the screen. Sticky offsets are measured
+   inside the screen's top padding, so it sticks that far up and fills the gap with its
+   own padding: nothing scrolls by above it. The negative margin takes the place of the
+   title's bottom margin. */
+.searchBar {
+  position: sticky;
+  top: calc(-1 * var(--screen-inset-top, 0px));
+  z-index: 2;
+  margin-top: -14px;
+  padding: var(--screen-inset-top, 14px) 0 8px;
+  background: var(--screen);
+}

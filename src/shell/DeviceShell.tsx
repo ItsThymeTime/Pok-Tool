@@ -1,12 +1,16 @@
-import { useRef, type ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import styles from './DeviceShell.module.css';
 import { NavBar } from './NavBar';
+import { ScrollScreenToTopContext } from './screen';
 import { useScreenScroll } from './useScreenScroll';
 
 /** The Pokédex device frame every screen renders inside. */
 export function DeviceShell({ children }: { children: ReactNode }) {
   const screenRef = useRef<HTMLElement>(null);
   useScreenScroll(screenRef);
+  const scrollToTop = useCallback(() => {
+    if (screenRef.current) screenRef.current.scrollTop = 0;
+  }, []);
   return (
     <div className={styles.page}>
       <div className={styles.device}>
@@ -21,9 +25,12 @@ export function DeviceShell({ children }: { children: ReactNode }) {
         </header>
         <NavBar />
         <div className={styles.bezel}>
-          <main ref={screenRef} className={styles.screen}>
-            {children}
-          </main>
+          {/* The glass is fixed; content scrolls inside it and fades at the edges. */}
+          <div className={styles.screen}>
+            <main ref={screenRef} className={styles.screenScroll}>
+              <ScrollScreenToTopContext value={scrollToTop}>{children}</ScrollScreenToTopContext>
+            </main>
+          </div>
           {/* Opens the dice drawer in Phase 2. */}
           <button type="button" className={styles.diceTab}>
             <span className={styles.die} aria-hidden="true" />

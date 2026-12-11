@@ -37,7 +37,7 @@ A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap 
 - Evolution families aren't always trees: Palafin Zero ↔ Hero and the four Ogerpon masks link to each other. A family's `roots` can be empty; UI must not assume a single root.
 - Move types include `Typeless` and `Varies` besides the 18 Pokémon types (`TYPE_COLORS` covers only the 18).
 - Sprites: use Book sprites everywhere (Colton's decision). Box sprites are missing for 168 Pokémon. Two Book sprites are wrong upstream: `egg.png` is a copy of Alolan Exeggutor and `sceptile-mega-form.png` is plain Sceptile. `BOOK_SPRITE_FIXES` in `src/data/client.ts` swaps in a correct image (the Home egg, and the Book `sceptilemega.png`); remove an entry once the dataset is fixed.
-- The page has a set height: the device fills the window and only its screen (`<main>`) scrolls. `useScreenScroll` opens new pages at the top and restores the position on Back/Forward.
+- The page has a set height: the device fills the window (full width) and only its screen (`<main>`, inside a fixed glass frame) scrolls. Content fades out at the screen's top and bottom edges instead of being cut off. `useScreenScroll` opens new pages at the top and restores the position on Back/Forward. The list screens' search bar sticks to the top of the screen. Typing in it scrolls back to the first result, through `useScrollScreenToTop()` (`src/shell/screen.ts`); filters don't move the scroll position. The sticky offset uses the screen's `--screen-inset-top`, because sticky offsets are measured inside the scroller's padding.
 - File/ID names can contain `'` and `%` (`Farfetch'd`, `Zygarde 10%`). Output file names go through `fileSlug`.
 
 ## Deploying

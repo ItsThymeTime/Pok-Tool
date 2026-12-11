@@ -22,7 +22,7 @@ describe('Dex navigation', () => {
 
   it('opens a new page at the top of the screen', async () => {
     await renderApp('#/dex');
-    await screen.findByRole('heading', { name: /11 entries/ });
+    await screen.findByRole('heading', { name: /\b11 entries\b/ });
     scrollScreen(400);
     await userEvent.click(screen.getByRole('link', { name: /Charcadet/ }));
     await screen.findByRole('heading', { level: 1, name: 'Charcadet' });
@@ -31,7 +31,7 @@ describe('Dex navigation', () => {
 
   it('returns to the same spot in the list after Back', async () => {
     await renderApp('#/dex');
-    await screen.findByRole('heading', { name: /11 entries/ });
+    await screen.findByRole('heading', { name: /\b11 entries\b/ });
     scrollScreen(300);
     await userEvent.click(screen.getByRole('link', { name: /Charcadet/ }));
     await screen.findByRole('heading', { level: 1, name: 'Charcadet' });
@@ -42,11 +42,20 @@ describe('Dex navigation', () => {
 
   it("doesn't jump when the search or filters change", async () => {
     await renderApp('#/dex');
-    await screen.findByRole('heading', { name: /11 entries/ });
+    await screen.findByRole('heading', { name: /\b11 entries\b/ });
     scrollScreen(200);
     await userEvent.click(screen.getByRole('button', { name: 'Good starter' }));
-    await screen.findByRole('heading', { name: /3 entries/ });
+    await screen.findByRole('heading', { name: /\b3 entries\b/ });
     expect(deviceScreen().scrollTop).toBe(200);
+  });
+
+  it('shows a new search from the top of the results', async () => {
+    await renderApp('#/dex/moves');
+    await screen.findByRole('heading', { name: /\b13 moves\b/ });
+    scrollScreen(400);
+    // The search bar stays on screen while scrolling, so you can search from anywhere.
+    await userEvent.type(screen.getByLabelText('Search moves'), 'e');
+    expect(deviceScreen().scrollTop).toBe(0);
   });
 
   it('clears the search box when the active tab resets the URL', async () => {
@@ -55,7 +64,7 @@ describe('Dex navigation', () => {
     expect(input).toHaveValue('char');
     await userEvent.click(tab('Pokémon'));
     await waitFor(() => expect(screen.getByLabelText('Search Pokémon')).toHaveValue(''));
-    expect(await screen.findByRole('heading', { name: /11 entries/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /\b11 entries\b/ })).toBeInTheDocument();
   });
 
   it('shows the URL search again after Back', async () => {
