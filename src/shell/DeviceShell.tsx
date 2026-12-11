@@ -6,6 +6,7 @@ import { SaveProvider } from '../save/SaveProvider';
 import { defaultSaveStore } from '../save/store';
 import styles from './DeviceShell.module.css';
 import { NavBar } from './NavBar';
+import { SaveErrorBanner } from './SaveErrorBanner';
 import { ScrollScreenToTopContext } from './screen';
 import { useScreenScroll } from './useScreenScroll';
 
@@ -43,6 +44,7 @@ function Device({ children }: { children: ReactNode }) {
         <div className={styles.bezel}>
           {/* The glass is fixed; content scrolls inside it and fades at the edges. */}
           <div className={styles.screen}>
+            <SaveErrorBanner />
             <main ref={screenRef} className={styles.screenScroll}>
               <ScrollScreenToTopContext value={scrollToTop}>{children}</ScrollScreenToTopContext>
             </main>

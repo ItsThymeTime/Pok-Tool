@@ -198,6 +198,23 @@
   padding: var(--screen-inset-top) 12px;
 }
 
+/* Pinned over the top of the glass while the save can't be written: above the edge fade (3) and the dice drawer (4). */
+.saveError {
+  position: absolute;
+  top: var(--frame-pad);
+  left: var(--frame-pad);
+  right: var(--frame-pad);
+  z-index: 5;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--shell-dark);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  text-align: center;
+}
+
 .diceTab {
   position: absolute;
   right: 30px;

@@ -8,6 +8,8 @@ export type AddResult = { ok: true; uid: string; slot: Slot } | { ok: false; rea
 
 export interface SaveApi {
   data: SaveData;
+  /** Why the last write failed; null once a write succeeds. */
+  saveError: Error | null;
   setOptions(next: Options): void;
   /** Puts a new Pokémon in the first free slot, or reports that every slot is full. */
   addPokemon(species: PokemonRecord, rank: Rank): AddResult;
@@ -20,7 +22,8 @@ export interface SaveContextValue {
   loaded: Promise<SaveData>;
   /** The save after the latest change, or null while it's still as loaded. */
   data: SaveData | null;
-  actions: Omit<SaveApi, 'data'>;
+  saveError: Error | null;
+  actions: Omit<SaveApi, 'data' | 'saveError'>;
 }
 
 export const SaveContext = createContext<SaveContextValue | null>(null);
@@ -34,6 +37,14 @@ export function useSave(): SaveApi {
   if (!save) throw new Error('useSave() needs a <SaveProvider> above it');
   const loaded = use(save.loaded);
   const data = save.data ?? loaded;
-  const { actions } = save;
-  return useMemo(() => ({ data, ...actions }), [data, actions]);
+  const { saveError, actions } = save;
+  return useMemo(() => ({ data, saveError, ...actions }), [data, saveError, actions]);
+}
+
+/** Whether the last write failed. Never suspends, so the shell can show it at any time. */
+export function useSaveStatus(): { saveError: Error | null } {
+  const save = useContext(SaveContext);
+  if (!save) throw new Error('useSaveStatus() needs a <SaveProvider> above it');
+  const { saveError } = save;
+  return useMemo(() => ({ saveError }), [saveError]);
 }

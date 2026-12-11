@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createSheet } from '../game/pokemonSheet';
 import { SaveContext, type SaveApi } from './SaveContext';
 import { firstFreeSlot } from './slots';
@@ -19,6 +19,10 @@ interface Session {
   current(): SaveData;
   /** Make `next` the latest save and queue its write after the previous one. */
   commit(next: SaveData): void;
+  /** Why the last write failed; null once a write succeeds. */
+  saveError(): Error | null;
+  /** Calls `listener` when saveError changes; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
 }
 
 const sessions = new WeakMap<SaveStore, Session>();
@@ -39,6 +43,13 @@ async function readStore(store: SaveStore): Promise<SaveData> {
 function createSession(store: SaveStore): Session {
   let data: SaveData | null = null;
   let writes = Promise.resolve();
+  let saveError: Error | null = null;
+  const listeners = new Set<() => void>();
+  const setSaveError = (next: Error | null) => {
+    if (next === saveError) return;
+    saveError = next;
+    for (const listener of listeners) listener();
+  };
   const loaded = readStore(store);
   loaded.then(
     (save) => (data = save),
@@ -56,9 +67,21 @@ function createSession(store: SaveStore): Session {
     commit(next) {
       data = next;
       // Each write starts after the previous one finishes, so the last change is the one stored.
+      // A failure is recorded for the banner, and the queue goes on with the next write.
       writes = writes
         .then(() => store.save(next))
-        .catch((error: unknown) => console.error("Couldn't save your Pokémon.", error));
+        .then(
+          () => setSaveError(null),
+          (error: unknown) => {
+            console.error("Couldn't save your Pokémon.", error);
+            setSaveError(error instanceof Error ? error : new Error(String(error)));
+          },
+        );
+    },
+    saveError: () => saveError,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
   };
 }
@@ -81,7 +104,9 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
   // Null until loaded (useSave() then uses the loaded save). A remount starts from the latest.
   const [data, setData] = useState(session.latest);
 
-  const actions = useMemo<Omit<SaveApi, 'data'>>(() => {
+  const saveError = useSyncExternalStore(session.subscribe, session.saveError);
+
+  const actions = useMemo<Omit<SaveApi, 'data' | 'saveError'>>(() => {
     const change = (next: SaveData) => {
       session.commit(next);
       setData(next);
@@ -108,8 +133,8 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
   }, [session]);
 
   const value = useMemo(
-    () => ({ loaded: session.loaded, data, actions }),
-    [session, data, actions],
+    () => ({ loaded: session.loaded, data, saveError, actions }),
+    [session, data, saveError, actions],
   );
   return <SaveContext value={value}>{children}</SaveContext>;
 }
