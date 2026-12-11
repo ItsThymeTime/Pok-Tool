@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useFixtureData } from '../test/fixtureData';
 import { renderApp } from '../test/renderApp';
 
@@ -35,6 +35,18 @@ describe('dice drawer', () => {
     await userEvent.keyboard('{Escape}');
     expect(drawer()).not.toBeInTheDocument();
     expect(document.activeElement).toBe(tab);
+  });
+
+  it('moves focus into the drawer without scrolling the screen behind it', async () => {
+    // The drawer starts its slide below the glass; a plain focus() there scrolls the
+    // glass frame to show it, which bounces the whole screen.
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await renderApp('#/dex');
+    await userEvent.click(screen.getByRole('button', { name: /Roll dice/ }));
+    const intoDrawer = focus.mock.contexts.findIndex((el) => drawer()?.contains(el as Node));
+    expect(intoDrawer).toBeGreaterThanOrEqual(0);
+    expect(focus.mock.calls[intoDrawer][0]).toEqual({ preventScroll: true });
+    focus.mockRestore();
   });
 
   it('closes from its Close button', async () => {

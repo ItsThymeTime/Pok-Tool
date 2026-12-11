@@ -30,7 +30,12 @@ export function DiceDrawer() {
   const choose = (next: Mode) => setChoice({ mode: next, presetId });
 
   useEffect(() => {
-    if (isOpen) ref.current?.querySelector<HTMLElement>('button, input, select')?.focus();
+    // preventScroll: the drawer starts its slide below the glass, and a plain focus() would
+    // scroll the glass frame to show it, bouncing the whole screen.
+    if (isOpen)
+      ref.current
+        ?.querySelector<HTMLElement>('button, input, select')
+        ?.focus({ preventScroll: true });
   }, [isOpen]);
 
   // Left/Right move between the tabs, as in the usual tabs pattern.
