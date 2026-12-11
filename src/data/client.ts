@@ -44,7 +44,19 @@ export const loadAbilityHolders = () =>
   loadJson<Record<string, AbilityHolder[]>>('ability-holders.json');
 export const loadEvolutions = () => loadJson<EvolutionsFile>('evolutions.json');
 
+/**
+ * Book sprites that are wrong in the dataset (a copy of another Pokémon's art),
+ * mapped to a correct image. Remove an entry once Pokerole-Data fixes the file.
+ */
+export const BOOK_SPRITE_FIXES: Record<string, string> = {
+  // BookSprites/egg.png is Alolan Exeggutor.
+  'egg.png': 'HomeSprites/egg.png',
+  // BookSprites/sceptile-mega-form.png is regular Sceptile.
+  'sceptile-mega-form.png': 'HomeSprites/sceptile-mega-form.png',
+};
+
 /** Book sprite URL, pinned to the dataset commit the data was built from. */
 export function spriteUrl(sha: string, image: string): string {
-  return `${DATASET_RAW}/${sha}/images/BookSprites/${encodeURIComponent(image)}`;
+  const path = BOOK_SPRITE_FIXES[image] ?? `BookSprites/${encodeURIComponent(image)}`;
+  return `${DATASET_RAW}/${sha}/images/${path}`;
 }

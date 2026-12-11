@@ -30,4 +30,14 @@ describe('spriteUrl', () => {
       'https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/abc/images/BookSprites/a%20b.png',
     );
   });
+
+  it("uses the Home sprite where the dataset's Book sprite is another Pokémon", () => {
+    // BookSprites/egg.png is Alolan Exeggutor; sceptile-mega-form.png is plain Sceptile.
+    expect(spriteUrl('abc', 'egg.png')).toBe(
+      'https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/abc/images/HomeSprites/egg.png',
+    );
+    expect(spriteUrl('abc', 'sceptile-mega-form.png')).toMatch(
+      /\/abc\/images\/HomeSprites\/sceptile-mega-form\.png$/,
+    );
+  });
 });
