@@ -2,14 +2,23 @@
 .page {
   /* The device sizes itself from this container (a container can't query itself). */
   container-type: inline-size;
+  /* A set height: the device fills the window and only its screen scrolls. */
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
   max-width: 1120px;
   margin: 0 auto;
   padding: 24px 16px;
 }
 
 .device {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'top nav'
     'bezel bezel'
@@ -124,6 +133,8 @@
 .bezel {
   grid-area: bezel;
   position: relative;
+  display: flex;
+  min-height: 0;
   background: var(--bezel);
   border-radius: 18px;
   padding: 14px;
@@ -131,8 +142,12 @@
 }
 
 .screen {
-  display: block;
-  min-height: 540px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   padding: 18px;
   border-radius: 8px;
   background-color: var(--screen);
@@ -246,7 +261,6 @@
 
   .screen {
     padding: 12px;
-    min-height: 480px;
   }
 
   .grille {

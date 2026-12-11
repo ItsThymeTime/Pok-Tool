@@ -36,7 +36,8 @@ A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap 
 - Evolutions can disagree between the two Pokémon's records (7 today, e.g. Aipom → Ambipom). The evolving Pokémon's own record is used whole, with a `conflicting-evolution` warning. `Pawmot` lists itself as its pre-evolution; the link is dropped, with a `self-evolution` warning.
 - Evolution families aren't always trees: Palafin Zero ↔ Hero and the four Ogerpon masks link to each other. A family's `roots` can be empty; UI must not assume a single root.
 - Move types include `Typeless` and `Varies` besides the 18 Pokémon types (`TYPE_COLORS` covers only the 18).
-- Sprites: use Book sprites everywhere (Colton's decision). Box sprites are missing for 168 Pokémon.
+- Sprites: use Book sprites everywhere (Colton's decision). Box sprites are missing for 168 Pokémon. Two Book sprites are wrong upstream: `egg.png` is a copy of Alolan Exeggutor and `sceptile-mega-form.png` is plain Sceptile. `BOOK_SPRITE_FIXES` in `src/data/client.ts` swaps in their Home sprites; remove an entry once the dataset is fixed.
+- The page has a set height: the device fills the window and only its screen (`<main>`) scrolls. `useScreenScroll` opens new pages at the top and restores the position on Back/Forward.
 - File/ID names can contain `'` and `%` (`Farfetch'd`, `Zygarde 10%`). Output file names go through `fileSlug`.
 
 ## Deploying

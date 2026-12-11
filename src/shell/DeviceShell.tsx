@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import styles from './DeviceShell.module.css';
 import { NavBar } from './NavBar';
+import { useScreenScroll } from './useScreenScroll';
 
 /** The Pokédex device frame every screen renders inside. */
 export function DeviceShell({ children }: { children: ReactNode }) {
+  const screenRef = useRef<HTMLElement>(null);
+  useScreenScroll(screenRef);
   return (
     <div className={styles.page}>
       <div className={styles.device}>
@@ -18,7 +21,9 @@ export function DeviceShell({ children }: { children: ReactNode }) {
         </header>
         <NavBar />
         <div className={styles.bezel}>
-          <main className={styles.screen}>{children}</main>
+          <main ref={screenRef} className={styles.screen}>
+            {children}
+          </main>
           {/* Opens the dice drawer in Phase 2. */}
           <button type="button" className={styles.diceTab}>
             <span className={styles.die} aria-hidden="true" />

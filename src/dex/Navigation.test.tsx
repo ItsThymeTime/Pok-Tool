@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { useFixtureData } from '../test/fixtureData';
 import { renderApp } from '../test/renderApp';
 
@@ -9,18 +9,44 @@ const tab = (name: string) =>
     name,
   });
 
+/** The device screen: the one scrolling area (the page itself has a set height). */
+const deviceScreen = () => screen.getByRole('main');
+
+function scrollScreen(top: number) {
+  deviceScreen().scrollTop = top;
+  fireEvent.scroll(deviceScreen());
+}
+
 describe('Dex navigation', () => {
   useFixtureData();
-  afterEach(() => vi.restoreAllMocks());
 
-  it('opens a new page at the top', async () => {
-    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  it('opens a new page at the top of the screen', async () => {
     await renderApp('#/dex');
     await screen.findByRole('heading', { name: /11 entries/ });
-    scrollTo.mockClear();
+    scrollScreen(400);
     await userEvent.click(screen.getByRole('link', { name: /Charcadet/ }));
     await screen.findByRole('heading', { level: 1, name: 'Charcadet' });
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(deviceScreen().scrollTop).toBe(0);
+  });
+
+  it('returns to the same spot in the list after Back', async () => {
+    await renderApp('#/dex');
+    await screen.findByRole('heading', { name: /11 entries/ });
+    scrollScreen(300);
+    await userEvent.click(screen.getByRole('link', { name: /Charcadet/ }));
+    await screen.findByRole('heading', { level: 1, name: 'Charcadet' });
+    window.history.back();
+    await screen.findByLabelText('Search Pokémon');
+    await waitFor(() => expect(deviceScreen().scrollTop).toBe(300));
+  });
+
+  it("doesn't jump when the search or filters change", async () => {
+    await renderApp('#/dex');
+    await screen.findByRole('heading', { name: /11 entries/ });
+    scrollScreen(200);
+    await userEvent.click(screen.getByRole('button', { name: 'Good starter' }));
+    await screen.findByRole('heading', { name: /3 entries/ });
+    expect(deviceScreen().scrollTop).toBe(200);
   });
 
   it('clears the search box when the active tab resets the URL', async () => {

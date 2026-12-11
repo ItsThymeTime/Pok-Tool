@@ -10,6 +10,3 @@ afterEach(cleanup);
 // `findBy…` queries then wait for the data. (userEvent already turns off the act
 // environment while it runs, so this doesn't produce act warnings.)
 configure({ eventWrapper: (cb) => cb() });
-
-// jsdom doesn't implement scrolling; ScrollRestoration calls it on every navigation.
-if (typeof window !== 'undefined') window.scrollTo = () => {};
