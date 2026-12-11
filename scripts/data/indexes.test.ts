@@ -78,6 +78,27 @@ describe('buildMoveLearners', () => {
     expect(warnings).toContainEqual({ kind: 'unknown-move', from: 'charcadet', ref: 'Any Move' });
     expect(warnings.some((w) => w.ref === 'FIre Blast')).toBe(false);
   });
+
+  it('lists a Pokémon once per rank even if its learnset repeats a move', () => {
+    const snover = byName('Snover');
+    const repeated: Dataset = {
+      ...data,
+      pokemon: [
+        {
+          ...snover,
+          Moves: [
+            { Learned: 'Starter', Name: 'Tackle' },
+            { Learned: 'Starter', Name: 'Tackle' },
+            { Learned: 'Rookie', Name: 'Tackle' },
+          ],
+        },
+      ],
+    };
+    expect(buildMoveLearners(repeated).learners['tackle']).toEqual([
+      { pokemonId: 'snover', rank: 'Starter' },
+      { pokemonId: 'snover', rank: 'Rookie' },
+    ]);
+  });
 });
 
 describe('buildAbilityHolders', () => {

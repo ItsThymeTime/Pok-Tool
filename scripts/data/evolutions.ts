@@ -1,7 +1,7 @@
 import type { BuildWarning, EvolutionEdge, EvolutionFamily } from '../../src/data/types.ts';
 import { nameIndex } from './indexes.ts';
 import type { Dataset } from './load.ts';
-import { normalizeName } from './normalize.ts';
+import { normalizeName } from '../../src/data/normalize.ts';
 import type { RawEvolution } from './schemas.ts';
 
 type DetailField = 'speed' | 'item' | 'stat' | 'value' | 'special';

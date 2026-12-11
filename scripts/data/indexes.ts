@@ -6,7 +6,7 @@ import type {
   PokemonSummary,
 } from '../../src/data/types.ts';
 import type { Dataset } from './load.ts';
-import { normalizeName } from './normalize.ts';
+import { normalizeName } from '../../src/data/normalize.ts';
 import type { RawPokemon } from './schemas.ts';
 
 /** URL-safe file name for an id: every character outside [a-z0-9-] becomes '-'. */
@@ -60,12 +60,17 @@ export function buildMoveLearners(d: Dataset): {
   const learners: Record<string, MoveLearner[]> = {};
   const warnings: BuildWarning[] = [];
   for (const p of d.pokemon) {
+    // Some learnsets repeat a move at the same rank (e.g. Smeargle's Sketch).
+    const seen = new Set<string>();
     for (const learn of p.Moves) {
       const moveId = moveIds.get(normalizeName(learn.Name));
       if (moveId === undefined) {
         warnings.push({ kind: 'unknown-move', from: p._id, ref: learn.Name });
         continue;
       }
+      const key = `${moveId}\u0000${learn.Learned}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       (learners[moveId] ??= []).push({ pokemonId: p._id, rank: learn.Learned });
     }
   }

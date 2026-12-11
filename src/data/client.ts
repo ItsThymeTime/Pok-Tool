@@ -1,0 +1,52 @@
+/**
+ * Loads the app's data files (built into public/data/ by `npm run build:data`).
+ * Each file is fetched once; screens read the cached promise with React's `use()`.
+ */
+import type {
+  AbilityRecord,
+  DataMeta,
+  EvolutionsFile,
+  MoveRecord,
+  PokemonRecord,
+} from './records.ts';
+import type { AbilityHolder, MoveLearner, PokemonSummary } from './types.ts';
+
+const DATASET_RAW = 'https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data';
+
+const cache = new Map<string, Promise<unknown>>();
+
+export function loadJson<T>(file: string): Promise<T> {
+  let promise = cache.get(file) as Promise<T> | undefined;
+  if (!promise) {
+    promise = fetch(`${import.meta.env.BASE_URL}data/${file}`).then((res) => {
+      if (!res.ok) throw new Error(`Couldn't load ${file} (${res.status})`);
+      return res.json() as Promise<T>;
+    });
+    // Forget failures so the next call (e.g. a Retry button) fetches again.
+    promise.catch(() => {
+      if (cache.get(file) === promise) cache.delete(file);
+    });
+    cache.set(file, promise);
+  }
+  return promise;
+}
+
+/** Drop every cached file (Retry, tests). */
+export function clearDataCache(): void {
+  cache.clear();
+}
+
+export const loadMeta = () => loadJson<DataMeta>('meta.json');
+export const loadPokemonIndex = () => loadJson<PokemonSummary[]>('pokemon-index.json');
+export const loadPokemon = (file: string) => loadJson<PokemonRecord>(`pokemon/${file}.json`);
+export const loadMoves = () => loadJson<MoveRecord[]>('moves.json');
+export const loadAbilities = () => loadJson<AbilityRecord[]>('abilities.json');
+export const loadMoveLearners = () => loadJson<Record<string, MoveLearner[]>>('move-learners.json');
+export const loadAbilityHolders = () =>
+  loadJson<Record<string, AbilityHolder[]>>('ability-holders.json');
+export const loadEvolutions = () => loadJson<EvolutionsFile>('evolutions.json');
+
+/** Book sprite URL, pinned to the dataset commit the data was built from. */
+export function spriteUrl(sha: string, image: string): string {
+  return `${DATASET_RAW}/${sha}/images/BookSprites/${encodeURIComponent(image)}`;
+}
