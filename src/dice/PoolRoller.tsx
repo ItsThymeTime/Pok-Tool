@@ -19,6 +19,8 @@ export function PoolRoller({ preset }: { preset: RollPreset | null }) {
   // A preset names the roll until the pool or requirement is changed by hand.
   const [label, setLabel] = useState(preset?.label ?? null);
   const [last, setLast] = useState<PoolRoll | null>(null);
+  // Counts rolls, so each new roll remounts the dice and replays their tumble.
+  const [rollCount, setRollCount] = useState(0);
 
   const pool = Number(poolText);
   const valid = Number.isInteger(pool) && pool >= 1 && pool <= MAX_DICE;
@@ -34,6 +36,7 @@ export function PoolRoller({ preset }: { preset: RollPreset | null }) {
     if (penalty) parts.push(`−${penalty} acc.`);
     record(result, parts.filter(Boolean).join(' · '));
     setLast(result);
+    setRollCount((n) => n + 1);
   };
 
   const outcome = last && describeOutcome(last);
@@ -99,7 +102,7 @@ export function PoolRoller({ preset }: { preset: RollPreset | null }) {
       <div role="status" className={styles.result}>
         {last && (
           <>
-            <DiceFaces faces={last.faces} isHit={isSuccessFace} />
+            <DiceFaces key={rollCount} faces={last.faces} isHit={isSuccessFace} animate />
             <p className={styles.count}>{describeSuccesses(last)}</p>
             {outcome && (
               <p className={styles.outcome} data-outcome={last.outcome}>

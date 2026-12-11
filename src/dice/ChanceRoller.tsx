@@ -12,6 +12,8 @@ export function ChanceRoller() {
   const id = useId();
   const [countText, setCountText] = useState(String(DEFAULT_CHANCE_DICE));
   const [last, setLast] = useState<ChanceRoll | null>(null);
+  // Counts rolls, so each new roll remounts the dice and replays their tumble.
+  const [rollCount, setRollCount] = useState(0);
 
   const count = Number(countText);
   const valid = Number.isInteger(count) && count >= 1 && count <= MAX_DICE;
@@ -20,6 +22,7 @@ export function ChanceRoller() {
     const result = scoreChance(rollDice(count));
     record(result, `${count} chance dice`);
     setLast(result);
+    setRollCount((n) => n + 1);
   };
 
   return (
@@ -54,7 +57,7 @@ export function ChanceRoller() {
       <div role="status" className={styles.result}>
         {last && (
           <>
-            <DiceFaces faces={last.faces} isHit={isChanceTrigger} />
+            <DiceFaces key={rollCount} faces={last.faces} isHit={isChanceTrigger} animate />
             <p className={styles.count} data-triggered={last.triggered || undefined}>
               {describeRoll(last)}
             </p>
