@@ -49,17 +49,17 @@
 - Produces (`src/test/fixtureData.ts`): `useFixtureData(): { outDir: string }` — registers `beforeAll` (runs `buildData` on `copyFixtures()` into a temp dir with `datasetSha: 'testsha'`), `beforeEach` (stubs global `fetch` to serve files from that dir by the path after `/data/`, 404 otherwise), `afterEach` (`clearDataCache()`, `vi.unstubAllGlobals()`). Also `useRealData()`: same, building the real `Pokerole-Data/v3.0` once (timeout 60 s). `failNextFetch(status = 500)` makes the next fetch fail once.
 - Produces (`src/test/renderApp.tsx`): `renderApp(hash: string)` (moved from `DeviceShell.test.tsx`).
 
-- [ ] **Step 1: Type-check plumbing.** Tests need `node:` APIs that the app program must not see. `tsconfig.app.json` gets `"exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]`; new `tsconfig.test.json` extends it with `"types": ["vite/client", "node"]`, its own `tsBuildInfoFile`, `"include": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]`, `"exclude": []`; add it to `tsconfig.json` references. Move `normalize.ts` and its test to `src/data/`, fix imports. Run: `npx tsc -b && npm test` → Expected: PASS (no behavior change).
+- [ ] **Step 1: Type-check plumbing.** Tests need `node:` APIs that the app program must not see. `tsconfig.app.json` gets `"exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]`; new `tsconfig.test.json` extends it with `"types": ["vite/client", "node"]`, its own `tsBuildInfoFile`, `"include": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]`, `"exclude": []`; add it to `tsconfig.json` references. `git mv` `normalize.ts` and its test to `src/data/`, fix imports. Run: `npx tsc -b && npm test` → Expected: PASS (no behavior change).
 
 - [ ] **Step 2: Failing test for learner dedupe** in `scripts/data/indexes.test.ts`: `it('lists a Pokémon once per rank even if its learnset repeats a move')` — a dataset where one Pokémon lists `Tackle` at `Starter` twice and at `Rookie` once; expect `learners.tackle` to equal `[{pokemonId, rank: 'Starter'}, {pokemonId, rank: 'Rookie'}]`. Run → Expected: FAIL (three entries). (Real data: Smeargle lists Sketch twice at Starter.)
 
 - [ ] **Step 3: Dedupe** exact `(pokemonId, rank)` repeats in `buildMoveLearners`. Run → Expected: PASS.
 
 - [ ] **Step 4: Failing client tests** in `src/data/client.test.ts` using `useFixtureData()`:
-  - `loadPokemonIndex()` resolves to 11 summaries, the first being `snover`? No — sorted by number: first is `farfetch'd` (#83).
+  - `loadPokemonIndex()` resolves to 11 summaries; the first (lowest number) is `farfetch'd` (#83).
   - Two calls to `loadMoves()` return the same promise (`toBe`).
   - After `failNextFetch(404)`, `loadAbilities()` rejects with `/Couldn't load abilities.json \(404\)/`, and a second call resolves (cache dropped the failure).
-  - `spriteUrl('abc', "farfetch'd.png")` equals `https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/abc/images/BookSprites/farfetch'd.png` with the `'` encoded as `encodeURIComponent` leaves it (it does not encode `'`), i.e. exactly `` `…/BookSprites/${encodeURIComponent("farfetch'd.png")}` ``.
+  - `spriteUrl('abc', 'a b.png')` equals `https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data/abc/images/BookSprites/a%20b.png`.
   Run: `npx vitest run src/data` → Expected: FAIL (module not found).
 
 - [ ] **Step 5: Implement** `records.ts`, `client.ts`, `fixtureData.ts`, `renderApp.tsx`. Run → Expected: PASS.
@@ -67,7 +67,6 @@
 - [ ] **Step 6: Commit**
 ```bash
 git add tsconfig.json tsconfig.app.json tsconfig.test.json src/data src/test scripts/data/indexes.ts scripts/data/indexes.test.ts scripts/data/evolutions.ts src/shell/DeviceShell.test.tsx
-git rm --cached -q scripts/data/normalize.ts scripts/data/normalize.test.ts 2>/dev/null; git add -u scripts/data
 git commit -m "feat(data): cached data client, record types and fixture test harness"
 ```
 
@@ -182,7 +181,7 @@ Screen content (order follows the mockup; `file` from the route param; summary l
 
 - [ ] **Step 1: Failing tests** (`useFixtureData()`):
   - `#/dex/pokemon/charcadet`: heading `Charcadet`; `#0935`; text `Fire`; `Base HP` value; `Suggested rank: Starter`; `Good starter` chip; attribute row `Strength <base> of <max>` (values from the fixture file); abilities `Flash Fire` and `Flame Body`; clicking `Flash Fire` reveals its effect text; evolution shows links `Armarouge` and `Ceruledge` with `Wearing Auspicious Armor` / `Wearing Malicious Armor`; learnset group `Starter` contains links `Ember`, `Leer`, `Fire Blast` (the `FIre Blast` typo resolves) and group `Ace` contains plain text `Any Move` (no link); `Fire Blast` link href ends `#/dex/moves/fire-blast`.
-  - Prev/next: Charcadet shows `◀ #0916`-style link to the previous summary in index order and `#0936 ▶` to Armarouge.
+  - Prev/next: Charcadet links `◀ #0916` (Oinkologne (Male Form), its predecessor in index order) and `#0936 ▶` (Armarouge); Farfetch'd (first) has no `◀` link.
   - `#/dex/pokemon/abomasnow`: evolution shows `Snover`, `Abomasnow` (`aria-current="page"`), `Abomasnow (Mega Form)` with `Mega Evolution` and `Abomasite`; `Speed: Medium` appears.
   - `#/dex/pokemon/floette`: renders; `Florges` appears as plain text (not a link); `Stone`, `Shiny Stone`.
   - `#/dex/pokemon/oinkologne-female-form`: Forms panel links `Oinkologne (Male Form)`; Hidden tag next to `Gluttony`.
