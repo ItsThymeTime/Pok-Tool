@@ -70,6 +70,13 @@ describe('searchPokemon', () => {
     expect(find('pkia')).toEqual([]);
   });
 
+  it('only falls back to typo matches when nothing else matches', () => {
+    const list = [mon('Chansey', 113), mon('Charmander', 4), mon('Sharpedo', 319)];
+    expect(names(rankByName(list, 'char', (p) => p.name))).toEqual(['Charmander']);
+    expect(names(rankByName(list, 'chans', (p) => p.name))).toEqual(['Chansey']);
+    expect(names(rankByName(list, 'sharpdo', (p) => p.name))).toEqual(['Sharpedo']);
+  });
+
   it('ignores accents and punctuation', () => {
     expect(find('farfetchd')).toEqual(["Farfetch'd"]);
     expect(find("farfetch'd")).toEqual(["Farfetch'd"]);

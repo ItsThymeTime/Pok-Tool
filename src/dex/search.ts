@@ -8,6 +8,9 @@ const FUZZY_MIN_LENGTH = 4;
 /** Queries at least this long may have two typos; shorter ones, one. */
 const FUZZY_TWO_TYPOS_LENGTH = 8;
 
+/** Match tier for typo-tolerant matches (0–3 are exact, prefix, word prefix, substring). */
+const FUZZY_TIER = 4;
+
 /** Comparable form of a name: no accents or punctuation, hyphens as spaces. */
 export function searchKey(s: string): string {
   return normalizeName(s)
@@ -44,9 +47,14 @@ function tier(n: string, q: string): number | undefined {
   if (words.some((w) => w.startsWith(q))) return 2;
   if (n.includes(q)) return 3;
   const typos = allowedTypos(q.length);
-  if (typos > 0 && [n, ...words].some((w) => editDistance(q, w.slice(0, q.length)) <= typos)) {
-    return 4;
-  }
+  // Compare with prefixes a little shorter or longer, so a missing or extra letter is one typo.
+  const near = (w: string) => {
+    for (let len = q.length - typos; len <= q.length + typos; len++) {
+      if (editDistance(q, w.slice(0, len)) <= typos) return true;
+    }
+    return false;
+  };
+  if (typos > 0 && [n, ...words].some(near)) return FUZZY_TIER;
   return undefined;
 }
 
@@ -54,9 +62,12 @@ function tier(n: string, q: string): number | undefined {
 export function rankByName<T>(items: T[], query: string, name: (t: T) => string): T[] {
   const q = searchKey(query);
   if (!q) return items;
-  return items
+  const matches = items
     .map((item, i) => ({ item, i, t: tier(searchKey(name(item)), q) }))
-    .filter((r): r is { item: T; i: number; t: number } => r.t !== undefined)
+    .filter((r): r is { item: T; i: number; t: number } => r.t !== undefined);
+  // Typo matches only help when nothing really matches; otherwise they're noise.
+  const real = matches.filter((r) => r.t < FUZZY_TIER);
+  return (real.length > 0 ? real : matches)
     .sort((a, b) => a.t - b.t || a.i - b.i)
     .map((r) => r.item);
 }
