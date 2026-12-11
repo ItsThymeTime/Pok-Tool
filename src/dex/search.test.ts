@@ -70,6 +70,22 @@ describe('searchPokemon', () => {
     expect(find('pkia')).toEqual([]);
   });
 
+  it('matches every word of the query, in any order ("Mega Manectric")', () => {
+    const list = [
+      mon('Manectric', 310),
+      mon('Manectric (Mega Form)', 310, { dexId: '0310M1' }),
+      mon('Mega Bogus', 999),
+    ];
+    expect(names(rankByName(list, 'mega manectric', (p) => p.name))).toEqual([
+      'Manectric (Mega Form)',
+    ]);
+    expect(find('mega charizard')).toEqual(['Charizard (Mega X Form)']);
+    expect(find('Mega Charizard X')).toEqual(['Charizard (Mega X Form)']);
+    expect(find('mega char')).toEqual(['Charizard (Mega X Form)']);
+    expect(find('alolan vulpix')).toEqual(['Vulpix (Alolan Form)']);
+    expect(find('mega pikachu')).toEqual([]);
+  });
+
   it('only falls back to typo matches when nothing else matches', () => {
     const list = [mon('Chansey', 113), mon('Charmander', 4), mon('Sharpedo', 319)];
     expect(names(rankByName(list, 'char', (p) => p.name))).toEqual(['Charmander']);

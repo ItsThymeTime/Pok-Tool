@@ -8,8 +8,11 @@ const FUZZY_MIN_LENGTH = 4;
 /** Queries at least this long may have two typos; shorter ones, one. */
 const FUZZY_TWO_TYPOS_LENGTH = 8;
 
-/** Match tier for typo-tolerant matches (0–3 are exact, prefix, word prefix, substring). */
-const FUZZY_TIER = 4;
+/**
+ * Match tier for typo-tolerant matches. 0–4 are: exact, prefix, word prefix,
+ * every query word in any order, substring.
+ */
+const FUZZY_TIER = 5;
 
 /** Comparable form of a name: no accents or punctuation, hyphens as spaces. */
 export function searchKey(s: string): string {
@@ -45,7 +48,13 @@ function tier(n: string, q: string): number | undefined {
   if (n.startsWith(q)) return 1;
   const words = n.split(' ');
   if (words.some((w) => w.startsWith(q))) return 2;
-  if (n.includes(q)) return 3;
+  // Every query word starts a word of the name, in any order: "mega manectric"
+  // finds "Manectric (Mega Form)", "alolan vulpix" finds "Vulpix (Alolan Form)".
+  const queryWords = q.split(' ');
+  if (queryWords.length > 1 && queryWords.every((qw) => words.some((w) => w.startsWith(qw)))) {
+    return 3;
+  }
+  if (n.includes(q)) return 4;
   const typos = allowedTypos(q.length);
   // Compare with prefixes a little shorter or longer, so a missing or extra letter is one typo.
   const near = (w: string) => {
