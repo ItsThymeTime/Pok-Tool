@@ -1,4 +1,4 @@
-import { PICTURE_MAX_SIDE, PICTURE_QUALITY } from './limits';
+import { PICTURE_BACKGROUND, PICTURE_MAX_SIDE, PICTURE_QUALITY } from './limits';
 
 /** The size that fits within maxSide on its longer side, keeping the aspect ratio; never larger. */
 export function fitWithin(
@@ -28,6 +28,9 @@ export async function shrinkPicture(file: File): Promise<string | null> {
     canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) return null;
+    // JPEG has no transparency: fill first, or transparent pixels turn black.
+    context.fillStyle = PICTURE_BACKGROUND;
+    context.fillRect(0, 0, width, height);
     context.drawImage(bitmap, 0, 0, width, height);
     return canvas.toDataURL('image/jpeg', PICTURE_QUALITY);
   } finally {
