@@ -20,7 +20,12 @@ describe('data client', () => {
   });
 
   it('loads items and natures', async () => {
-    expect((await loadItems()).map((i) => i.Name)).toEqual(['Abomasite']);
+    expect((await loadItems()).map((i) => i.Name)).toEqual([
+      'Abomasite',
+      'Hyper Potion',
+      'Potion',
+      'Super Potion',
+    ]);
     expect((await loadNatures()).map((n) => n.Name)).toEqual(['Adamant']);
   });
 
