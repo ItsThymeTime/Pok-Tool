@@ -14,7 +14,7 @@ const SHEET = `#/box/pokemon/${UID}`;
 describe('changing form from the sheet (real dataset)', () => {
   const data = useRealData();
 
-  function seed(id: string) {
+  function seed(id: string, ability?: string) {
     const index = JSON.parse(readFileSync(`${data.outDir}/pokemon-index.json`, 'utf8')) as {
       id: string;
       file: string;
@@ -23,7 +23,8 @@ describe('changing form from the sheet (real dataset)', () => {
     const species = JSON.parse(
       readFileSync(`${data.outDir}/pokemon/${file}.json`, 'utf8'),
     ) as PokemonRecord;
-    seedSave({ pokemon: [createSheet(species, 'Rookie', UID, { area: 'party', index: 0 })] });
+    const sheet = createSheet(species, 'Rookie', UID, { area: 'party', index: 0 });
+    seedSave({ pokemon: [ability === undefined ? sheet : { ...sheet, ability }] });
   }
 
   it('Rotom can change to Heat Rotom and back', async () => {
@@ -51,5 +52,23 @@ describe('changing form from the sheet (real dataset)', () => {
     await renderApp(SHEET);
     await screen.findByRole('textbox', { name: 'Nickname' });
     expect(screen.queryByRole('button', { name: 'Change Form' })).toBeNull();
+  });
+
+  it('a form without the current ability asks for one before changing', async () => {
+    seed('rotom', 'Not A Rotom Ability');
+    await renderApp(SHEET);
+    await userEvent.click(await screen.findByRole('button', { name: 'Change Form' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change Form' });
+    const confirm = within(dialog).getByRole('button', { name: 'Confirm' });
+    expect(confirm).toBeDisabled();
+    const ability = within(dialog).getByRole('combobox', { name: 'Ability' });
+    await userEvent.selectOptions(ability, within(ability).getAllByRole('option')[1]);
+    expect(confirm).toBeEnabled();
+    await userEvent.click(confirm);
+    await waitFor(async () => {
+      const saved = (await readSave()).pokemon[0];
+      expect(saved.speciesId).not.toBe('rotom');
+      expect(saved.ability).not.toBe('Not A Rotom Ability');
+    });
   });
 });

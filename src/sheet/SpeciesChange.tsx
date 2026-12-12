@@ -57,8 +57,9 @@ function ChangePanel({ mode, view, choices, onDone }: PanelProps) {
 
   const abilities = speciesAbilities(target);
   const needsAbility = !abilities.includes(sheet.ability);
-  const ability = needsAbility ? picked : sheet.ability;
-  const canConfirm = (!needsAbility || picked !== '') && cost <= sheet.trainingPoints;
+  // A pick made for another target doesn't count once the target changes.
+  const ability = needsAbility ? (abilities.includes(picked) ? picked : '') : sheet.ability;
+  const canConfirm = (!needsAbility || ability !== '') && cost <= sheet.trainingPoints;
 
   const confirm = () => {
     const next = (s: typeof sheet) =>
@@ -118,7 +119,7 @@ function ChangePanel({ mode, view, choices, onDone }: PanelProps) {
           <select
             id={ids.ability}
             className={dex.chip}
-            value={picked}
+            value={ability}
             onChange={(e) => setPicked(e.target.value)}
           >
             <option value="">Choose an ability</option>
