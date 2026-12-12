@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createSheet } from '../game/pokemonSheet';
+import { openSaveChannel } from './saveChannel';
 import { SaveContext, type SaveApi } from './SaveContext';
 import { firstFreeSlot } from './slots';
 import type { SaveStore } from './store';
@@ -17,11 +18,16 @@ interface Session {
   latest(): SaveData | null;
   /** The latest save. Throws until it has loaded, and always if it can't be read. */
   current(): SaveData;
-  /** Make `next` the latest save and queue its write after the previous one. */
+  /**
+   * Make `next` the latest save and queue its write after the previous one.
+   * Once another tab has written the save, nothing is written any more.
+   */
   commit(next: SaveData): void;
   /** Why the last write failed; null once a write succeeds. */
   saveError(): Error | null;
-  /** Calls `listener` when saveError changes; returns the unsubscribe. */
+  /** Whether another tab has written the save since this one loaded it. */
+  changedElsewhere(): boolean;
+  /** Calls `listener` when saveError or changedElsewhere changes; returns the unsubscribe. */
   subscribe(listener: () => void): () => void;
 }
 
@@ -44,12 +50,22 @@ function createSession(store: SaveStore): Session {
   let data: SaveData | null = null;
   let writes = Promise.resolve();
   let saveError: Error | null = null;
+  let changedElsewhere = false;
   const listeners = new Set<() => void>();
+  const notify = () => {
+    for (const listener of listeners) listener();
+  };
   const setSaveError = (next: Error | null) => {
     if (next === saveError) return;
     saveError = next;
-    for (const listener of listeners) listener();
+    notify();
   };
+  // Writing now would overwrite the other tab's changes, so this tab stops writing.
+  const channel = openSaveChannel(() => {
+    if (changedElsewhere) return;
+    changedElsewhere = true;
+    notify();
+  });
   const loaded = readStore(store);
   loaded.then(
     (save) => (data = save),
@@ -69,7 +85,11 @@ function createSession(store: SaveStore): Session {
       // Each write starts after the previous one finishes, so the last change is the one stored.
       // A failure is recorded for the banner, and the queue goes on with the next write.
       writes = writes
-        .then(() => store.save(next))
+        .then(async () => {
+          if (changedElsewhere) return;
+          await store.save(next);
+          channel?.announce();
+        })
         .then(
           () => setSaveError(null),
           (error: unknown) => {
@@ -79,6 +99,7 @@ function createSession(store: SaveStore): Session {
         );
     },
     saveError: () => saveError,
+    changedElsewhere: () => changedElsewhere,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -105,6 +126,7 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
   const [data, setData] = useState(session.latest);
 
   const saveError = useSyncExternalStore(session.subscribe, session.saveError);
+  const changedElsewhere = useSyncExternalStore(session.subscribe, session.changedElsewhere);
 
   const actions = useMemo<Omit<SaveApi, 'data' | 'saveError'>>(() => {
     const change = (next: SaveData) => {
@@ -133,8 +155,8 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
   }, [session]);
 
   const value = useMemo(
-    () => ({ loaded: session.loaded, data, saveError, actions }),
-    [session, data, saveError, actions],
+    () => ({ loaded: session.loaded, data, saveError, changedElsewhere, actions }),
+    [session, data, saveError, changedElsewhere, actions],
   );
   return <SaveContext value={value}>{children}</SaveContext>;
 }

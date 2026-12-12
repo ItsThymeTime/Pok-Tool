@@ -213,7 +213,7 @@
   padding: var(--screen-inset-top) 12px;
 }
 
-/* Pinned over the top of the glass while the save can't be written: above the edge fade (3) and the dice drawer (4). */
+/* Pinned over the top of the glass while the save can't be written, or after another tab wrote it: above the edge fade (3) and the dice drawer (4). */
 .saveError {
   position: absolute;
   top: var(--frame-pad);
@@ -228,6 +228,22 @@
   font-family: var(--font-ui);
   font-size: 13px;
   text-align: center;
+}
+
+.saveError p {
+  margin: 0;
+}
+
+.bannerButton {
+  margin-top: 6px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--shell-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .diceTab {

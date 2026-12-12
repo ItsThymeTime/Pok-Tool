@@ -23,6 +23,8 @@ export interface SaveContextValue {
   /** The save after the latest change, or null while it's still as loaded. */
   data: SaveData | null;
   saveError: Error | null;
+  /** Another tab wrote the save; this tab no longer writes. */
+  changedElsewhere: boolean;
   actions: Omit<SaveApi, 'data' | 'saveError'>;
 }
 
@@ -41,10 +43,13 @@ export function useSave(): SaveApi {
   return useMemo(() => ({ data, saveError, ...actions }), [data, saveError, actions]);
 }
 
-/** Whether the last write failed. Never suspends, so the shell can show it at any time. */
-export function useSaveStatus(): { saveError: Error | null } {
+/**
+ * Whether the last write failed, and whether another tab has written the save (so this one
+ * stopped writing). Never suspends, so the shell can show it at any time.
+ */
+export function useSaveStatus(): { saveError: Error | null; changedElsewhere: boolean } {
   const save = useContext(SaveContext);
   if (!save) throw new Error('useSaveStatus() needs a <SaveProvider> above it');
-  const { saveError } = save;
-  return useMemo(() => ({ saveError }), [saveError]);
+  const { saveError, changedElsewhere } = save;
+  return useMemo(() => ({ saveError, changedElsewhere }), [saveError, changedElsewhere]);
 }
