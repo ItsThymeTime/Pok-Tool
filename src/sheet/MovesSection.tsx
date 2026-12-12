@@ -9,6 +9,7 @@ import type { MovePools, PoolSource } from '../game/moveRoll';
 import type { MoveChoice, PokemonSheet } from '../game/pokemonSheet';
 import { MOVES_KNOWN_BONUS, rankIndex } from '../rules';
 import { useKnownMoves, type KnownMoveView } from './knownMoves';
+import { lowAccuracyText, NEVER_MISS_TAG } from './moveTagText';
 import styles from './sheet.module.css';
 import type { SheetView } from './useSheet';
 
@@ -28,14 +29,18 @@ function fields(...values: string[]): string {
   return values.filter((v) => v.trim() !== '').join(' + ');
 }
 
-/** "Accuracy: Strength + Athletic (4)", or the dataset's fields for a hand roll. */
+/**
+ * "Accuracy: Strength + Athletic (4)", or the dataset's fields for a hand roll,
+ * then " (−1 Low Accuracy)" when the move has it.
+ */
 function accuracyText(move: MoveRecord, pools: MovePools, extraSkillDice: number): string {
+  const low = pools.tags.lowAccuracy > 0 ? ` (${lowAccuracyText(pools.tags.lowAccuracy)})` : '';
   if (pools.accuracy === null) {
-    return `Accuracy: ${fields(move.Accuracy1, move.Accuracy2)} (roll by hand)`;
+    return `Accuracy: ${fields(move.Accuracy1, move.Accuracy2)} (roll by hand)${low}`;
   }
   const { attribute, skill } = pools.accuracySources;
   const extra = skill && extraSkillDice > 0 ? String(extraSkillDice) : '';
-  return `Accuracy: ${fields(attribute.chosen ?? '', skill?.chosen ?? '', extra)} (${pools.accuracy})`;
+  return `Accuracy: ${fields(attribute.chosen ?? '', skill?.chosen ?? '', extra)} (${pools.accuracy})${low}`;
 }
 
 /** "Damage: Strength + 2 (5, STAB)"; null for moves that deal no damage. */
@@ -119,6 +124,8 @@ function KnownMoveItem({
         <span>{move.Category}</span>
         <span>Power {String(move.Power)}</span>
         {!inLearnset && <span className={styles.tag}>Not in learnset</span>}
+        {/* A reminder only: the roll doesn't apply it (Colton, 2026-12-11). */}
+        {pools.tags.neverMiss && <span className={styles.tag}>{NEVER_MISS_TAG}</span>}
       </div>
       <p className={styles.moveLine}>{accuracyText(move, pools, extraSkillDice)}</p>
       {damage && <p className={styles.moveLine}>{damage}</p>}

@@ -4,6 +4,7 @@ import type { BuildWarning } from '../../src/data/types.ts';
 import { buildEvolutionFamilies } from './evolutions.ts';
 import { buildAbilityHolders, buildMoveLearners, buildSummaries, fileSlug } from './indexes.ts';
 import { loadDataset } from './load.ts';
+import { rollTags } from './moveTags.ts';
 
 export interface BuildOptions {
   /** The dataset's v3.0 folder. */
@@ -39,8 +40,11 @@ export function buildData({ datasetRoot, outDir, datasetSha }: BuildOptions): {
       familyId: familyOf[p._id],
     });
   }
-  // Attributes / AddedEffects are Foundry-only (DDL.md).
-  const moves = d.moves.map(({ Attributes, AddedEffects, ...move }) => move);
+  // Attributes / AddedEffects are Foundry-only (DDL.md), except the tags move rolls use.
+  const moves = d.moves.map(({ Attributes, AddedEffects, ...move }) => {
+    const tags = rollTags(Attributes);
+    return tags ? { ...move, Attributes: tags } : move;
+  });
 
   writeJson(outDir, 'pokemon-index.json', summaries);
   writeJson(outDir, 'moves.json', moves);

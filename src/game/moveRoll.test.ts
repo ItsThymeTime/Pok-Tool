@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MoveRecord } from '../data/records';
-import { movePools, rollMove, type MovePools } from './moveRoll';
+import { movePools, rollMove, type MovePools, type RollTags } from './moveRoll';
 
 const stats = {
   Strength: 3,
@@ -26,6 +26,12 @@ function move(over: Partial<MoveRecord>): MoveRecord {
   } as MoveRecord;
 }
 const tackle = move({});
+const noTags: RollTags = {
+  lowAccuracy: 0,
+  neverMiss: false,
+  alwaysCrit: false,
+  ignoreDefenses: false,
+};
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -88,6 +94,28 @@ describe('movePools', () => {
     expect(p.damage).toBeNull();
   });
 
+  it('Low Accuracy N is the size of AccuracyReduction', () => {
+    const low = (AccuracyReduction: number) =>
+      movePools(move({ Attributes: { AccuracyReduction } }), stats, ['Ghost'], 0).tags.lowAccuracy;
+    expect(low(-1)).toBe(1);
+    // A few records give it as a positive number, e.g. Head Smash's "Low Accuracy 2".
+    expect(low(2)).toBe(2);
+    expect(movePools(tackle, stats, ['Ghost'], 0).tags.lowAccuracy).toBe(0);
+  });
+
+  it('reads the Never Miss, Always Crit and Ignore Defenses tags', () => {
+    const flowerTrick = move({ Attributes: { AlwaysCrit: true, NeverMiss: true } });
+    expect(movePools(flowerTrick, stats, ['Ghost'], 0).tags).toEqual({
+      lowAccuracy: 0,
+      neverMiss: true,
+      alwaysCrit: true,
+      ignoreDefenses: false,
+    });
+    const chipAway = move({ Attributes: { IgnoreDefenses: true } });
+    expect(movePools(chipAway, stats, ['Ghost'], 0).tags.ignoreDefenses).toBe(true);
+    expect(movePools(tackle, stats, ['Ghost'], 0).tags).toEqual(noTags);
+  });
+
   it('high critical is read from the effect text', () => {
     expect(movePools(move({ Effect: 'High Critical.' }), stats, ['Ghost'], 0).highCritical).toBe(
       true,
@@ -96,7 +124,7 @@ describe('movePools', () => {
   });
 });
 
-function pools(over: Partial<MovePools> = {}): MovePools {
+function pools(over: Partial<MovePools> = {}, tags: Partial<RollTags> = {}): MovePools {
   return {
     accuracy: 4,
     accuracySources: {
@@ -108,6 +136,7 @@ function pools(over: Partial<MovePools> = {}): MovePools {
     stab: false,
     highCritical: false,
     isSupport: false,
+    tags: { ...noTags, ...tags },
     ...over,
   };
 }
@@ -150,6 +179,49 @@ describe('rollMove', () => {
     expect(r.hit).toBe(true);
     expect(r.damage?.successes).toBe(0);
     expect(r.damageDealt).toBe(1);
+  });
+
+  it('Low Accuracy removes successes before the hit is checked', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const r = rollMove(pools({ accuracy: 2 }, { lowAccuracy: 1 }), 2, 0);
+    expect(r.accuracy.rolledSuccesses).toBe(2);
+    expect(r.accuracy.removed).toBe(1);
+    expect(r.accuracy.successes).toBe(1);
+    expect(r.hit).toBe(false);
+    expect(r.damage).toBeNull();
+    expect(r.tags.lowAccuracy).toBe(1);
+  });
+
+  it('Always Crit makes every hit a critical, with the crit dice', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    // One accuracy die: 1 success against 1 needed, far short of a normal critical.
+    const r = rollMove(pools({ accuracy: 1 }, { alwaysCrit: true }), 1, 0);
+    expect(r.hit).toBe(true);
+    expect(r.critical).toBe(true);
+    expect(r.damage?.faces).toHaveLength(5 + 2);
+  });
+
+  it('Always Crit does nothing on a miss', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const r = rollMove(pools({}, { alwaysCrit: true }), 1, 0);
+    expect(r.hit).toBe(false);
+    expect(r.critical).toBe(false);
+    expect(r.damage).toBeNull();
+  });
+
+  it("Ignore Defenses: the foe's defense doesn't lower the damage pool", () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    // 4 successes against 2 needed: a hit, not a critical.
+    expect(rollMove(pools({}, { ignoreDefenses: true }), 2, 3).damage?.faces).toHaveLength(5);
+    expect(rollMove(pools(), 2, 3).damage?.faces).toHaveLength(5 - 3);
+  });
+
+  it('Never Miss is only a reminder: a failed roll still misses', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const r = rollMove(pools({}, { neverMiss: true }), 1, 0);
+    expect(r.hit).toBe(false);
+    expect(r.damage).toBeNull();
+    expect(r.tags.neverMiss).toBe(true);
   });
 
   it('refuses a hand-roll pool', () => {

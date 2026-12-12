@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PokemonSummary } from '../src/data/types.ts';
+import { rollTags } from './data/moveTags.ts';
 import { buildData } from './data/write.ts';
 import { FIXTURES } from './data/testing.ts';
 
@@ -30,10 +31,32 @@ describe('buildData (fixtures)', () => {
     for (const f of OUTPUTS) expect(existsSync(path.join(out, f)), f).toBe(true);
   });
 
-  it('strips Foundry fields from moves', () => {
-    const moves = readJson(out, 'moves.json');
+  it('strips Foundry fields from moves, keeping only the roll tags of Attributes', () => {
+    const moves = readJson(out, 'moves.json') as { _id: string }[];
+    const byId = (id: string) => moves.find((m) => m._id === id);
     expect(moves[0]).not.toHaveProperty('AddedEffects');
-    expect(moves[0]).not.toHaveProperty('Attributes');
+    // Lethal and SoundMove aren't roll tags.
+    expect(byId('fire-blast')).toHaveProperty('Attributes', { AccuracyReduction: -2 });
+    expect(byId('disarming-voice')).toHaveProperty('Attributes', { NeverMiss: true });
+    expect(byId('tackle')).not.toHaveProperty('Attributes');
+    expect(byId('fairy-wind')).not.toHaveProperty('Attributes');
+  });
+
+  it('keeps every roll tag and ignores malformed ones', () => {
+    expect(
+      rollTags({
+        AccuracyReduction: 2,
+        NeverMiss: true,
+        AlwaysCrit: true,
+        IgnoreDefenses: true,
+        Lethal: true,
+      }),
+    ).toEqual({ AccuracyReduction: 2, NeverMiss: true, AlwaysCrit: true, IgnoreDefenses: true });
+    expect(
+      rollTags({ AccuracyReduction: '1', NeverMiss: 'yes', AlwaysCrit: false }),
+    ).toBeUndefined();
+    expect(rollTags(undefined)).toBeUndefined();
+    expect(rollTags([])).toBeUndefined();
   });
 
   it('writes one detail file per pokemon, with its family', () => {

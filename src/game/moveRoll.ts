@@ -18,6 +18,17 @@ export interface PoolSource {
   /** Null when the pool can't be worked out. */
   value: number | null;
 }
+/** The move tags that change a one-tap roll (from the move's `Attributes`). */
+export interface RollTags {
+  /** Low Accuracy N: successes removed from the accuracy roll before the hit is checked. */
+  lowAccuracy: number;
+  /** Not applied: the sheet only shows a reminder (Colton, 2026-12-11). */
+  neverMiss: boolean;
+  /** Every hit is a Critical Hit. */
+  alwaysCrit: boolean;
+  /** The foe's Def/Sp. Def doesn't lower the damage pool. */
+  ignoreDefenses: boolean;
+}
 export interface MovePools {
   /** Attribute + skill (+ extra skill dice); null = hand roll. */
   accuracy: number | null;
@@ -28,6 +39,7 @@ export interface MovePools {
   stab: boolean;
   highCritical: boolean;
   isSupport: boolean;
+  tags: RollTags;
 }
 export interface MoveRoll {
   required: number;
@@ -36,6 +48,7 @@ export interface MoveRoll {
   critical: boolean;
   damage: PoolRoll | null;
   damageDealt: number | null;
+  tags: RollTags;
 }
 
 const HAPPINESS = 'Happiness';
@@ -84,6 +97,17 @@ function powerOf(power: MoveRecord['Power'], stats: Record<string, number>): num
   return null;
 }
 
+export function rollTags(move: MoveRecord): RollTags {
+  const a = move.Attributes ?? {};
+  return {
+    // Its size: a few records give it as a positive number (see MoveRollTags).
+    lowAccuracy: Math.abs(a.AccuracyReduction ?? 0),
+    neverMiss: a.NeverMiss === true,
+    alwaysCrit: a.AlwaysCrit === true,
+    ignoreDefenses: a.IgnoreDefenses === true,
+  };
+}
+
 export function movePools(
   move: MoveRecord,
   stats: Record<string, number>,
@@ -119,6 +143,7 @@ export function movePools(
     stab,
     highCritical: (move.Effect ?? '').includes(HIGH_CRITICAL_TAG),
     isSupport,
+    tags: rollTags(move),
   };
 }
 
@@ -129,16 +154,20 @@ export function rollMove(
   random: () => number = Math.random,
 ): MoveRoll {
   if (pools.accuracy === null) throw new Error("This move's accuracy can't be rolled here");
-  const accuracy = scorePool(rollDice(pools.accuracy, random), { required });
+  const { tags } = pools;
+  const accuracy = scorePool(rollDice(pools.accuracy, random), {
+    required,
+    removeSuccesses: tags.lowAccuracy,
+  });
   const hit = accuracy.outcome === 'success';
   const margin = pools.highCritical ? HIGH_CRITICAL_MARGIN : CRITICAL_MARGIN;
-  const critical = accuracy.successes >= required + margin;
+  const critical = hit && (tags.alwaysCrit || accuracy.successes >= required + margin);
   if (!hit || pools.damage === null) {
-    return { required, accuracy, hit, critical, damage: null, damageDealt: null };
+    return { required, accuracy, hit, critical, damage: null, damageDealt: null, tags };
   }
   const dice = Math.max(
     MIN_DAMAGE_POOL,
-    pools.damage + (critical ? CRITICAL_BONUS_DICE : 0) - foeDefense,
+    pools.damage + (critical ? CRITICAL_BONUS_DICE : 0) - (tags.ignoreDefenses ? 0 : foeDefense),
   );
   const damage = scorePool(rollDice(dice, random));
   return {
@@ -148,5 +177,6 @@ export function rollMove(
     critical,
     damage,
     damageDealt: Math.max(MIN_DAMAGE, damage.successes),
+    tags,
   };
 }

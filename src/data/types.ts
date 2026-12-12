@@ -18,6 +18,18 @@ export interface PokemonSummary {
   image: string;
 }
 
+/**
+ * The move `Attributes` the build keeps in moves.json: the ones one-tap move rolls use.
+ * `AccuracyReduction` is "Low Accuracy N". It's usually negative, but a few records give it
+ * as a positive number (Head Smash 2), so its size is what counts.
+ */
+export interface MoveRollTags {
+  AccuracyReduction?: number;
+  NeverMiss?: true;
+  AlwaysCrit?: true;
+  IgnoreDefenses?: true;
+}
+
 export interface MoveLearner {
   pokemonId: string;
   rank: Rank;

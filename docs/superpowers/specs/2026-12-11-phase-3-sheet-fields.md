@@ -88,6 +88,11 @@ A Pokémon gets up to **5 actions per round**, and each Move or Maneuver can be 
   - +1 die for STAB, when the move's type matches one of the Pokémon's types (p.64).
   - +2 dice for a **Critical Hit**, added automatically. A Critical Hit is 3 or more successes over what was needed, or 2 or more for moves whose effect says "High Critical" (30 moves in the dataset) (p.65).
   - An optional **Foe's Def/Sp.Def** box subtracts from the pool, which never goes below 1 die (p.64).
+- **Move tags.** Read from the move's dataset `Attributes` (Colton, 2026-12-11):
+  - **Low Accuracy N:** N successes are removed from the accuracy roll before the hit is checked. The move's accuracy line and the roll result show "(−N Low Accuracy)".
+  - **Always Crit:** every hit counts as a Critical Hit and gets the +2 damage dice, and the result says "Critical hit!". A miss is still a miss.
+  - **Ignore Defenses:** the Foe's Def/Sp.Def box doesn't lower the damage pool.
+  - **Never Miss:** not applied. The move rolls as usual, and both the move and the roll result show a "Never Miss" reminder.
 - **Evasion and Clash** also each use one action and grey out until the next round, since they're Maneuvers (p.57). They aren't bound by the successes-needed chart (p.58): they try to match the attacker's successes, so their roll sets no requirement.
 - When all 5 actions are used, every move, Evasion and Clash is greyed out until **New round**.
 

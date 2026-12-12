@@ -6,16 +6,17 @@ import type {
   RawNature,
   RawPokemon,
 } from '../../scripts/data/schemas.ts';
-import type { BuildWarning, EvolutionFamily } from './types.ts';
+import type { BuildWarning, EvolutionFamily, MoveRollTags } from './types.ts';
 
 /** pokemon/<file>.json: the dataset record plus its evolution family. */
 export type PokemonRecord = RawPokemon & { familyId: string };
 
 /**
- * moves.json rows. The build strips the Foundry-only `Attributes`/`AddedEffects`
- * (optional in RawMove; `Omit` would erase the field types of a loose object).
+ * moves.json rows. The build strips the Foundry-only `AddedEffects`, and keeps only the
+ * roll tags of `Attributes` (`Omit` would erase the field types of a loose object, so the
+ * intersection narrows RawMove's `unknown` instead).
  */
-export type MoveRecord = RawMove;
+export type MoveRecord = RawMove & { Attributes?: MoveRollTags };
 
 export type AbilityRecord = RawAbility;
 

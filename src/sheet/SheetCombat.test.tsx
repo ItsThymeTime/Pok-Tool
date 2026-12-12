@@ -39,6 +39,36 @@ describe('moves and the combat panel', () => {
     within(within(lastRoll()).getByRole('group', { name: group })).getAllByRole('listitem');
   const rollWith = (value: number) => vi.spyOn(Math, 'random').mockReturnValue(value);
 
+  /** Serve moves.json with these test-only moves added (the fixture moves stay unchanged). */
+  function serveExtraMoves(...extra: MoveRecord[]) {
+    const fixtureFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: string | URL) => {
+      const response = await fixtureFetch(url);
+      if (!String(url).endsWith('/moves.json')) return response;
+      const moves = (await response.json()) as MoveRecord[];
+      return new Response(JSON.stringify([...moves, ...extra]), { status: 200 });
+    });
+  }
+
+  /** A physical Strength move, with changes. */
+  const testMove = (over: Partial<MoveRecord> & Pick<MoveRecord, 'Name' | '_id'>): MoveRecord => ({
+    Type: 'Normal',
+    Power: 2,
+    Damage1: 'Strength',
+    Damage2: '',
+    Accuracy1: 'Strength',
+    Accuracy2: 'Brawl',
+    Target: 'Foe',
+    Effect: 'Single Target.',
+    Description: '',
+    Category: 'Physical',
+    ...over,
+  });
+  const moveItem = async (name: string) =>
+    within(await screen.findByRole('list', { name: 'Known moves' })).getByRole('listitem', {
+      name,
+    });
+
   it('using a move rolls it, counts the action and greys it out', async () => {
     rollWith(SIX);
     seedSnover();
@@ -163,13 +193,7 @@ describe('moves and the combat panel', () => {
       _id: 'breakneck_blitz',
       Category: 'Physical',
     };
-    const fixtureFetch = globalThis.fetch;
-    vi.stubGlobal('fetch', async (url: string | URL) => {
-      const response = await fixtureFetch(url);
-      if (!String(url).endsWith('/moves.json')) return response;
-      const moves = (await response.json()) as MoveRecord[];
-      return new Response(JSON.stringify([...moves, blitz]), { status: 200 });
-    });
+    serveExtraMoves(blitz);
     seedSnover((s) => ({
       combat: { actionsUsed: 1, used: ['evasion'], battleBondUsed: false },
       moves: [...s.moves, { moveId: blitz._id }],
@@ -185,6 +209,95 @@ describe('moves and the combat panel', () => {
     expect(within(drawer).getByText('Snover: Breakneck Blitz accuracy')).toBeInTheDocument();
     expect(button('Use Breakneck Blitz')).toBeDisabled();
     await waitFor(async () => expect((await saved()).combat.actionsUsed).toBe(2));
+  });
+
+  it('Low Accuracy removes successes from the accuracy roll', async () => {
+    rollWith(SIX);
+    const aquaTail = testMove({
+      Name: 'Aqua Tail',
+      _id: 'aqua-tail',
+      Type: 'Water',
+      Power: 3,
+      Attributes: { AccuracyReduction: -1 },
+    });
+    serveExtraMoves(aquaTail);
+    seedSnover(() => ({ moves: [{ moveId: aquaTail._id }, { moveId: 'leer' }] }));
+    await renderApp(SHEET);
+    // Strength 2 + Brawl 0.
+    expect(
+      within(await moveItem('Aqua Tail')).getByText(
+        'Accuracy: Strength + Brawl (2) (−1 Low Accuracy)',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(button('Use Aqua Tail'));
+    expect(facesIn('Accuracy dice')).toHaveLength(2);
+    expect(
+      within(lastRoll()).getByText('Hit! 1 success (needed 1, −1 Low Accuracy).'),
+    ).toBeInTheDocument();
+    await userEvent.click(button('Use Leer'));
+    await userEvent.click(button('New round'));
+    await userEvent.click(button('Use Leer'));
+    // The 2nd action needs 2 successes: 2 rolled, 1 taken away, so it misses.
+    await userEvent.click(button('Use Aqua Tail'));
+    expect(
+      within(lastRoll()).getByText('Missed: 1 success (needed 2, −1 Low Accuracy).'),
+    ).toBeInTheDocument();
+  });
+
+  it('Always Crit makes a hit critical; Never Miss is a reminder only', async () => {
+    const flowerTrick = testMove({
+      Name: 'Flower Trick',
+      _id: 'flower-trick',
+      Type: 'Grass',
+      Accuracy1: 'Dexterity',
+      Accuracy2: 'Stealth',
+      Attributes: { AlwaysCrit: true, NeverMiss: true },
+    });
+    serveExtraMoves(flowerTrick);
+    seedSnover(() => ({ moves: [{ moveId: flowerTrick._id }] }));
+    rollWith(SIX);
+    await renderApp(SHEET);
+    expect(within(await moveItem('Flower Trick')).getByText('Never Miss')).toBeInTheDocument();
+    // Dexterity 1 + Stealth 0: 1 success against 1 needed, yet a critical.
+    await userEvent.click(button('Use Flower Trick'));
+    expect(within(lastRoll()).getByText('Hit! 1 success (needed 1).')).toBeInTheDocument();
+    expect(within(lastRoll()).getByText('Critical hit! +2 damage dice.')).toBeInTheDocument();
+    // Strength 2 + Power 2 + 1 STAB (Snover is Grass), + 2 for the critical.
+    expect(facesIn('Damage dice')).toHaveLength(2 + 2 + 1 + 2);
+    expect(within(lastRoll()).getByText('Reminder: Never Miss.')).toBeInTheDocument();
+
+    // A failed roll still misses: Never Miss isn't applied for the player.
+    rollWith(0);
+    await userEvent.click(button('New round'));
+    await userEvent.click(button('Use Flower Trick'));
+    expect(within(lastRoll()).getByText('Missed: 0 successes (needed 1).')).toBeInTheDocument();
+    expect(within(lastRoll()).queryByText(/Critical hit/)).toBeNull();
+    expect(within(lastRoll()).getByText('Reminder: Never Miss.')).toBeInTheDocument();
+  });
+
+  it("Ignore Defenses rolls the full damage pool whatever the foe's defense", async () => {
+    rollWith(SIX);
+    const chipAway = testMove({
+      Name: 'Chip Away',
+      _id: 'chip-away',
+      Accuracy1: 'Insight',
+      Accuracy2: 'Stealth',
+      Attributes: { IgnoreDefenses: true },
+    });
+    serveExtraMoves(chipAway);
+    seedSnover(() => ({ moves: [{ moveId: chipAway._id }] }));
+    await renderApp(SHEET);
+    const foe = await screen.findByLabelText("Foe's Def/Sp. Def");
+    await userEvent.clear(foe);
+    await userEvent.type(foe, '3');
+    // Insight 2 + Stealth 0: 2 successes against 1 needed, not a critical.
+    await userEvent.click(button('Use Chip Away'));
+    expect(within(lastRoll()).queryByText(/Critical hit/)).toBeNull();
+    // Strength 2 + Power 2, nothing taken off for the foe's defense.
+    expect(facesIn('Damage dice')).toHaveLength(2 + 2);
+    expect(
+      within(lastRoll()).getByText("Ignore Defenses: the foe's Def/Sp. Def isn't subtracted."),
+    ).toBeInTheDocument();
   });
 
   it('foe defense lowers the damage pool but not below 1 die', async () => {
