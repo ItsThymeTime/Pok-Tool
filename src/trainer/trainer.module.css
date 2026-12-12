@@ -68,3 +68,12 @@
   border-radius: 10px;
   border: 1.5px solid var(--line);
 }
+
+/* The card's labels are long ("League / Trainer's Licence"): on phones, put them above their inputs. */
+@container (max-width: 600px) {
+  /* Doubled to outrank sheet.module.css .fields, whichever loads last. */
+  .stackedFields.stackedFields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

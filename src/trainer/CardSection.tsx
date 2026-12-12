@@ -5,6 +5,7 @@ import { setMoney } from '../game/trainerSheet';
 import { AGE_GROUPS, RANKS, type AgeGroup, type Rank } from '../rules';
 import sheet from '../sheet/sheet.module.css';
 import { PictureField } from './PictureField';
+import styles from './trainer.module.css';
 import type { TrainerView } from './useTrainer';
 
 /** A whole-number money input: blank or invalid text changes nothing; never below 0. */
@@ -40,7 +41,7 @@ export function CardSection({ trainer, update }: TrainerView) {
   return (
     <Panel title="Trainer's card">
       <PictureField trainer={trainer} update={update} />
-      <div className={sheet.fields}>
+      <div className={`${sheet.fields} ${styles.stackedFields}`}>
         <label htmlFor={ids.name}>Character name</label>
         <input
           id={ids.name}
