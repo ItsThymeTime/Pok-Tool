@@ -14,6 +14,7 @@ import {
   TRAINER_ATTRIBUTES,
   TRAINER_SKILLS,
   type DefenseOption,
+  type PotionId,
 } from '../rules';
 
 /** The group's optional rules. */
@@ -99,6 +100,30 @@ const sheetSchema = z.object({
 
 const pocketSchema = z.array(z.object({ item: heldItemSchema, quantity: z.number() }));
 
+/**
+ * Potions are read tolerantly: POTION_IDS is a choice that may change, and a strict check
+ * would make every save with a trainer unreadable (and never overwritten) after it did.
+ * Unknown ids are dropped, missing ones count 0, and an open bottle of an unlisted potion is
+ * dropped.
+ */
+const potionsSchema = z
+  .record(z.string(), z.number())
+  .transform(
+    (saved) =>
+      Object.fromEntries(POTION_IDS.map((id) => [id, saved[id] ?? 0])) as Record<PotionId, number>,
+  );
+
+const isPotionId = (id: string): id is PotionId => (POTION_IDS as readonly string[]).includes(id);
+
+const openPotionSchema = z
+  .object({ potionId: z.string(), unitsLeft: z.number() })
+  .nullable()
+  .transform((open) =>
+    open && isPotionId(open.potionId)
+      ? { potionId: open.potionId, unitsLeft: open.unitsLeft }
+      : null,
+  );
+
 const trainerSchema = z.object({
   name: z.string(),
   playerName: z.string(),
@@ -119,8 +144,8 @@ const trainerSchema = z.object({
   achievements: z.array(z.object({ text: z.string(), done: z.boolean() })),
   bigPocket: pocketSchema,
   smallPocket: pocketSchema,
-  potions: z.record(z.enum(POTION_IDS), z.number()),
-  openPotion: z.object({ potionId: z.enum(POTION_IDS), unitsLeft: z.number() }).nullable(),
+  potions: potionsSchema,
+  openPotion: openPotionSchema,
   badges: z.array(z.string()),
   keyStone: z.object({ owned: z.boolean(), charges: z.number() }),
 });

@@ -57,3 +57,30 @@ describe('saveSchema: the trainer', () => {
     expect(saveSchema.safeParse({ ...emptySave(), trainer }).success).toBe(false);
   });
 });
+
+describe('saveSchema: a changed potion list', () => {
+  it('a saved trainer with an unknown or missing potion still loads', () => {
+    // As if POTION_IDS changed after the save was written: an extra id, and one missing.
+    const trainer = {
+      ...createTrainer(),
+      potions: { potion: 2, 'super-potion': 1, 'max-potion': 3 },
+      openPotion: { potionId: 'max-potion', unitsLeft: 50 },
+    };
+    const parsed = saveSchema.safeParse({ ...emptySave(), trainer });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.trainer?.potions).toEqual({
+      potion: 2,
+      'super-potion': 1,
+      'hyper-potion': 0,
+    });
+    expect(parsed.data?.trainer?.openPotion).toBeNull();
+  });
+
+  it('an open potion that is still listed is kept', () => {
+    const trainer = { ...createTrainer(), openPotion: { potionId: 'potion', unitsLeft: 1 } };
+    expect(saveSchema.parse({ ...emptySave(), trainer }).trainer?.openPotion).toEqual({
+      potionId: 'potion',
+      unitsLeft: 1,
+    });
+  });
+});
