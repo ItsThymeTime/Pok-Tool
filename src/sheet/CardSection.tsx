@@ -12,6 +12,7 @@ import { byId } from '../dex/lookups';
 import { speciesAbilities, type HeldItem, type PokemonSheet } from '../game/pokemonSheet';
 import { RANKS, STATUS_CONDITIONS, type Rank, type StatusCondition } from '../rules';
 import styles from './sheet.module.css';
+import { SpeciesChange } from './SpeciesChange';
 import type { SheetView } from './useSheet';
 
 const SPRITE_SIZE = 120;
@@ -37,7 +38,8 @@ function statusLine(sheet: PokemonSheet, fainted: boolean): string {
 }
 
 /** Species, nickname, types, ability, rank, nature, held item, status, size and weight. */
-export function CardSection({ sheet, species, derived, update }: SheetView) {
+export function CardSection(view: SheetView) {
+  const { sheet, species, derived, update } = view;
   const index = use(loadPokemonIndex());
   const natures = use(loadNatures());
   const allItems = use(loadItems());
@@ -77,6 +79,7 @@ export function CardSection({ sheet, species, derived, update }: SheetView) {
             ))}
           </div>
           <p className={styles.statusLine}>{statusLine(sheet, derived.fainted)}</p>
+          <SpeciesChange {...view} />
         </div>
       </div>
 

@@ -1,0 +1,199 @@
+import { Suspense, startTransition, use, useId, useState } from 'react';
+import { loadEvolutions, loadPokemon, loadPokemonIndex } from '../data/client';
+import type { PokemonSummary } from '../data/types';
+import dex from '../dex/dex.module.css';
+import {
+  affordable,
+  changeSpecies,
+  evolutionOptions,
+  evolve,
+  formOptions,
+  speedCost,
+  type EvolutionOption,
+} from '../game/evolution';
+import { speciesAbilities } from '../game/pokemonSheet';
+import { EVOLUTION_COST_BY_SPEED, type EvolutionSpeed } from '../rules';
+import styles from './sheet.module.css';
+import type { SheetView } from './useSheet';
+
+const SPEEDS = Object.keys(EVOLUTION_COST_BY_SPEED) as EvolutionSpeed[];
+
+/** One thing the panel can change the Pokémon into. */
+interface Choice {
+  summary: PokemonSummary;
+  /** Evolutions only. */
+  option?: EvolutionOption;
+}
+
+type Mode = 'Evolve' | 'Change Form';
+
+interface PanelProps {
+  mode: Mode;
+  view: SheetView;
+  choices: Choice[];
+  onDone(message: string | null): void;
+}
+
+/** The confirm panel: pick the target, then its speed and ability when they're needed. */
+function ChangePanel({ mode, view, choices, onDone }: PanelProps) {
+  const { sheet, species, update } = view;
+  const [targetId, setTargetId] = useState(choices[0].summary.id);
+  const [speed, setSpeed] = useState<EvolutionSpeed | ''>('');
+  const [picked, setPicked] = useState('');
+  const ids = { speed: useId(), ability: useId() };
+  const choice = choices.find((c) => c.summary.id === targetId) ?? choices[0];
+  const option = choice.option;
+  const target = use(loadPokemon(choice.summary.file));
+
+  const pickSpeed = option?.cost.kind === 'pick-speed';
+  const chosenSpeed = speed || SPEEDS.find((s) => speedCost(s) <= sheet.trainingPoints) || '';
+  const cost = !option
+    ? 0
+    : option.cost.kind === 'fixed'
+      ? option.cost.points
+      : chosenSpeed
+        ? speedCost(chosenSpeed)
+        : 0;
+
+  const abilities = speciesAbilities(target);
+  const needsAbility = !abilities.includes(sheet.ability);
+  const ability = needsAbility ? picked : sheet.ability;
+  const canConfirm = (!needsAbility || picked !== '') && cost <= sheet.trainingPoints;
+
+  const confirm = () => {
+    const next = (s: typeof sheet) =>
+      mode === 'Evolve' ? evolve(s, target, ability, cost) : changeSpecies(s, target, ability);
+    update(next);
+    onDone(
+      mode === 'Evolve'
+        ? `${species.Name} evolved into ${target.Name}!`
+        : `${species.Name} changed form to ${target.Name}.`,
+    );
+  };
+
+  return (
+    <section role="dialog" aria-label={mode} className={styles.changePanel}>
+      {choices.length > 1 ? (
+        <div role="radiogroup" aria-label={`${mode} into`}>
+          {choices.map((c) => (
+            <label key={c.summary.id} className={styles.choice}>
+              <input
+                type="radio"
+                name={`${mode}-target`}
+                checked={c.summary.id === choice.summary.id}
+                onChange={() => startTransition(() => setTargetId(c.summary.id))}
+              />{' '}
+              {c.summary.name}
+              {c.option?.requirement && (
+                <span className={styles.hint}> ⚠ {c.option.requirement}</span>
+              )}
+            </label>
+          ))}
+        </div>
+      ) : (
+        option?.requirement && <p className={styles.hint}>⚠ {option.requirement}</p>
+      )}
+
+      {pickSpeed && (
+        <div className={styles.fields}>
+          <label htmlFor={ids.speed}>Speed</label>
+          <select
+            id={ids.speed}
+            className={dex.chip}
+            value={chosenSpeed}
+            onChange={(e) => setSpeed(e.target.value as EvolutionSpeed)}
+          >
+            {SPEEDS.map((s) => (
+              <option key={s} value={s} disabled={speedCost(s) > sheet.trainingPoints}>
+                {s} {speedCost(s)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {needsAbility && (
+        <div className={styles.fields}>
+          <label htmlFor={ids.ability}>Ability</label>
+          <select
+            id={ids.ability}
+            className={dex.chip}
+            value={picked}
+            onChange={(e) => setPicked(e.target.value)}
+          >
+            <option value="">Choose an ability</option>
+            {abilities.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <p>
+        {mode === 'Evolve'
+          ? `Evolve into ${target.Name}? This spends ${cost} Training Points (you have ${sheet.trainingPoints}).`
+          : `Change to ${target.Name}? This costs nothing.`}
+      </p>
+      <div className={styles.actions}>
+        <button type="button" className={dex.chip} disabled={!canConfirm} onClick={confirm}>
+          Confirm
+        </button>
+        <button type="button" className={dex.chip} onClick={() => onDone(null)}>
+          Cancel
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** The Evolve and Change Form buttons and their confirm panel. */
+export function SpeciesChange(view: SheetView) {
+  const { sheet, species } = view;
+  const index = use(loadPokemonIndex());
+  const { families } = use(loadEvolutions());
+  const [open, setOpen] = useState<Mode | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const family = families.find((f) => f.id === species.familyId);
+  const evolutions: Choice[] = evolutionOptions(species._id, family)
+    .filter((o) => affordable(o, sheet.trainingPoints))
+    .flatMap((option) => {
+      const summary = index.find((s) => s.id === option.targetId);
+      return summary ? [{ summary, option }] : [];
+    });
+  const forms: Choice[] = formOptions(species._id).flatMap((id) => {
+    const summary = index.find((s) => s.id === id);
+    return summary ? [{ summary }] : [];
+  });
+
+  const shown = open === 'Evolve' ? evolutions : forms;
+  const done = (message: string | null) => {
+    setOpen(null);
+    if (message) setNotice(message);
+  };
+
+  return (
+    <div>
+      <div className={styles.actions}>
+        {evolutions.length > 0 && (
+          <button type="button" className={dex.chip} onClick={() => setOpen('Evolve')}>
+            Evolve
+          </button>
+        )}
+        {forms.length > 0 && (
+          <button type="button" className={dex.chip} onClick={() => setOpen('Change Form')}>
+            Change Form
+          </button>
+        )}
+      </div>
+      {open && shown.length > 0 && (
+        <Suspense fallback={null}>
+          <ChangePanel key={open} mode={open} view={view} choices={shown} onDone={done} />
+        </Suspense>
+      )}
+      {notice && <p role="status">{notice}</p>}
+    </div>
+  );
+}
