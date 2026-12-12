@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createSheet } from '../game/pokemonSheet';
+import { createTrainer as newTrainer } from '../game/trainerSheet';
 import { openSaveChannel } from './saveChannel';
 import { SaveContext, type SaveApi } from './SaveContext';
 import { SaveLoadError } from './saveLoadError';
@@ -156,6 +157,14 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
       releasePokemon: (uid) => {
         const save = session.current();
         change({ ...save, pokemon: save.pokemon.filter((p) => p.uid !== uid) });
+      },
+      createTrainer: () => {
+        const save = session.current();
+        if (!save.trainer) change({ ...save, trainer: newTrainer() });
+      },
+      updateTrainer: (edit) => {
+        const save = session.current();
+        if (save.trainer) change({ ...save, trainer: edit(save.trainer) });
       },
     };
   }, [session]);

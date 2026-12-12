@@ -1,13 +1,18 @@
 import { z } from 'zod';
 import type { PokemonSheet } from '../game/pokemonSheet';
+import type { TrainerSheet } from '../game/trainerSheet';
 import {
+  AGE_GROUPS,
   DEFAULT_OPTIONS,
   DEFENSE_OPTIONS,
   POKEMON_ATTRIBUTES,
   POKEMON_SKILLS,
+  POTION_IDS,
   RANKS,
   SOCIAL_ATTRIBUTES,
   STATUS_CONDITIONS,
+  TRAINER_ATTRIBUTES,
+  TRAINER_SKILLS,
   type DefenseOption,
 } from '../rules';
 
@@ -22,6 +27,8 @@ export interface SaveData {
   version: 1;
   options: Options;
   pokemon: PokemonSheet[];
+  /** The save's one trainer; absent until the player creates one. */
+  trainer?: TrainerSheet;
 }
 
 /** Bump when SaveData changes shape (and add a migration). */
@@ -90,11 +97,41 @@ const sheetSchema = z.object({
     .optional(),
 });
 
+const pocketSchema = z.array(z.object({ item: heldItemSchema, quantity: z.number() }));
+
+const trainerSchema = z.object({
+  name: z.string(),
+  playerName: z.string(),
+  picture: z.string().nullable(),
+  rank: z.enum(RANKS),
+  age: z.enum(AGE_GROUPS),
+  money: z.number(),
+  league: z.string(),
+  damage: z.number(),
+  lethalDamage: z.number(),
+  willSpent: z.number(),
+  attributePoints: z.record(z.enum(TRAINER_ATTRIBUTES), z.number()),
+  socialPoints: z.record(z.enum(SOCIAL_ATTRIBUTES), z.number()),
+  skills: z.record(z.enum(TRAINER_SKILLS), z.number()),
+  extraSkills: z.array(z.object({ name: z.string(), value: z.number() })),
+  natureId: z.string().nullable(),
+  concept: z.string(),
+  achievements: z.array(z.object({ text: z.string(), done: z.boolean() })),
+  bigPocket: pocketSchema,
+  smallPocket: pocketSchema,
+  potions: z.record(z.enum(POTION_IDS), z.number()),
+  openPotion: z.object({ potionId: z.enum(POTION_IDS), unitsLeft: z.number() }).nullable(),
+  badges: z.array(z.string()),
+  keyStone: z.object({ owned: z.boolean(), charges: z.number() }),
+});
+
 /** Checks a loaded save: the right version and shape, or it isn't read. */
 export const saveSchema: z.ZodType<SaveData> = z.object({
   version: z.literal(SAVE_VERSION),
   options: z.object({ defense: z.enum(DEFENSE_OPTIONS), lethalDamage: z.boolean() }),
   pokemon: z.array(sheetSchema),
+  // Optional, so saves from before the trainer sheet still load (and stay without one).
+  trainer: trainerSchema.optional(),
 });
 
 export function emptySave(): SaveData {

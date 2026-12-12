@@ -1,6 +1,7 @@
 import { createContext, use, useContext, useMemo } from 'react';
 import type { PokemonRecord } from '../data/records';
 import type { PokemonSheet, Slot } from '../game/pokemonSheet';
+import type { TrainerSheet } from '../game/trainerSheet';
 import type { Rank } from '../rules';
 import type { Options, SaveData } from './types';
 
@@ -15,6 +16,10 @@ export interface SaveApi {
   addPokemon(species: PokemonRecord, rank: Rank): AddResult;
   updatePokemon(uid: string, change: (sheet: PokemonSheet) => PokemonSheet): void;
   releasePokemon(uid: string): void;
+  /** Adds a new trainer when there's none; does nothing when there is one. */
+  createTrainer(): void;
+  /** Changes the trainer; does nothing when there's no trainer. */
+  updateTrainer(change: (trainer: TrainerSheet) => TrainerSheet): void;
 }
 
 export interface SaveContextValue {

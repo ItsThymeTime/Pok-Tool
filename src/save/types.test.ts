@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PokemonRecord } from '../data/records';
 import { createSheet } from '../game/pokemonSheet';
+import { createTrainer } from '../game/trainerSheet';
 import { emptySave, saveSchema } from './types';
 
 const aegislash = {
@@ -38,5 +39,21 @@ describe('saveSchema', () => {
       pokemon: [{ ...sheet(), formBuilds: { blade: { attributePoints: {}, ability: 3 } } }],
     };
     expect(saveSchema.safeParse(save).success).toBe(false);
+  });
+});
+
+describe('saveSchema: the trainer', () => {
+  it('a save with a trainer validates', () => {
+    const trainer = createTrainer();
+    expect(saveSchema.parse({ ...emptySave(), trainer }).trainer).toEqual(trainer);
+  });
+
+  it('a save without a trainer validates', () => {
+    expect(saveSchema.parse(emptySave())).not.toHaveProperty('trainer');
+  });
+
+  it('a trainer with an unknown skill fails validation', () => {
+    const trainer = { ...createTrainer(), skills: { ...createTrainer().skills, Juggling: 1 } };
+    expect(saveSchema.safeParse({ ...emptySave(), trainer }).success).toBe(false);
   });
 });

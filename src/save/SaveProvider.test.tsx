@@ -7,7 +7,7 @@ import { readSave } from '../test/save';
 import { useSave } from './SaveContext';
 import { SaveProvider } from './SaveProvider';
 import { createMemoryStore, defaultSaveStore, type SaveStore } from './store';
-import type { SaveData } from './types';
+import { emptySave, type SaveData } from './types';
 
 const snover = {
   _id: 'snover',
@@ -119,5 +119,64 @@ describe('SaveProvider', () => {
     );
     expect(overlapped).toBe(false);
     expect(gates).toHaveLength(3);
+  });
+});
+
+function TrainerConsumer() {
+  const save = useSave();
+  return (
+    <div>
+      <p>{save.data.trainer ? `Trainer ${save.data.trainer.name || 'unnamed'}` : 'No trainer'}</p>
+      <button type="button" onClick={() => save.createTrainer()}>
+        Create
+      </button>
+      <button type="button" onClick={() => save.updateTrainer((t) => ({ ...t, name: 'Ash' }))}>
+        Name
+      </button>
+    </div>
+  );
+}
+
+async function renderTrainer(store: SaveStore) {
+  await act(async () => {
+    render(
+      <SaveProvider store={store}>
+        <Suspense fallback={<p>Loading save…</p>}>
+          <TrainerConsumer />
+        </Suspense>
+      </SaveProvider>,
+    );
+  });
+}
+
+describe('SaveProvider: the trainer', () => {
+  it('a save without a trainer loads and stays without one', async () => {
+    const memory = createMemoryStore();
+    await memory.save(emptySave());
+    const store: SaveStore = { load: () => memory.load(), save: vi.fn() };
+    await renderTrainer(store);
+    expect(await screen.findByText('No trainer')).toBeInTheDocument();
+    // Updating a missing trainer does nothing, and nothing is written.
+    await userEvent.click(screen.getByRole('button', { name: 'Name' }));
+    expect(screen.getByText('No trainer')).toBeInTheDocument();
+    expect(store.save).not.toHaveBeenCalled();
+  });
+
+  it('createTrainer then updateTrainer persists', async () => {
+    await renderTrainer(defaultSaveStore());
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Name' }));
+    expect(await screen.findByText('Trainer Ash')).toBeInTheDocument();
+    await waitFor(async () => expect((await readSave()).trainer?.name).toBe('Ash'));
+    expect((await readSave()).trainer?.rank).toBe('Rookie');
+  });
+
+  it('createTrainer twice keeps the first trainer', async () => {
+    await renderTrainer(defaultSaveStore());
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Name' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(await screen.findByText('Trainer Ash')).toBeInTheDocument();
+    await waitFor(async () => expect((await readSave()).trainer?.name).toBe('Ash'));
   });
 });
