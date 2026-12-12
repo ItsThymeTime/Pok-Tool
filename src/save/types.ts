@@ -37,6 +37,8 @@ const heldItemSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('text'), text: z.string() }),
 ]);
 
+const attributePointsSchema = z.record(z.enum(POKEMON_ATTRIBUTES), z.number());
+
 const sheetSchema = z.object({
   uid: z.string(),
   speciesId: z.string(),
@@ -50,7 +52,7 @@ const sheetSchema = z.object({
   damage: z.number(),
   lethalDamage: z.number(),
   willSpent: z.number(),
-  attributePoints: z.record(z.enum(POKEMON_ATTRIBUTES), z.number()),
+  attributePoints: attributePointsSchema,
   socialPoints: z.record(z.enum(SOCIAL_ATTRIBUTES), z.number()),
   skills: z.record(z.enum(POKEMON_SKILLS), z.number()),
   extraSkills: z.array(z.object({ name: z.string(), value: z.number() })),
@@ -82,6 +84,10 @@ const sheetSchema = z.object({
     battleBondUsed: z.boolean(),
   }),
   slot: slotSchema,
+  // Optional, so saves from before Change Form kept a build per form still load.
+  formBuilds: z
+    .record(z.string(), z.object({ attributePoints: attributePointsSchema, ability: z.string() }))
+    .optional(),
 });
 
 /** Checks a loaded save: the right version and shape, or it isn't read. */

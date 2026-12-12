@@ -4,9 +4,11 @@ import type { PokemonRecord } from '../data/records';
 import { createSheet } from './pokemonSheet';
 import {
   affordable,
+  changeForm,
   changeSpecies,
   evolutionOptions,
   evolve,
+  formAbility,
   formOptions,
   requirementText,
 } from './evolution';
@@ -184,5 +186,98 @@ describe('changeSpecies and evolve', () => {
   it('evolve spends exactly the cost and refuses more than you have', () => {
     expect(evolve(sheetWith(), to, 'B', 30).trainingPoints).toBe(10);
     expect(() => evolve(sheetWith(), to, 'B', 41)).toThrow();
+  });
+});
+
+describe('changeForm keeps a build per form', () => {
+  // Shield and Blade have different limits: Shield's Vitality goes to 8, Blade's to 4.
+  const shield = {
+    ...species('shield', 'Shield', 2, 4),
+    Vitality: 4,
+    MaxVitality: 8,
+    Ability1: 'Stance Change',
+  } as PokemonRecord;
+  const blade = { ...species('blade', 'Blade', 4, 8), Ability1: 'Stance Change' } as PokemonRecord;
+  const shieldSheet = () => ({
+    ...createSheet(shield, 'Ace', 'u1', slot),
+    attributePoints: { Strength: 1, Dexterity: 0, Vitality: 4, Special: 0, Insight: 1 },
+    ability: 'Stance Change',
+  });
+
+  it('a first visit trims the points to the new form, like changeSpecies', () => {
+    const next = changeForm(shieldSheet(), blade, 'Stance Change');
+    expect(next.speciesId).toBe('blade');
+    // Blade's Vitality has room for 2 (2 of 4).
+    expect(next.attributePoints).toEqual({
+      Strength: 1,
+      Dexterity: 0,
+      Vitality: 2,
+      Special: 0,
+      Insight: 1,
+    });
+    expect(next.formBuilds).toEqual({
+      shield: {
+        attributePoints: { Strength: 1, Dexterity: 0, Vitality: 4, Special: 0, Insight: 1 },
+        ability: 'Stance Change',
+      },
+    });
+  });
+
+  it('Shield → Blade → Shield restores the exact points', () => {
+    const start = shieldSheet();
+    const asBlade = changeForm(start, blade, 'Stance Change');
+    const back = changeForm(asBlade, shield, 'Stance Change');
+    expect(back.speciesId).toBe('shield');
+    expect(back.attributePoints).toEqual(start.attributePoints);
+    expect(back.ability).toBe('Stance Change');
+  });
+
+  it("each form's own build comes back, including points spent in that form", () => {
+    const asBlade = changeForm(shieldSheet(), blade, 'Stance Change');
+    const trained = {
+      ...asBlade,
+      attributePoints: { ...asBlade.attributePoints, Strength: 3 },
+      skills: { ...asBlade.skills, Brawl: 2 },
+      socialPoints: { ...asBlade.socialPoints, Cool: 1 },
+    };
+    const asShield = changeForm(trained, shield, 'Stance Change');
+    expect(asShield.attributePoints.Strength).toBe(1);
+    // Social attributes and skills are shared across forms.
+    expect(asShield.skills.Brawl).toBe(2);
+    expect(asShield.socialPoints.Cool).toBe(1);
+    const bladeAgain = changeForm(asShield, blade, 'Stance Change');
+    expect(bladeAgain.attributePoints).toEqual(trained.attributePoints);
+  });
+
+  it('the remembered ability comes back without a pick, when the form still has it', () => {
+    const twoAbilities = { ...shield, Ability2: 'Other' } as PokemonRecord;
+    const start = { ...shieldSheet(), ability: 'Other' };
+    const asBlade = changeForm(start, blade, 'Stance Change');
+    expect(asBlade.ability).toBe('Stance Change');
+    expect(formAbility(asBlade, twoAbilities)).toBe('Other');
+    expect(changeForm(asBlade, twoAbilities, 'ignored').ability).toBe('Other');
+  });
+
+  it('a first visit keeps the current ability when the form has it, else asks', () => {
+    expect(formAbility(shieldSheet(), blade)).toBe('Stance Change');
+    expect(formAbility({ ...shieldSheet(), ability: 'Gone' }, blade)).toBeNull();
+    expect(changeForm({ ...shieldSheet(), ability: 'Gone' }, blade, 'Stance Change').ability).toBe(
+      'Stance Change',
+    );
+  });
+
+  it('a remembered ability the form no longer has needs a pick', () => {
+    const asBlade = changeForm(shieldSheet(), blade, 'Stance Change');
+    const renamed = { ...shield, Ability1: 'Renamed' } as PokemonRecord;
+    expect(formAbility(asBlade, renamed)).toBeNull();
+    const back = changeForm(asBlade, renamed, 'Renamed');
+    expect(back.ability).toBe('Renamed');
+    expect(back.attributePoints).toEqual(shieldSheet().attributePoints);
+  });
+
+  it('evolve still trims and remembers nothing', () => {
+    const next = evolve(shieldSheet(), blade, 'Stance Change', 0);
+    expect(next.attributePoints.Vitality).toBe(2);
+    expect(next.formBuilds).toBeUndefined();
   });
 });

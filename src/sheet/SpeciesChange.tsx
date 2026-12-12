@@ -4,9 +4,10 @@ import type { PokemonSummary } from '../data/types';
 import dex from '../dex/dex.module.css';
 import {
   affordable,
-  changeSpecies,
+  changeForm,
   evolutionOptions,
   evolve,
+  formAbility,
   formOptions,
   speedCost,
   type EvolutionOption,
@@ -56,14 +57,21 @@ function ChangePanel({ mode, view, choices, onDone }: PanelProps) {
         : 0;
 
   const abilities = speciesAbilities(target);
-  const needsAbility = !abilities.includes(sheet.ability);
+  // Change Form brings back a remembered form's ability; Evolve keeps the current one.
+  const kept =
+    mode === 'Change Form'
+      ? formAbility(sheet, target)
+      : abilities.includes(sheet.ability)
+        ? sheet.ability
+        : null;
+  const needsAbility = kept === null;
   // A pick made for another target doesn't count once the target changes.
-  const ability = needsAbility ? (abilities.includes(picked) ? picked : '') : sheet.ability;
+  const ability = kept ?? (abilities.includes(picked) ? picked : '');
   const canConfirm = (!needsAbility || ability !== '') && cost <= sheet.trainingPoints;
 
   const confirm = () => {
     const next = (s: typeof sheet) =>
-      mode === 'Evolve' ? evolve(s, target, ability, cost) : changeSpecies(s, target, ability);
+      mode === 'Evolve' ? evolve(s, target, ability, cost) : changeForm(s, target, ability);
     update(next);
     onDone(
       mode === 'Evolve'

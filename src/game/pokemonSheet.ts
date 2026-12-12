@@ -44,6 +44,12 @@ export interface CombatState {
   battleBondUsed: boolean;
 }
 
+/** What Change Form keeps for each form: its attribute points and ability (Colton, 2026-12-11). */
+export interface FormBuild {
+  attributePoints: Record<PokemonAttribute, number>;
+  ability: string;
+}
+
 export interface PokemonSheet {
   uid: string;
   speciesId: string;
@@ -70,6 +76,11 @@ export interface PokemonSheet {
   mysteryDungeon: { bagSlots: string[]; instinctAbility: string; logicAbility: string };
   combat: CombatState;
   slot: Slot;
+  /**
+   * The builds of the forms it isn't in now, by species `_id`, kept by Change Form.
+   * Absent until the first form change (and in saves from before it existed).
+   */
+  formBuilds?: Record<string, FormBuild>;
 }
 
 export interface Budget {

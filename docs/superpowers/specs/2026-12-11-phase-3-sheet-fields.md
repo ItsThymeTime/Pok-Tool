@@ -229,7 +229,14 @@ Each switch form, with what unlocks it and what turning it on does (Colton, 2026
   - Ultra Burst comes from Dusk Mane and Dawn Wings; the dataset links it from plain Necrozma.
 
 ### Change Form button
-Pokémon that can easily change form get a **Change Form** button. It lists every other form in the Pokémon's group, both ways, including the base form: Heat Rotom can become Wash Rotom or plain Rotom, and Zygarde 50% can become 10%, 100% or Cell. The new form stays until it's changed again. It costs nothing, and the build carries over the same way as when evolving.
+Pokémon that can easily change form get a **Change Form** button. It lists every other form in the Pokémon's group, both ways, including the base form: Heat Rotom can become Wash Rotom or plain Rotom, and Zygarde 50% can become 10%, 100% or Cell. The new form stays until it's changed again. It costs nothing.
+
+**Each form keeps its own build** (Colton, 2026-12-11):
+- **Kept per form:** the attribute points (Strength, Dexterity, Vitality, Special, Insight) and the ability.
+- **Shared by every form:** social attributes, skills, extra skills and everything else.
+- Changing form remembers the current form's points and ability. A form the Pokémon has been in before gets its own points and ability back exactly, so Aegislash Shield → Blade → Shield, or Palafin Zero → Hero → Zero, loses nothing. Its ability comes back without asking, unless the form no longer has it.
+- The first time it changes into a form, the build carries over the same way as when evolving: the points are cut to the new form's limits, and the player picks an ability if the new form lacks the current one.
+- Evolving is unchanged: it carries the build over and cuts it to the new species' limits.
 
 These groups get the button (Colton, 2026-12-11):
 - Rotom

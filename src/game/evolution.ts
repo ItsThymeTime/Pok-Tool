@@ -10,7 +10,13 @@ import {
   SWITCH_FORM_IDS,
 } from '../rules';
 import type { EvolutionSpeed } from '../rules';
-import { attributeBase, attributeCap, type PokemonSheet } from './pokemonSheet';
+import {
+  attributeBase,
+  attributeCap,
+  speciesAbilities,
+  type FormBuild,
+  type PokemonSheet,
+} from './pokemonSheet';
 
 export type EvolutionCost = { kind: 'fixed'; points: number } | { kind: 'pick-speed' };
 
@@ -95,6 +101,40 @@ export function changeSpecies(
     attributePoints[a] = Math.min(attributePoints[a], room);
   }
   return { ...sheet, speciesId: to._id, speciesName: to.Name, ability, attributePoints };
+}
+
+/**
+ * The ability a form change keeps without asking: the target form's remembered ability,
+ * or on a first visit the current one, if the target has it. Null when one must be picked.
+ */
+export function formAbility(sheet: PokemonSheet, to: PokemonRecord): string | null {
+  const candidate = sheet.formBuilds?.[to._id]?.ability ?? sheet.ability;
+  return speciesAbilities(to).includes(candidate) ? candidate : null;
+}
+
+/**
+ * Change Form. Each form keeps its own attribute points and ability; everything else is shared
+ * (Colton, 2026-12-11). The current form's build is remembered. A form visited before gets its
+ * build back exactly; a first visit carries the points over trimmed, like changeSpecies.
+ * `picked` is the ability to use when formAbility gives null.
+ */
+export function changeForm(sheet: PokemonSheet, to: PokemonRecord, picked: string): PokemonSheet {
+  const builds: Record<string, FormBuild> = {
+    ...sheet.formBuilds,
+    [sheet.speciesId]: { attributePoints: { ...sheet.attributePoints }, ability: sheet.ability },
+  };
+  const { [to._id]: remembered, ...others } = builds;
+  const ability = formAbility(sheet, to) ?? picked;
+  const changed = remembered
+    ? {
+        ...sheet,
+        speciesId: to._id,
+        speciesName: to.Name,
+        ability,
+        attributePoints: { ...remembered.attributePoints },
+      }
+    : changeSpecies(sheet, to, ability);
+  return { ...changed, formBuilds: others };
 }
 
 export function evolve(
