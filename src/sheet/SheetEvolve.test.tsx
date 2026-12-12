@@ -137,6 +137,28 @@ describe('evolving from the sheet', () => {
     expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeDisabled();
   });
 
+  it('requirement warnings also show beside the Evolve button', async () => {
+    seed('charcadet', { ability: 'Flash Fire' });
+    await renderApp(SHEET);
+    await screen.findByRole('button', { name: 'Evolve' });
+    const warnings = screen.getByRole('list', { name: 'Evolution requirements' });
+    expect(
+      within(warnings)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      '⚠ Armarouge: Needs Wearing Auspicious Armor',
+      '⚠ Ceruledge: Needs Wearing Malicious Armor',
+    ]);
+  });
+
+  it('no requirement list when the evolution needs only Training Points', async () => {
+    seed('snover', { trainingPoints: 42 });
+    await renderApp(SHEET);
+    await screen.findByRole('button', { name: 'Evolve' });
+    expect(screen.queryByRole('list', { name: 'Evolution requirements' })).toBeNull();
+  });
+
   it('a requirement warning never blocks the evolution', async () => {
     seed('charcadet', { ability: 'Flash Fire' });
     await renderApp(SHEET);

@@ -169,6 +169,7 @@ export function SpeciesChange(view: SheetView) {
     return summary ? [{ summary }] : [];
   });
 
+  const requirements = evolutions.filter((c) => c.option?.requirement);
   const shown = open === 'Evolve' ? evolutions : forms;
   const done = (message: string | null) => {
     setOpen(null);
@@ -189,6 +190,16 @@ export function SpeciesChange(view: SheetView) {
           </button>
         )}
       </div>
+      {/* Reminders only: they never block the evolution. */}
+      {requirements.length > 0 && (
+        <ul aria-label="Evolution requirements" className={styles.requirements}>
+          {requirements.map((c) => (
+            <li key={c.summary.id} className={styles.hint}>
+              ⚠ {c.summary.name}: {c.option!.requirement}
+            </li>
+          ))}
+        </ul>
+      )}
       {open && shown.length > 0 && (
         <Suspense fallback={null}>
           <ChangePanel key={open} mode={open} view={view} choices={shown} onDone={done} />
