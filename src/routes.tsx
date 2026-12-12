@@ -9,7 +9,7 @@ import { PokemonSearchScreen } from './dex/screens/PokemonSearchScreen';
 import { OptionsScreen } from './options/OptionsScreen';
 import { BoxScreen } from './screens/BoxScreen';
 import { GmScreen } from './screens/GmScreen';
-import { PokemonSheetScreen } from './screens/PokemonSheetScreen';
+import { PokemonSheetScreen } from './sheet/PokemonSheetScreen';
 import { DeviceShell } from './shell/DeviceShell';
 
 export const routes: RouteObject[] = [
