@@ -148,11 +148,7 @@ export function CardSection(view: SheetView) {
               </option>
             ))}
           </select>
-          {nature && (
-            <p className={styles.hint}>
-              Confidence {nature.Confidence} · {nature.Keywords}
-            </p>
-          )}
+          {nature && <p className={styles.hint}>{nature.Keywords}</p>}
         </div>
 
         <label htmlFor={itemIds.input}>Held item</label>

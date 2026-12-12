@@ -216,14 +216,15 @@ describe('the Pokémon sheet', () => {
     );
   });
 
-  it('the nature shows its Confidence and keywords', async () => {
+  it('the nature shows its keywords without its Confidence', async () => {
     seedSnover();
     await renderApp(SHEET);
     await userEvent.selectOptions(
       await screen.findByRole('combobox', { name: 'Nature' }),
       'Adamant',
     );
-    expect(screen.getByText('Confidence 4 · Powerful, Fierce, Relentless')).toBeInTheDocument();
+    expect(screen.getByText('Powerful, Fierce, Relentless')).toBeInTheDocument();
+    expect(screen.queryByText(/Confidence/)).not.toBeInTheDocument();
     await waitFor(async () => expect((await saved()).natureId).toBe('adamant'));
   });
 });

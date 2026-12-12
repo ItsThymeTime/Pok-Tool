@@ -26,7 +26,7 @@ There's a new **Options** screen, reachable from a gear button on the device **(
 | 25 | Type 1 / Type 2 | Dex | |
 | 2 | Ability | Input | Picked from the species' Ability 1, Ability 2, Hidden and Event abilities. |
 | 6 | Rank | Input | Starter → Champion. Allowed to go above the trainer's rank, but shows a warning that the Pokémon is now ranked past its trainer. |
-| 19 | Nature | Input | Picked from the dataset's natures; shows its Confidence and keywords. |
+| 19 | Nature | Input | Picked from the dataset's natures; shows its keywords (not its Confidence: Colton, 2026-12-12). |
 | 7 | Held item | Input | Exactly one item, picked from the dataset's held items or typed as free text. |
 | 8 | Status | Input | Any number of the conditions on p.88–89, since they stack: 1st/2nd/3rd Degree Burn, Poison, Badly Poisoned, Paralysis, Frozen Solid, Sleep, Confusion, Disable, Flinch, In Love. Shows "Healthy" when none are set, and "Fainted" when HP is 0. |
 | 16 | Size | Dex | Height in m and ft. |
