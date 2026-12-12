@@ -1,7 +1,10 @@
 import { DataBoundary } from '../dex/DataBoundary';
 import sheet from '../sheet/sheet.module.css';
+import { BackpackSection } from './BackpackSection';
+import { BadgesSection } from './BadgesSection';
 import { BuildSection } from './BuildSection';
 import { CardSection } from './CardSection';
+import { CharacterSection } from './CharacterSection';
 import { NoTrainer } from './TrainerCard';
 import { VitalsSection } from './VitalsSection';
 import { trainerName, useTrainer } from './useTrainer';
@@ -16,9 +19,12 @@ function TrainerSheet() {
         <div>
           <CardSection {...view} />
           <VitalsSection {...view} />
+          <CharacterSection {...view} />
+          <BadgesSection {...view} />
         </div>
         <div>
           <BuildSection {...view} />
+          <BackpackSection {...view} />
         </div>
       </div>
     </article>

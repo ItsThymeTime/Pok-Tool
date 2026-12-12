@@ -17,7 +17,7 @@ describe('loadDataset', () => {
     expect(d.pokemon).toHaveLength(11);
     expect(d.moves.length).toBeGreaterThan(0);
     expect(d.abilities.length).toBeGreaterThan(0);
-    expect(d.items).toHaveLength(1);
+    expect(d.items).toHaveLength(4);
     expect(d.natures).toHaveLength(1);
   });
 

@@ -91,6 +91,8 @@ export const itemSchema = z.looseObject({
   Description: z.string(),
   OneUse: z.boolean(),
   Image: z.string().optional(),
+  /** HP units a healing item restores (potions). */
+  HealthRestored: z.number().optional(),
 });
 
 export const natureSchema = z.looseObject({

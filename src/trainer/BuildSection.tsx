@@ -5,8 +5,6 @@ import {
   changeTrainerExtraSkill,
   changeTrainerSkill,
   changeTrainerSocial,
-  type ChangeResult,
-  type TrainerSheet,
 } from '../game/trainerSheet';
 import { SOCIAL_ATTRIBUTES, TRAINER_ATTRIBUTES, TRAINER_SKILL_GROUPS } from '../rules';
 import { AddRow } from '../sheet/AddRow';
@@ -14,7 +12,7 @@ import { BudgetBlock } from '../sheet/BudgetBlock';
 import { SkillRoll } from '../sheet/SkillRoll';
 import { Stepper } from '../sheet/Stepper';
 import sheet from '../sheet/sheet.module.css';
-import { trainerName, type TrainerView } from './useTrainer';
+import { applyChange, trainerName, type TrainerView } from './useTrainer';
 
 type SkillGroup = keyof typeof TRAINER_SKILL_GROUPS;
 
@@ -36,19 +34,7 @@ export function BuildSection({ trainer, derived, update }: TrainerView) {
     { label: 'Attributes', scores: derived.attributes },
     { label: 'Social attributes', scores: derived.social },
   ];
-  /** Applies a change to the latest trainer; returns its result on the trainer shown. */
-  const apply = (
-    change: (t: TrainerSheet) => ChangeResult<TrainerSheet>,
-  ): ChangeResult<TrainerSheet> => {
-    const result = change(trainer);
-    if (result.ok) {
-      update((t) => {
-        const latest = change(t);
-        return latest.ok ? latest.sheet : t;
-      });
-    }
-    return result;
-  };
+  const apply = applyChange({ trainer, update });
 
   return (
     <Panel title="Build">
