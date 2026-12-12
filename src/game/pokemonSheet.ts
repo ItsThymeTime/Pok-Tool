@@ -334,12 +334,7 @@ export function changeExtraSkill(sheet: PokemonSheet, index: number, delta: 1 | 
 }
 
 type TrackField =
-  | 'damage'
-  | 'lethalDamage'
-  | 'willSpent'
-  | 'happiness'
-  | 'loyalty'
-  | 'trainingPoints';
+  'damage' | 'lethalDamage' | 'willSpent' | 'happiness' | 'loyalty' | 'trainingPoints';
 
 function trackRange(field: TrackField, derived: SheetDerived): { min: number; max: number } {
   if (field === 'damage' || field === 'lethalDamage') return { min: 0, max: derived.maxHp };
