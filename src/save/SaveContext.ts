@@ -26,6 +26,8 @@ export interface SaveContextValue {
   /** Another tab wrote the save; this tab no longer writes. */
   changedElsewhere: boolean;
   actions: Omit<SaveApi, 'data' | 'saveError'>;
+  /** Load the save again, if it failed in a way a retry can fix; otherwise does nothing. */
+  retryLoad(): void;
 }
 
 export const SaveContext = createContext<SaveContextValue | null>(null);
@@ -52,4 +54,11 @@ export function useSaveStatus(): { saveError: Error | null; changedElsewhere: bo
   if (!save) throw new Error('useSaveStatus() needs a <SaveProvider> above it');
   const { saveError, changedElsewhere } = save;
   return useMemo(() => ({ saveError, changedElsewhere }), [saveError, changedElsewhere]);
+}
+
+const noRetry = () => {};
+
+/** Retry loading the save (a no-op when there's no SaveProvider, or a retry can't help). */
+export function useRetrySaveLoad(): () => void {
+  return useContext(SaveContext)?.retryLoad ?? noRetry;
 }

@@ -80,7 +80,7 @@ describe('SaveProvider', () => {
     const store = { load: async () => ({ version: 99 }), save: vi.fn() };
     await renderWith(store);
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Your saved Pokémon couldn't be read.",
+      "Your saved Pokémon couldn't be opened.",
     );
     expect(store.save).not.toHaveBeenCalled();
     logged.mockRestore();

@@ -1,12 +1,11 @@
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createSheet } from '../game/pokemonSheet';
 import { openSaveChannel } from './saveChannel';
 import { SaveContext, type SaveApi } from './SaveContext';
+import { SaveLoadError } from './saveLoadError';
 import { firstFreeSlot } from './slots';
 import type { SaveStore } from './store';
 import { emptySave, saveSchema, type SaveData } from './types';
-
-const UNREADABLE = "Your saved Pokémon couldn't be read.";
 
 /**
  * One store's loaded save and its write queue. Kept outside React, so a render that
@@ -25,6 +24,8 @@ interface Session {
   commit(next: SaveData): void;
   /** Why the last write failed; null once a write succeeds. */
   saveError(): Error | null;
+  /** Whether loading failed in a way that loading again might fix (storage, not validation). */
+  canRetryLoad(): boolean;
   /** Whether another tab has written the save since this one loaded it. */
   changedElsewhere(): boolean;
   /** Calls `listener` when saveError or changedElsewhere changes; returns the unsubscribe. */
@@ -38,11 +39,12 @@ async function readStore(store: SaveStore): Promise<SaveData> {
   try {
     raw = await store.load();
   } catch (cause) {
-    throw new Error(UNREADABLE, { cause });
+    throw new SaveLoadError(true, cause);
   }
   if (raw === undefined) return emptySave();
   const parsed = saveSchema.safeParse(raw);
-  if (!parsed.success) throw new Error(UNREADABLE, { cause: parsed.error });
+  // Never retried, and never written over.
+  if (!parsed.success) throw new SaveLoadError(false, parsed.error);
   return parsed.data;
 }
 
@@ -51,6 +53,7 @@ function createSession(store: SaveStore): Session {
   let writes = Promise.resolve();
   let saveError: Error | null = null;
   let changedElsewhere = false;
+  let canRetryLoad = false;
   const listeners = new Set<() => void>();
   const notify = () => {
     for (const listener of listeners) listener();
@@ -69,8 +72,8 @@ function createSession(store: SaveStore): Session {
   const loaded = readStore(store);
   loaded.then(
     (save) => (data = save),
-    // Shown by useSave(); nothing to do here.
-    () => {},
+    // Shown by useSave(); only remember whether a retry could help.
+    (error: unknown) => (canRetryLoad = error instanceof SaveLoadError && error.canRetry),
   );
   return {
     loaded,
@@ -99,6 +102,7 @@ function createSession(store: SaveStore): Session {
         );
     },
     saveError: () => saveError,
+    canRetryLoad: () => canRetryLoad,
     changedElsewhere: () => changedElsewhere,
     subscribe(listener) {
       listeners.add(listener);
@@ -121,6 +125,8 @@ function sessionFor(store: SaveStore): Session {
  * Doesn't suspend itself: only screens that call useSave() wait for the save.
  */
 export function SaveProvider({ store, children }: { store: SaveStore; children: ReactNode }) {
+  // Bumped to render again with a fresh session after a retry.
+  const [, setLoadAttempt] = useState(0);
   const session = sessionFor(store);
   // Null until loaded (useSave() then uses the loaded save). A remount starts from the latest.
   const [data, setData] = useState(session.latest);
@@ -154,9 +160,17 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
     };
   }, [session]);
 
+  /** After a storage failure, drop the failed session so the next render loads again. */
+  const retryLoad = useCallback(() => {
+    if (sessions.get(store)?.canRetryLoad()) {
+      sessions.delete(store);
+      setLoadAttempt((n) => n + 1);
+    }
+  }, [store]);
+
   const value = useMemo(
-    () => ({ loaded: session.loaded, data, saveError, changedElsewhere, actions }),
-    [session, data, saveError, changedElsewhere, actions],
+    () => ({ loaded: session.loaded, data, saveError, changedElsewhere, actions, retryLoad }),
+    [session, data, saveError, changedElsewhere, actions, retryLoad],
   );
   return <SaveContext value={value}>{children}</SaveContext>;
 }
