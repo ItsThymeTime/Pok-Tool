@@ -4,6 +4,7 @@ import dex from '../dex/dex.module.css';
 import { setMoney } from '../game/trainerSheet';
 import { AGE_GROUPS, RANKS, type AgeGroup, type Rank } from '../rules';
 import sheet from '../sheet/sheet.module.css';
+import { PictureField } from './PictureField';
 import type { TrainerView } from './useTrainer';
 
 /** A whole-number money input: blank or invalid text changes nothing; never below 0. */
@@ -38,6 +39,7 @@ export function CardSection({ trainer, update }: TrainerView) {
   const ids = { name: useId(), player: useId(), rank: useId(), age: useId(), league: useId() };
   return (
     <Panel title="Trainer's card">
+      <PictureField trainer={trainer} update={update} />
       <div className={sheet.fields}>
         <label htmlFor={ids.name}>Character name</label>
         <input

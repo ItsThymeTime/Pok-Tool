@@ -36,6 +36,9 @@ export function TrainerCard() {
   return (
     <Panel title="Trainer">
       <div className={styles.card}>
+        {trainer.picture && (
+          <img className={styles.cardImage} src={trainer.picture} alt={trainerName(trainer)} />
+        )}
         <div className={styles.cardText}>
           <span className={styles.cardName}>{trainerName(trainer)}</span>
           <span>
