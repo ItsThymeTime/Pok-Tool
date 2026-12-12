@@ -64,3 +64,8 @@ export const CHAMPION_ATTRIBUTE_LIMIT_BONUS = 2;
 export function rankIndex(rank: Rank): number {
   return RANKS.indexOf(rank);
 }
+
+/** Whether a rank gets the Master/Champion benefits in HIGH_RANK_BONUS (p.31). */
+export function isHighRank(rank: Rank): boolean {
+  return HIGH_RANK_BONUS.ranks.includes(rank);
+}

@@ -73,3 +73,24 @@ export type PokemonSkill = (typeof POKEMON_SKILLS)[number];
 
 /** Skills start at 0 points (p.25). */
 export const SKILL_START = 0;
+
+/** The four trainer Attributes: humans have no Special (p.22, p.42). */
+export const TRAINER_ATTRIBUTES = ['Strength', 'Dexterity', 'Vitality', 'Insight'] as const;
+export type TrainerAttribute = (typeof TRAINER_ATTRIBUTES)[number];
+
+/** Trainer Skills by group (p.42). */
+export const TRAINER_SKILL_GROUPS = {
+  Fight: ['Brawl', 'Throw', 'Weapons', 'Evasion'],
+  Survival: ['Alert', 'Athletic', 'Nature', 'Stealth'],
+  Social: ['Empathy', 'Etiquette', 'Intimidate', 'Perform'],
+  Knowledge: ['Crafts', 'Lore', 'Medicine', 'Science'],
+} as const;
+
+/** All sixteen trainer Skills, in group order (p.42). */
+export const TRAINER_SKILLS = [
+  ...TRAINER_SKILL_GROUPS.Fight,
+  ...TRAINER_SKILL_GROUPS.Survival,
+  ...TRAINER_SKILL_GROUPS.Social,
+  ...TRAINER_SKILL_GROUPS.Knowledge,
+] as const;
+export type TrainerSkill = (typeof TRAINER_SKILLS)[number];

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { POKEMON_TYPES } from '../theme/typeColors';
 import {
+  KEY_STONE_CHARGES,
+  TRAINER_ATTRIBUTES,
+  TRAINER_SKILLS,
+  TRAINER_SKILL_GROUPS,
   ADJACENT_RANK_WEIGHT,
   BATTLE_BOND_LEVELS,
   BOX_COUNT,
@@ -219,5 +223,22 @@ describe('type chart spot checks', () => {
         for (const t of list) expect(POKEMON_TYPES).toContain(t);
       }
     }
+  });
+});
+
+describe('trainer values', () => {
+  it('trainer skills are the 16 corebook skills in group order', () => {
+    expect(TRAINER_SKILLS).toHaveLength(16);
+    expect(TRAINER_SKILLS[0]).toBe('Brawl');
+    expect(TRAINER_SKILLS.at(-1)).toBe('Science');
+    expect(TRAINER_SKILL_GROUPS.Knowledge).toEqual(['Crafts', 'Lore', 'Medicine', 'Science']);
+  });
+
+  it('KEY_STONE_CHARGES is 10', () => {
+    expect(KEY_STONE_CHARGES).toBe(10);
+  });
+
+  it('trainers have no Special attribute', () => {
+    expect(TRAINER_ATTRIBUTES).toEqual(['Strength', 'Dexterity', 'Vitality', 'Insight']);
   });
 });

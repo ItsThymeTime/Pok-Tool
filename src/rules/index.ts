@@ -8,5 +8,6 @@ export * from './bond';
 export * from './box';
 export * from './evolution';
 export * from './forms';
+export * from './items';
 export * from './options';
 export * from './typeChart';

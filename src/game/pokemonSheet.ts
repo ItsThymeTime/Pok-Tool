@@ -13,6 +13,7 @@ import {
   SOCIAL_ATTRIBUTE_START,
   STARTER_HAPPINESS,
   STARTER_LOYALTY,
+  isHighRank,
   maxHp,
   maxMovesKnown,
   maxWill,
@@ -163,10 +164,6 @@ export function createSheet(
     combat: { actionsUsed: 0, used: [], battleBondUsed: false },
     slot,
   };
-}
-
-function isHighRank(rank: Rank): boolean {
-  return HIGH_RANK_BONUS.ranks.includes(rank);
 }
 
 export function attributeBase(species: PokemonRecord, attr: PokemonAttribute): number {
