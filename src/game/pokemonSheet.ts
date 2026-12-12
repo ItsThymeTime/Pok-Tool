@@ -322,21 +322,45 @@ export function changeExtraSkill(sheet: PokemonSheet, index: number, delta: 1 | 
   };
 }
 
+type TrackField =
+  | 'damage'
+  | 'lethalDamage'
+  | 'willSpent'
+  | 'happiness'
+  | 'loyalty'
+  | 'trainingPoints';
+
+function trackRange(field: TrackField, derived: SheetDerived): { min: number; max: number } {
+  if (field === 'damage' || field === 'lethalDamage') return { min: 0, max: derived.maxHp };
+  if (field === 'willSpent') return { min: 0, max: derived.maxWill };
+  if (field === 'happiness' || field === 'loyalty') {
+    return { min: BOND_TRAIT_MIN, max: BOND_TRAIT_MAX };
+  }
+  return { min: 0, max: Infinity };
+}
+
 export function clampTrack(
   sheet: PokemonSheet,
-  field: 'damage' | 'lethalDamage' | 'willSpent' | 'happiness' | 'loyalty' | 'trainingPoints',
+  field: TrackField,
   value: number,
   species: PokemonRecord,
   defense: DefenseOption,
 ): PokemonSheet {
-  const derived = deriveSheet(sheet, species, defense);
-  let max = Infinity;
-  let min = 0;
-  if (field === 'damage' || field === 'lethalDamage') max = derived.maxHp;
-  else if (field === 'willSpent') max = derived.maxWill;
-  else if (field === 'happiness' || field === 'loyalty') {
-    min = BOND_TRAIT_MIN;
-    max = BOND_TRAIT_MAX;
-  }
+  const { min, max } = trackRange(field, deriveSheet(sheet, species, defense));
   return { ...sheet, [field]: Math.min(max, Math.max(min, value)) };
+}
+
+/**
+ * One step of a counter. A value left above its max (max HP dropped after evolving or
+ * lowering Vitality) steps from the max, so the first step always shows.
+ */
+export function stepTrack(
+  sheet: PokemonSheet,
+  field: TrackField,
+  delta: number,
+  species: PokemonRecord,
+  defense: DefenseOption,
+): PokemonSheet {
+  const { max } = trackRange(field, deriveSheet(sheet, species, defense));
+  return clampTrack(sheet, field, Math.min(sheet[field], max) + delta, species, defense);
 }

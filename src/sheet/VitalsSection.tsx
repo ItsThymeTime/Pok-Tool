@@ -1,5 +1,5 @@
 import { Panel } from '../dex/components/Panel';
-import { clampTrack } from '../game/pokemonSheet';
+import { stepTrack } from '../game/pokemonSheet';
 import { useSave } from '../save/SaveContext';
 import { Stepper } from './Stepper';
 import type { SheetView } from './useSheet';
@@ -9,7 +9,7 @@ export function VitalsSection({ sheet, species, derived, update }: SheetView) {
   const { options } = useSave().data;
   const track =
     (field: 'damage' | 'lethalDamage' | 'willSpent', direction: 1 | -1) => (delta: 1 | -1) =>
-      update((s) => clampTrack(s, field, s[field] + direction * delta, species, options.defense));
+      update((s) => stepTrack(s, field, direction * delta, species, options.defense));
   return (
     <Panel title="HP and Will">
       {/* HP and Will are stored as damage taken and Will spent, so − adds to them. */}

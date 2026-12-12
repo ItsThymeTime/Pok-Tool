@@ -8,6 +8,7 @@ import {
   createSheet,
   deriveSheet,
   speciesAbilities,
+  stepTrack,
   type ChangeResult,
   type PokemonSheet,
 } from './pokemonSheet';
@@ -161,6 +162,16 @@ describe('pokemon sheet', () => {
     expect(clampTrack(s, 'happiness', 7, snover, 'vitality-both').happiness).toBe(5);
     expect(clampTrack(s, 'damage', 99, snover, 'vitality-both').damage).toBe(5);
     expect(clampTrack(s, 'willSpent', 99, snover, 'vitality-both').willSpent).toBe(5);
+  });
+
+  it('stepTrack starts from the max when the value is above it', () => {
+    // Max HP and Will are 5: damage 7 and Will spent 9 are left over from a bigger max.
+    const s = { ...make(), damage: 7, willSpent: 9 };
+    expect(stepTrack(s, 'damage', -1, snover, 'vitality-both').damage).toBe(4);
+    expect(stepTrack(s, 'willSpent', -1, snover, 'vitality-both').willSpent).toBe(4);
+    expect(stepTrack(s, 'damage', 1, snover, 'vitality-both').damage).toBe(5);
+    expect(stepTrack({ ...s, damage: 2 }, 'damage', 1, snover, 'vitality-both').damage).toBe(3);
+    expect(stepTrack({ ...s, damage: 0 }, 'damage', -1, snover, 'vitality-both').damage).toBe(0);
   });
 
   it('battle bond is derived', () => {

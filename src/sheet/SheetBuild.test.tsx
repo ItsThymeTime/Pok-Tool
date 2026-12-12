@@ -25,6 +25,8 @@ describe('the Pokémon sheet', () => {
   }
 
   const saved = async () => (await readSave()).pokemon[0];
+  const snoverSkills = () =>
+    createSheet(snover(), 'Rookie', UID, { area: 'party', index: 0 }).skills;
 
   it("the sheet shows Snover's derived numbers", async () => {
     seedSnover();
@@ -47,6 +49,21 @@ describe('the Pokémon sheet', () => {
     expect(await screen.findByText("You don't have enough points to spend.")).toBeInTheDocument();
     expect(screen.getByText('Strength 4 / 4')).toBeInTheDocument();
     await waitFor(async () => expect((await saved()).attributePoints.Strength).toBe(2));
+  });
+
+  it('at Master the Evasion and Clash numbers match the pools the Combat buttons roll', async () => {
+    seedSnover({ rank: 'Master', skills: { ...snoverSkills(), Evasion: 1, Clash: 1 } });
+    await renderApp(SHEET);
+    // Dexterity 1 + Evasion 1 + 2 extra dice; Strength 2 / Special 2 + Clash 1 + 2.
+    expect(await screen.findByText('Evasion pool 4')).toBeInTheDocument();
+    expect(screen.getByText('Clash pool (physical) 5')).toBeInTheDocument();
+    expect(screen.getByText('Clash pool (special) 5')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Evasion' }));
+    const drawer = screen.getByRole('dialog', { name: 'Dice' });
+    expect(within(drawer).getByLabelText('Number of dice')).toHaveValue(4);
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Close dice' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clash (physical)' }));
+    expect(within(drawer).getByLabelText('Number of dice')).toHaveValue(5);
   });
 
   it('option 2 changes Sp. Defense', async () => {
@@ -83,6 +100,19 @@ describe('the Pokémon sheet', () => {
     expect(screen.getByText('HP 0/5')).toBeInTheDocument();
     expect(screen.getByText('Fainted')).toBeInTheDocument();
     await waitFor(async () => expect((await saved()).damage).toBe(5));
+  });
+
+  it('the first + after max HP and Will drop heals a point', async () => {
+    // Damage and Will spent left over from a bigger max (Snover's are 5).
+    seedSnover({ damage: 7, willSpent: 9 });
+    await renderApp(SHEET);
+    expect(await screen.findByText('HP 0/5')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Raise HP' }));
+    expect(screen.getByText('HP 1/5')).toBeInTheDocument();
+    expect(screen.getByText('Will 0/5')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Raise Will' }));
+    expect(screen.getByText('Will 1/5')).toBeInTheDocument();
+    await waitFor(async () => expect(await saved()).toMatchObject({ damage: 4, willSpent: 4 }));
   });
 
   it('statuses show in the status line', async () => {

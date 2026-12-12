@@ -27,6 +27,7 @@ const MATCHUP_ORDER: Matchup[] = ['extremely', 'super', 'notVery', 'mostlyIneffe
 export function BattleSection({ species, derived }: SheetView) {
   const [initiative, setInitiative] = useState<{ score: number; die: number } | null>(null);
   const profile = defensiveProfile([species.Type1, species.Type2]);
+  const extra = derived.extraSkillDice;
   const rollInitiative = () =>
     setInitiative({
       score: derived.initiative,
@@ -49,9 +50,10 @@ export function BattleSection({ species, derived }: SheetView) {
       <ul className={styles.numbers}>
         <li className={styles.number}>Defense {derived.defense}</li>
         <li className={styles.number}>Sp. Defense {derived.specialDefense}</li>
-        <li className={styles.number}>Evasion pool {derived.evasionPool}</li>
-        <li className={styles.number}>Clash pool (physical) {derived.clashPhysicalPool}</li>
-        <li className={styles.number}>Clash pool (special) {derived.clashSpecialPool}</li>
+        {/* The same pools the Combat buttons roll, with Master/Champion's extra dice. */}
+        <li className={styles.number}>Evasion pool {derived.evasionPool + extra}</li>
+        <li className={styles.number}>Clash pool (physical) {derived.clashPhysicalPool + extra}</li>
+        <li className={styles.number}>Clash pool (special) {derived.clashSpecialPool + extra}</li>
       </ul>
       <h3 className={styles.groupHead}>Weaknesses</h3>
       {MATCHUP_ORDER.filter((m) => profile[m].length > 0).map((m) => (
