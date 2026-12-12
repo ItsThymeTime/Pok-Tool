@@ -1,8 +1,6 @@
 import { createContext, use, useState, type ReactNode } from 'react';
-import type { ChangeResult } from '../game/pokemonSheet';
+import type { ChangeResult, Refusal } from '../game/budget';
 import styles from './sheet.module.css';
-
-type Refusal = Extract<ChangeResult, { ok: false }>['reason'];
 
 const REFUSAL_MESSAGES: Record<Refusal, string> = {
   'no-points': "You don't have enough points to spend.",
@@ -32,7 +30,7 @@ interface StepperProps {
   label: string;
   value: string | number;
   /** Called with +1 or −1. A refused ChangeResult shows its message. */
-  onStep: (delta: 1 | -1) => ChangeResult | void;
+  onStep: (delta: 1 | -1) => ChangeResult<unknown> | void;
 }
 
 /**

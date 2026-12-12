@@ -26,6 +26,17 @@ import type {
   StatusCondition,
 } from '../rules';
 import { battleBondLevel } from './bond';
+import {
+  budget,
+  record,
+  refuse,
+  stepRefusal,
+  sum,
+  type Budget,
+  type ChangeResult as Change,
+} from './budget';
+
+export type { Budget } from './budget';
 
 export type Slot = { area: 'party'; index: number } | { area: 'box'; box: number; index: number };
 export type HeldItem = { kind: 'item'; itemId: string } | { kind: 'text'; text: string };
@@ -83,12 +94,6 @@ export interface PokemonSheet {
   formBuilds?: Record<string, FormBuild>;
 }
 
-export interface Budget {
-  total: number;
-  spent: number;
-  left: number;
-}
-
 export interface SheetDerived {
   attributes: Record<PokemonAttribute, number>;
   attributeCaps: Record<PokemonAttribute, number>;
@@ -111,13 +116,7 @@ export interface SheetDerived {
   budgets: { attributes: Budget; social: Budget; skills: Budget };
 }
 
-export type ChangeResult =
-  | { ok: true; sheet: PokemonSheet }
-  | { ok: false; reason: 'no-points' | 'at-limit' | 'at-minimum' };
-
-function record<K extends string, V>(keys: readonly K[], value: (key: K) => V): Record<K, V> {
-  return Object.fromEntries(keys.map((k) => [k, value(k)])) as Record<K, V>;
-}
+export type ChangeResult = Change<PokemonSheet>;
 
 /** Ability1, Ability2, Hidden, then the comma-separated event abilities; trimmed, blanks dropped. */
 export function speciesAbilities(species: PokemonRecord): string[] {
@@ -179,14 +178,6 @@ export function attributeCap(species: PokemonRecord, attr: PokemonAttribute, ran
   return rank === 'Champion' ? max + CHAMPION_ATTRIBUTE_LIMIT_BONUS : max;
 }
 
-function budget(total: number, spent: number): Budget {
-  return { total, spent, left: total - spent };
-}
-
-function sum(values: number[]): number {
-  return values.reduce((a, b) => a + b, 0);
-}
-
 export function deriveSheet(
   sheet: PokemonSheet,
   species: PokemonRecord,
@@ -238,27 +229,6 @@ export function deriveSheet(
   };
 }
 
-const refuse = (reason: 'no-points' | 'at-limit' | 'at-minimum'): ChangeResult => ({
-  ok: false,
-  reason,
-});
-
-/** Shared +1/-1 logic: the budget is checked before the cap (Ruling A). */
-function step(
-  current: number,
-  added: number,
-  left: number,
-  cap: number,
-  delta: 1 | -1,
-): 'no-points' | 'at-limit' | 'at-minimum' | null {
-  if (delta > 0) {
-    if (left <= 0) return 'no-points';
-    if (current >= cap) return 'at-limit';
-    return null;
-  }
-  return added <= 0 ? 'at-minimum' : null;
-}
-
 export function changeAttribute(
   sheet: PokemonSheet,
   species: PokemonRecord,
@@ -267,14 +237,14 @@ export function changeAttribute(
 ): ChangeResult {
   const budgets = deriveSheet(sheet, species, 'vitality-both').budgets.attributes;
   const points = sheet.attributePoints[attr];
-  const reason = step(
+  const reason = stepRefusal(
     attributeBase(species, attr) + points,
     points,
     budgets.left,
     attributeCap(species, attr, sheet.rank),
     delta,
   );
-  if (reason) return refuse(reason);
+  if (reason) return refuse<PokemonSheet>(reason);
   return {
     ok: true,
     sheet: { ...sheet, attributePoints: { ...sheet.attributePoints, [attr]: points + delta } },
@@ -288,8 +258,14 @@ export function changeSocial(
 ): ChangeResult {
   const left = RANK_TABLE[sheet.rank].socialPoints - sum(Object.values(sheet.socialPoints));
   const points = sheet.socialPoints[attr];
-  const reason = step(SOCIAL_ATTRIBUTE_START + points, points, left, SOCIAL_ATTRIBUTE_LIMIT, delta);
-  if (reason) return refuse(reason);
+  const reason = stepRefusal(
+    SOCIAL_ATTRIBUTE_START + points,
+    points,
+    left,
+    SOCIAL_ATTRIBUTE_LIMIT,
+    delta,
+  );
+  if (reason) return refuse<PokemonSheet>(reason);
   return {
     ok: true,
     sheet: { ...sheet, socialPoints: { ...sheet.socialPoints, [attr]: points + delta } },
@@ -306,22 +282,28 @@ function skillsLeft(sheet: PokemonSheet): number {
 
 export function changeSkill(sheet: PokemonSheet, skill: PokemonSkill, delta: 1 | -1): ChangeResult {
   const value = sheet.skills[skill];
-  const reason = step(value, value, skillsLeft(sheet), RANK_TABLE[sheet.rank].skillLimit, delta);
-  if (reason) return refuse(reason);
+  const reason = stepRefusal(
+    value,
+    value,
+    skillsLeft(sheet),
+    RANK_TABLE[sheet.rank].skillLimit,
+    delta,
+  );
+  if (reason) return refuse<PokemonSheet>(reason);
   return { ok: true, sheet: { ...sheet, skills: { ...sheet.skills, [skill]: value + delta } } };
 }
 
 export function changeExtraSkill(sheet: PokemonSheet, index: number, delta: 1 | -1): ChangeResult {
   const extra = sheet.extraSkills[index];
-  if (!extra) return refuse('at-minimum');
-  const reason = step(
+  if (!extra) return refuse<PokemonSheet>('at-minimum');
+  const reason = stepRefusal(
     extra.value,
     extra.value,
     skillsLeft(sheet),
     RANK_TABLE[sheet.rank].skillLimit,
     delta,
   );
-  if (reason) return refuse(reason);
+  if (reason) return refuse<PokemonSheet>(reason);
   return {
     ok: true,
     sheet: {
