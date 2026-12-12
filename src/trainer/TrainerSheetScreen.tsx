@@ -1,3 +1,4 @@
+import { Panel } from '../dex/components/Panel';
 import { DataBoundary } from '../dex/DataBoundary';
 import sheet from '../sheet/sheet.module.css';
 import { BackpackSection } from './BackpackSection';
@@ -5,6 +6,7 @@ import { BadgesSection } from './BadgesSection';
 import { BuildSection } from './BuildSection';
 import { CardSection } from './CardSection';
 import { CharacterSection } from './CharacterSection';
+import { TeamList } from './TeamList';
 import { NoTrainer } from './TrainerCard';
 import { VitalsSection } from './VitalsSection';
 import { trainerName, useTrainer } from './useTrainer';
@@ -21,6 +23,9 @@ function TrainerSheet() {
           <VitalsSection {...view} />
           <CharacterSection {...view} />
           <BadgesSection {...view} />
+          <Panel title="Team">
+            <TeamList />
+          </Panel>
         </div>
         <div>
           <BuildSection {...view} />

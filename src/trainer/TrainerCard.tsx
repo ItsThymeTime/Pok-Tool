@@ -3,6 +3,7 @@ import { Panel } from '../dex/components/Panel';
 import dex from '../dex/dex.module.css';
 import { trainerHref } from '../dex/links';
 import { useSave } from '../save/SaveContext';
+import { TeamList } from './TeamList';
 import styles from './trainer.module.css';
 import { trainerName, useTrainer } from './useTrainer';
 
@@ -51,6 +52,7 @@ export function TrainerCard() {
           </span>
         </div>
       </div>
+      <TeamList compact />
       <Link to={trainerHref} className={dex.chip}>
         Open trainer sheet
       </Link>
