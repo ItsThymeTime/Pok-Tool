@@ -1,16 +1,12 @@
-import { useState, type ReactNode } from 'react';
 import { Panel } from '../dex/components/Panel';
 import dex from '../dex/dex.module.css';
-import { useDice } from '../dice/DiceContext';
 import {
   changeAttribute,
   changeExtraSkill,
   changeSkill,
   changeSocial,
-  type Budget,
   type ChangeResult,
   type PokemonSheet,
-  type SheetDerived,
 } from '../game/pokemonSheet';
 import {
   POKEMON_ATTRIBUTES,
@@ -19,7 +15,10 @@ import {
   type PokemonAttribute,
   type SocialAttribute,
 } from '../rules';
-import { RefusalArea, Stepper } from './Stepper';
+import { AddRow } from './AddRow';
+import { BudgetBlock } from './BudgetBlock';
+import { SkillRoll } from './SkillRoll';
+import { Stepper } from './Stepper';
 import styles from './sheet.module.css';
 import { displayName, type SheetView } from './useSheet';
 
@@ -33,114 +32,6 @@ const DEFAULT_ROLL_ATTRIBUTE: Record<SkillGroup | 'Extra', RollAttribute> = {
   Social: 'Insight',
   Extra: 'Strength',
 };
-
-function BudgetBlock({
-  title,
-  budget,
-  children,
-}: {
-  title: string;
-  budget: Budget;
-  children: ReactNode;
-}) {
-  return (
-    <div className={styles.budget}>
-      <h3 className={styles.budgetHead}>
-        {title}{' '}
-        {budget.left < 0 ? (
-          <span className={styles.over}>over by {-budget.left}</span>
-        ) : (
-          <span className={styles.left}>
-            {budget.left} {budget.left === 1 ? 'point' : 'points'} left
-          </span>
-        )}
-      </h3>
-      <RefusalArea>{children}</RefusalArea>
-    </div>
-  );
-}
-
-/** A Roll button with the attribute to add to the skill. */
-function SkillRoll({
-  skill,
-  value,
-  initial,
-  derived,
-  name,
-}: {
-  skill: string;
-  value: number;
-  initial: RollAttribute;
-  derived: SheetDerived;
-  name: string;
-}) {
-  const dice = useDice();
-  const [attribute, setAttribute] = useState<RollAttribute>(initial);
-  const score = (a: RollAttribute) =>
-    (POKEMON_ATTRIBUTES as readonly string[]).includes(a)
-      ? derived.attributes[a as PokemonAttribute]
-      : derived.social[a as SocialAttribute];
-  return (
-    <span className={styles.roll}>
-      <select
-        className={dex.chip}
-        aria-label={`Attribute for ${skill}`}
-        value={attribute}
-        onChange={(e) => setAttribute(e.target.value as RollAttribute)}
-      >
-        <optgroup label="Attributes">
-          {POKEMON_ATTRIBUTES.map((a) => (
-            <option key={a}>{a}</option>
-          ))}
-        </optgroup>
-        <optgroup label="Social attributes">
-          {SOCIAL_ATTRIBUTES.map((a) => (
-            <option key={a}>{a}</option>
-          ))}
-        </optgroup>
-      </select>
-      <button
-        type="button"
-        className={dex.chip}
-        aria-label={`Roll ${skill}`}
-        onClick={() =>
-          dice.open({
-            pool: score(attribute) + value + derived.extraSkillDice,
-            label: `${name} · ${attribute} + ${skill}`,
-          })
-        }
-      >
-        Roll
-      </button>
-    </span>
-  );
-}
-
-function AddSkill({ onAdd }: { onAdd: (name: string) => void }) {
-  const [name, setName] = useState('');
-  return (
-    <form
-      className={styles.addRow}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (name.trim() === '') return;
-        onAdd(name.trim());
-        setName('');
-      }}
-    >
-      <input
-        className={styles.input}
-        aria-label="New skill name"
-        placeholder="Skill name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <button type="submit" className={dex.chip}>
-        Add skill
-      </button>
-    </form>
-  );
-}
 
 /** Attributes, social attributes, skills and extra skills, each with its point budget. */
 export function BuildSection({ sheet, species, derived, update }: SheetView) {
@@ -158,6 +49,10 @@ export function BuildSection({ sheet, species, derived, update }: SheetView) {
     return result;
   };
   const { budgets } = derived;
+  const rollGroups = [
+    { label: 'Attributes', scores: derived.attributes },
+    { label: 'Social attributes', scores: derived.social },
+  ];
 
   return (
     <Panel title="Build">
@@ -195,11 +90,12 @@ export function BuildSection({ sheet, species, derived, update }: SheetView) {
                   onStep={(d) => apply((s) => changeSkill(s, skill, d))}
                 />
                 <SkillRoll
+                  who={name}
                   skill={skill}
                   value={sheet.skills[skill]}
+                  extraDice={derived.extraSkillDice}
                   initial={DEFAULT_ROLL_ATTRIBUTE[group]}
-                  derived={derived}
-                  name={name}
+                  groups={rollGroups}
                 />
               </div>
             ))}
@@ -215,11 +111,12 @@ export function BuildSection({ sheet, species, derived, update }: SheetView) {
                 onStep={(d) => apply((s) => changeExtraSkill(s, i, d))}
               />
               <SkillRoll
+                who={name}
                 skill={extra.name}
                 value={extra.value}
+                extraDice={derived.extraSkillDice}
                 initial={DEFAULT_ROLL_ATTRIBUTE.Extra}
-                derived={derived}
-                name={name}
+                groups={rollGroups}
               />
               <button
                 type="button"
@@ -233,7 +130,10 @@ export function BuildSection({ sheet, species, derived, update }: SheetView) {
               </button>
             </div>
           ))}
-          <AddSkill
+          <AddRow
+            label="New skill name"
+            placeholder="Skill name"
+            button="Add skill"
             onAdd={(skill) =>
               update((s) => ({ ...s, extraSkills: [...s.extraSkills, { name: skill, value: 0 }] }))
             }

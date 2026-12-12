@@ -1,16 +1,15 @@
 import { use, useId, useState } from 'react';
 import { Link } from 'react-router';
 import { loadItems, loadNatures, loadPokemonIndex } from '../data/client';
-import { normalizeName } from '../data/normalize';
-import type { ItemRecord } from '../data/records';
 import { Panel } from '../dex/components/Panel';
 import { Sprite } from '../dex/components/Sprite';
 import { TypeBadge } from '../dex/components/TypeBadge';
 import dex from '../dex/dex.module.css';
 import { pokemonHref } from '../dex/links';
 import { byId } from '../dex/lookups';
-import { speciesAbilities, type HeldItem, type PokemonSheet } from '../game/pokemonSheet';
+import { speciesAbilities, type PokemonSheet } from '../game/pokemonSheet';
 import { RANKS, STATUS_CONDITIONS, type Rank, type StatusCondition } from '../rules';
+import { itemRefFromText, itemRefText } from './itemText';
 import styles from './sheet.module.css';
 import { SpeciesChange } from './SpeciesChange';
 import type { SheetView } from './useSheet';
@@ -18,19 +17,6 @@ import type { SheetView } from './useSheet';
 const SPRITE_SIZE = 120;
 /** The item pocket the held item datalist offers. */
 const HELD_ITEMS_POCKET = 'HeldItems';
-
-/** Text matching a held item's name is that item; other text is kept as typed; blank is none. */
-function heldItemFromText(text: string, items: ItemRecord[]): HeldItem | null {
-  if (text.trim() === '') return null;
-  const match = items.find((i) => normalizeName(i.Name) === normalizeName(text));
-  return match ? { kind: 'item', itemId: match._id } : { kind: 'text', text };
-}
-
-function heldItemText(held: HeldItem | null, items: ItemRecord[]): string {
-  if (!held) return '';
-  if (held.kind === 'text') return held.text;
-  return byId(items).get(held.itemId)?.Name ?? held.itemId;
-}
 
 function statusLine(sheet: PokemonSheet, fainted: boolean): string {
   if (fainted) return 'Fainted';
@@ -47,7 +33,7 @@ export function CardSection(view: SheetView) {
   const ids = { nickname: useId(), ability: useId(), rank: useId(), nature: useId() };
   const itemIds = { input: useId(), list: useId() };
   // The typed text, kept apart from the save so an item match doesn't rewrite it mid-word.
-  const [itemText, setItemText] = useState(() => heldItemText(sheet.heldItem, allItems));
+  const [itemText, setItemText] = useState(() => itemRefText(sheet.heldItem, allItems));
 
   const summary = index.find((s) => s.id === species._id);
   const abilities = speciesAbilities(species);
@@ -161,7 +147,7 @@ export function CardSection(view: SheetView) {
             onChange={(e) => {
               const text = e.target.value;
               setItemText(text);
-              const heldItem = heldItemFromText(text, heldItems);
+              const heldItem = itemRefFromText(text, heldItems);
               update((s) => ({ ...s, heldItem }));
             }}
           />
