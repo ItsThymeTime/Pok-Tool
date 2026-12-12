@@ -314,3 +314,88 @@
   border-color: var(--shell);
   color: #fff;
 }
+
+/* ---------- Moves ---------- */
+.moveList {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.move + .move {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--line);
+}
+
+.moveHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moveName {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 16px;
+}
+
+.moveTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--shell-dark);
+  color: var(--shell-dark);
+  font-weight: 600;
+}
+
+.moveLine {
+  margin: 2px 0;
+  font-size: 14px;
+}
+
+.move select {
+  margin: 4px 6px 0 0;
+}
+
+.picker {
+  margin-top: 6px;
+}
+
+.pickList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* ---------- Combat ---------- */
+.action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rollResult {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--screen);
+}
+
+.rollResult .groupHead {
+  margin-top: 0;
+}
+
+.rollResult .number {
+  margin-top: 4px;
+}

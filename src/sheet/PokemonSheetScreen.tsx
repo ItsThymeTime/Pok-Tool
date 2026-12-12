@@ -8,6 +8,8 @@ import { BattleSection } from './BattleSection';
 import { BondSection } from './BondSection';
 import { BuildSection } from './BuildSection';
 import { CardSection } from './CardSection';
+import { CombatPanel } from './CombatPanel';
+import { MovesSection } from './MovesSection';
 import { VitalsSection } from './VitalsSection';
 import styles from './sheet.module.css';
 import { displayName, useSheet } from './useSheet';
@@ -68,8 +70,10 @@ function Sheet({ uid }: { uid: string }) {
           <CardSection {...view} />
           <VitalsSection {...view} />
           <BattleSection {...view} />
+          <CombatPanel {...view} />
         </div>
         <div>
+          <MovesSection {...view} />
           <BuildSection {...view} />
           <BondSection {...view} />
         </div>
@@ -84,7 +88,7 @@ export function PokemonSheetScreen() {
   const { uid = '' } = useParams();
   return (
     <DataBoundary>
-      <Sheet uid={uid} />
+      <Sheet key={uid} uid={uid} />
     </DataBoundary>
   );
 }
