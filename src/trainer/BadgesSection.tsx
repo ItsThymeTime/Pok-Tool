@@ -1,46 +1,82 @@
 import { Panel } from '../dex/components/Panel';
 import dex from '../dex/dex.module.css';
-import { rechargeKeyStone, stepKeyStone } from '../game/trainerSheet';
+import { rechargeKeyStone, stepKeyStone, type TrainerSheet } from '../game/trainerSheet';
 import { KEY_STONE_CHARGES } from '../rules';
 import { AddRow } from '../sheet/AddRow';
 import { Stepper } from '../sheet/Stepper';
 import sheet from '../sheet/sheet.module.css';
 import { applyChange, type TrainerView } from './useTrainer';
 
-/** The Gym Badge Case and the Key Stone. */
+/** A trainer's list of names (badges or key items), with add and remove. */
+function NameList({
+  trainer,
+  update,
+  field,
+  title,
+  noun,
+}: Pick<TrainerView, 'trainer' | 'update'> & {
+  field: 'badges' | 'keyItems';
+  title: string;
+  noun: string;
+}) {
+  const set = (t: TrainerSheet, names: string[]) => ({ ...t, [field]: names });
+  return (
+    <div role="group" aria-label={title} className={sheet.nameList}>
+      <h3 className={sheet.groupHead}>{title}</h3>
+      {trainer[field].length > 0 && (
+        <ul>
+          {trainer[field].map((name, i) => (
+            <li key={i}>
+              <span>{name}</span>
+              <button
+                type="button"
+                className={dex.chip}
+                aria-label={`Remove ${name}`}
+                onClick={() =>
+                  update((t) =>
+                    set(
+                      t,
+                      t[field].filter((_, j) => j !== i),
+                    ),
+                  )
+                }
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <AddRow
+        label={`New ${noun}`}
+        placeholder={noun[0].toUpperCase() + noun.slice(1)}
+        button={`Add ${noun}`}
+        onAdd={(name) => update((t) => set(t, [...t[field], name]))}
+      />
+    </div>
+  );
+}
+
+/** The Gym Badge Case, key items (a bike, a fishing rod…) and the Key Stone. */
 export function BadgesSection({ trainer, update }: TrainerView) {
   const { keyStone } = trainer;
   const apply = applyChange({ trainer, update });
   return (
-    <Panel title="Badges and Key Stone">
-      <div role="group" aria-label="Gym Badge Case" className={sheet.nameList}>
-        <h3 className={sheet.groupHead}>Gym Badge Case</h3>
-        {trainer.badges.length > 0 && (
-          <ul>
-            {trainer.badges.map((badge, i) => (
-              <li key={i}>
-                <span>{badge}</span>
-                <button
-                  type="button"
-                  className={dex.chip}
-                  aria-label={`Remove ${badge}`}
-                  onClick={() =>
-                    update((t) => ({ ...t, badges: t.badges.filter((_, j) => j !== i) }))
-                  }
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <AddRow
-          label="New badge"
-          placeholder="Badge"
-          button="Add badge"
-          onAdd={(badge) => update((t) => ({ ...t, badges: [...t.badges, badge] }))}
-        />
-      </div>
+    <Panel title="Badges and Key Items">
+      <NameList
+        trainer={trainer}
+        update={update}
+        field="badges"
+        title="Gym Badge Case"
+        noun="badge"
+      />
+      <NameList
+        trainer={trainer}
+        update={update}
+        field="keyItems"
+        title="Key Items"
+        noun="key item"
+      />
 
       <h3 className={sheet.groupHead}>Key Stone</h3>
       <label>

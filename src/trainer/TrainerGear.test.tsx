@@ -30,11 +30,11 @@ describe('the trainer gear', () => {
     await waitFor(async () => expect((await savedTrainer()).natureId).toBe('adamant'));
   });
 
-  it('the concept is saved', async () => {
+  it('the Character panel has no Concept field', async () => {
     seedTrainer();
     await renderApp(SHEET);
-    await userEvent.type(await screen.findByLabelText('Concept'), 'Bug catcher');
-    await waitFor(async () => expect((await savedTrainer()).concept).toBe('Bug catcher'));
+    await screen.findByLabelText('Nature');
+    expect(screen.queryByLabelText('Concept')).not.toBeInTheDocument();
   });
 
   it('achievements can be ticked done', async () => {
@@ -130,5 +130,20 @@ describe('the trainer gear', () => {
     await waitFor(async () => expect((await savedTrainer()).badges).toEqual(['Boulder Badge']));
     await userEvent.click(screen.getByRole('button', { name: 'Remove Boulder Badge' }));
     await waitFor(async () => expect((await savedTrainer()).badges).toEqual([]));
+  });
+
+  it('key items such as a bike can be added and removed', async () => {
+    seedTrainer();
+    await renderApp(SHEET);
+    const panel = await screen.findByRole('region', { name: 'Badges and Key Items' });
+    const keyItems = within(panel).getByRole('group', { name: 'Key Items' });
+    await userEvent.type(within(keyItems).getByLabelText('New key item'), 'Bike');
+    await userEvent.click(within(keyItems).getByRole('button', { name: 'Add key item' }));
+    await userEvent.type(within(keyItems).getByLabelText('New key item'), 'Old Rod');
+    await userEvent.click(within(keyItems).getByRole('button', { name: 'Add key item' }));
+    expect(within(keyItems).getByText('Bike')).toBeInTheDocument();
+    await waitFor(async () => expect((await savedTrainer()).keyItems).toEqual(['Bike', 'Old Rod']));
+    await userEvent.click(within(keyItems).getByRole('button', { name: 'Remove Bike' }));
+    await waitFor(async () => expect((await savedTrainer()).keyItems).toEqual(['Old Rod']));
   });
 });

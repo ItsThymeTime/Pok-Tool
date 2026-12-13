@@ -52,6 +52,17 @@ describe('saveSchema: the trainer', () => {
     expect(saveSchema.parse(emptySave())).not.toHaveProperty('trainer');
   });
 
+  it('a trainer saved with a licence and a concept, and without key items, still loads', () => {
+    // As saved before Colton dropped League / Trainer's Licence and Concept (2026-12-12).
+    const { keyItems: _, ...older } = createTrainer();
+    const trainer = { ...older, league: 'Kanto', concept: 'Bug catcher' };
+    const parsed = saveSchema.safeParse({ ...emptySave(), trainer });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.trainer?.keyItems).toEqual([]);
+    expect(parsed.data?.trainer).not.toHaveProperty('league');
+    expect(parsed.data?.trainer).not.toHaveProperty('concept');
+  });
+
   it('a trainer with an unknown skill fails validation', () => {
     const trainer = { ...createTrainer(), skills: { ...createTrainer().skills, Juggling: 1 } };
     expect(saveSchema.safeParse({ ...emptySave(), trainer }).success).toBe(false);

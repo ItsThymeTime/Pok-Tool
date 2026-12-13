@@ -7,18 +7,18 @@ import { AddRow } from '../sheet/AddRow';
 import sheet from '../sheet/sheet.module.css';
 import type { TrainerView } from './useTrainer';
 
-/** Nature, concept and achievements. */
+/** Nature and achievements. */
 export function CharacterSection({ trainer, update }: TrainerView) {
   const natures = use(loadNatures());
-  const ids = { nature: useId(), concept: useId() };
+  const natureField = useId();
   const nature = trainer.natureId ? byId(natures).get(trainer.natureId) : undefined;
   return (
     <Panel title="Character">
       <div className={sheet.fields}>
-        <label htmlFor={ids.nature}>Nature</label>
+        <label htmlFor={natureField}>Nature</label>
         <div>
           <select
-            id={ids.nature}
+            id={natureField}
             className={dex.chip}
             value={trainer.natureId ?? ''}
             onChange={(e) => {
@@ -39,17 +39,6 @@ export function CharacterSection({ trainer, update }: TrainerView) {
           {/* Keywords only, never the Confidence (Colton, 2026-12-12). */}
           {nature && <p className={sheet.hint}>{nature.Keywords}</p>}
         </div>
-
-        <label htmlFor={ids.concept}>Concept</label>
-        <input
-          id={ids.concept}
-          className={sheet.input}
-          value={trainer.concept}
-          onChange={(e) => {
-            const concept = e.target.value;
-            update((t) => ({ ...t, concept }));
-          }}
-        />
       </div>
 
       <div role="group" aria-label="Achievements" className={sheet.nameList}>

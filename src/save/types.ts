@@ -124,6 +124,8 @@ const openPotionSchema = z
       : null,
   );
 
+// Unknown keys are dropped, so trainers saved with the old League / Trainer's Licence
+// and Concept fields (removed by Colton, 2026-12-12) still load.
 const trainerSchema = z.object({
   name: z.string(),
   playerName: z.string(),
@@ -131,7 +133,6 @@ const trainerSchema = z.object({
   rank: z.enum(RANKS),
   age: z.enum(AGE_GROUPS),
   money: z.number(),
-  league: z.string(),
   damage: z.number(),
   lethalDamage: z.number(),
   willSpent: z.number(),
@@ -140,13 +141,14 @@ const trainerSchema = z.object({
   skills: z.record(z.enum(TRAINER_SKILLS), z.number()),
   extraSkills: z.array(z.object({ name: z.string(), value: z.number() })),
   natureId: z.string().nullable(),
-  concept: z.string(),
   achievements: z.array(z.object({ text: z.string(), done: z.boolean() })),
   bigPocket: pocketSchema,
   smallPocket: pocketSchema,
   potions: potionsSchema,
   openPotion: openPotionSchema,
   badges: z.array(z.string()),
+  // Defaults to none, so trainers saved before key items still load.
+  keyItems: z.array(z.string()).default([]),
   keyStone: z.object({ owned: z.boolean(), charges: z.number() }),
 });
 

@@ -51,7 +51,6 @@ export interface TrainerSheet {
   rank: Rank;
   age: AgeGroup;
   money: number;
-  league: string;
   damage: number;
   lethalDamage: number;
   willSpent: number;
@@ -60,13 +59,14 @@ export interface TrainerSheet {
   skills: Record<TrainerSkill, number>;
   extraSkills: { name: string; value: number }[];
   natureId: string | null;
-  concept: string;
   achievements: { text: string; done: boolean }[];
   bigPocket: PocketEntry[];
   smallPocket: PocketEntry[];
   potions: Record<PotionId, number>;
   openPotion: { potionId: PotionId; unitsLeft: number } | null;
   badges: string[];
+  /** Important items that aren't carried in a pocket: a bike, a fishing rod… */
+  keyItems: string[];
   keyStone: { owned: boolean; charges: number };
 }
 
@@ -93,7 +93,6 @@ export function createTrainer(): TrainerSheet {
     rank: DEFAULT_TRAINER_RANK,
     age: DEFAULT_TRAINER_AGE,
     money: STARTING_MONEY,
-    league: '',
     damage: 0,
     lethalDamage: 0,
     willSpent: 0,
@@ -102,13 +101,13 @@ export function createTrainer(): TrainerSheet {
     skills: record(TRAINER_SKILLS, () => SKILL_START),
     extraSkills: [],
     natureId: null,
-    concept: '',
     achievements: [],
     bigPocket: [],
     smallPocket: [],
     potions: record(POTION_IDS, () => 0),
     openPotion: null,
     badges: [],
+    keyItems: [],
     keyStone: { owned: false, charges: KEY_STONE_CHARGES },
   };
 }

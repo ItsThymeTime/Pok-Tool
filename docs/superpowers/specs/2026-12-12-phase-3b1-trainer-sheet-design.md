@@ -68,12 +68,12 @@ With no trainer yet, the card says "No trainer yet" and has a **Create trainer**
 
 **Trainer sheet** at `#/box/trainer`. Sections in `Panel`s, one column on phones (`@container (max-width: 600px)`), two otherwise, same as the Pokémon sheet:
 
-1. **Card:** picture (upload / remove), character name, player name, rank, age, money, League / Trainer's Licence.
+1. **Card:** picture (upload / remove), character name, player name, rank, age, money. (No League / Trainer's Licence: Colton, 2026-12-12.)
 2. **Vitals:** HP current/max with −/+, Lethal damage when the option is on, Will current/max with −/+.
 3. **Build:** Attributes (Strength, Dexterity, Vitality, Insight), Social attributes, Skills (Fight, Survival, Social, Knowledge, Extra), each with its budget heading, steppers and Roll buttons.
-4. **Character:** nature (select; shows keywords), concept (text), achievements (list: text + done tick, add/remove).
+4. **Character:** nature (select; shows keywords), achievements (list: text + done tick, add/remove).
 5. **Backpack:** Big Pocket, Potions Pocket, Small Pocket.
-6. **Badges and Key Stone:** Gym Badge Case (list of names, add/remove), Key Stone.
+6. **Badges and Key Items:** Gym Badge Case (list of names, add/remove), Key Items (list of names, add/remove: a bike, a fishing rod…; Colton, 2026-12-12), Key Stone.
 7. **Team:** the party, live.
 
 A missing trainer at `#/box/trainer` (typed URL) shows the same "No trainer yet" card with Create trainer.

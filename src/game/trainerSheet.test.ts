@@ -28,6 +28,9 @@ describe('trainer sheet', () => {
     expect(t.keyStone).toEqual({ owned: false, charges: 10 });
     expect(t.openPotion).toBeNull();
     expect(t.picture).toBeNull();
+    expect(t.keyItems).toEqual([]);
+    expect(t).not.toHaveProperty('league');
+    expect(t).not.toHaveProperty('concept');
   });
 
   it('a new Rookie Teen has HP 5, Will 4 and 4 attribute points', () => {

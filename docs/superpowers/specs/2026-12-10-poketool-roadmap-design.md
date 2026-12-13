@@ -157,9 +157,9 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
   - trainer's card: picture, character name, player name, age, rank, money (default from rules), HP (rules base + Vitality), Will
   - attributes and social attributes, with points from **age group + rank**
   - trainer skills (Fight / Survival / Social / Knowledge / Extra), with points and limits from rank
-  - nature, concept, achievements checklist
+  - nature, achievements checklist
   - backpack: Big Pocket, Potions Pocket (count + units left), Small Pocket. Items link to the dataset.
-  - gym badge case
+  - gym badge case and key items (a bike, a fishing rod…)
   - Pokémon team, shown live from the party, not a separate copy
   
   All starting values and age/rank point budgets are named variables in `src/rules/`. One trainer per save; the trainer card heads the Box screen.

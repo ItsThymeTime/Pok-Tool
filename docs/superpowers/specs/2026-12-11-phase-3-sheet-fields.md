@@ -148,7 +148,6 @@ The level is the highest one whose minimums the Pokémon meets (Colton, 2026-12-
 | 4 | Current HP (+ Lethal damage when that option is on) | Input | |
 | 5 | Max Will | Derived | Insight + 3, +3 at Master/Champion. |
 | 5 | Current Will | Input | |
-| — | League / Trainer's licence | Input | The printable sheet has a "Pokémon League / Trainer's Licence" box. Free text. |
 
 ### Attributes (9), Social (10), Skills (11)
 - **Attributes:** Strength, Dexterity, Vitality, Insight. Each starts at 1, capped at 5 (+2 for a Champion). Points = age points (`AGE_TABLE`) + rank points (`RANK_TABLE`).
@@ -169,17 +168,20 @@ The level is the highest one whose minimums the Pokémon meets (Colton, 2026-12-
 | # | Field | Source |
 |---|---|---|
 | 12 | Nature | Input (from the dataset) |
-| 13 | Concept | Input (free text) |
+| 13 | ~~Concept~~ | Not on the sheet (Colton, 2026-12-12). |
 | 14 | Achievements | Input: a checklist the player writes, with a done tick on each. |
 
-### Backpack (15–17) and badges (18)
+### Backpack (15–17), badges (18) and key items
 | # | Field | Notes |
 |---|---|---|
 | 15 | Big Pocket | Items that can't be used in battle. Dataset items or free text, with a quantity. |
 | 16 | Potions Pocket | Potion, Super Potion and Hyper Potion counts, plus "units left" in the open one. Units per potion come from the dataset's `HealthRestored` (2, 4 and 14 today). |
 | 17 | Small Pocket | Items usable in battle. Dataset items or free text, with a quantity. |
 | 18 | Gym Badge Case | A list of badge names. |
+| — | Key Items | A list of names for important items the trainer keeps, such as a bike or a fishing rod (Colton, 2026-12-12). Shown with the badges, in the "Badges and Key Items" panel. |
 | — | Key Stone | Whether the trainer has one, and its Mega charges: 0–10, starting at 10 (p.622). A **Recharge** button sets it back to 10, since the stone recharges once a day **(my call: the player presses it)**. |
+
+The book's League / Trainer's Licence isn't on the sheet: a trainer needs one, but it's never created or checked (Colton, 2026-12-12).
 
 ### Pokémon team
 Shown live from the party (up to 6): picture, name, rank, held item and current HP. It isn't a copy, so changing a Pokémon updates the trainer sheet too.

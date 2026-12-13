@@ -35,9 +35,9 @@ function Money({ trainer, update }: Pick<TrainerView, 'trainer' | 'update'>) {
   );
 }
 
-/** Character name, player name, rank, age, money and League / Trainer's Licence. */
+/** Character name, player name, rank, age and money. */
 export function CardSection({ trainer, update }: TrainerView) {
-  const ids = { name: useId(), player: useId(), rank: useId(), age: useId(), league: useId() };
+  const ids = { name: useId(), player: useId(), rank: useId(), age: useId() };
   return (
     <Panel title="Trainer's card">
       <PictureField trainer={trainer} update={update} />
@@ -95,17 +95,6 @@ export function CardSection({ trainer, update }: TrainerView) {
         </select>
 
         <Money trainer={trainer} update={update} />
-
-        <label htmlFor={ids.league}>League / Trainer&apos;s Licence</label>
-        <input
-          id={ids.league}
-          className={sheet.input}
-          value={trainer.league}
-          onChange={(e) => {
-            const league = e.target.value;
-            update((t) => ({ ...t, league }));
-          }}
-        />
       </div>
     </Panel>
   );

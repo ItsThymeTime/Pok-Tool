@@ -92,16 +92,16 @@ describe('the trainer card and sheet', () => {
     await userEvent.type(screen.getByLabelText('Player name'), 'Colton');
     await userEvent.selectOptions(screen.getByLabelText('Age'), 'Adult');
     await userEvent.selectOptions(screen.getByLabelText('Rank'), 'Standard');
-    await userEvent.type(screen.getByLabelText("League / Trainer's Licence"), 'Kanto');
+
     await waitFor(async () =>
       expect(await savedTrainer()).toMatchObject({
         name: 'Ash',
         playerName: 'Colton',
         age: 'Adult',
         rank: 'Standard',
-        league: 'Kanto',
       }),
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Ash' })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Licence/)).not.toBeInTheDocument();
   });
 });
