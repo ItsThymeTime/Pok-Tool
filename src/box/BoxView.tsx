@@ -1,23 +1,57 @@
-import { use, useMemo } from 'react';
+import { use, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { loadPokemonIndex } from '../data/client';
 import { useUrlState } from '../dex/useUrlState';
-import { BOX_COUNT } from '../rules';
+import type { Slot } from '../game/pokemonSheet';
+import { BOX_COUNT, PARTY_SIZE } from '../rules';
 import { useSave } from '../save/SaveContext';
 import { boxName, partyMembers } from '../save/slots';
 import styles from './box.module.css';
 import { BoxGrid } from './BoxGrid';
 import { boxFromParam, boxParam } from './boxParam';
 import { PartyColumn } from './PartyColumn';
+import { SelectionBar } from './SelectionBar';
+import type { SlotActions } from './slotActions';
 
-/** The party down the left and the current box (from `?box=`) on the right. */
+/**
+ * The party down the left and the current box (from `?box=`) on the right. A tap
+ * selects a Pokémon; with one selected, a tap on another slot moves it there.
+ * The selection survives switching boxes.
+ */
 export function BoxView() {
-  const { data } = useSave();
+  const { data, movePokemon } = useSave();
   const index = use(loadPokemonIndex());
   const [params, update] = useUrlState();
   const box = boxFromParam(params.get('box'));
   const summaries = useMemo(() => new Map(index.map((s) => [s.id, s])), [index]);
+  const [selectedUid, setSelectedUid] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  // A selected Pokémon that's gone (released in another screen) is no selection.
+  const selected = data.pokemon.find((p) => p.uid === selectedUid);
+
   const showBox = (next: number) => update({ box: boxParam((next + BOX_COUNT) % BOX_COUNT) });
+  const select = (uid: string | null) => {
+    setSelectedUid(uid);
+    setMessage('');
+  };
+  const move = (uid: string, slot: Slot) => {
+    const result = movePokemon(uid, slot);
+    if (result.ok) select(null);
+    else setMessage(`The party is full (${PARTY_SIZE}).`);
+  };
+  const actions: SlotActions = {
+    selected: selected?.uid ?? null,
+    tap: (slot, occupant) => {
+      if (!selected) {
+        if (occupant) select(occupant.uid);
+      } else if (occupant?.uid === selected.uid) {
+        select(null);
+      } else {
+        move(selected.uid, slot);
+      }
+    },
+    drop: move,
+  };
 
   return (
     <>
@@ -27,14 +61,24 @@ export function BoxView() {
         </p>
       )}
       <div className={styles.boxwrap}>
-        <PartyColumn members={partyMembers(data.pokemon)} summaries={summaries} />
-        <BoxGrid
-          name={boxName(box, data.boxNames)}
-          pokemon={data.pokemon.filter((p) => p.slot.area === 'box' && p.slot.box === box)}
-          summaries={summaries}
-          onPrevious={() => showBox(box - 1)}
-          onNext={() => showBox(box + 1)}
-        />
+        <PartyColumn members={partyMembers(data.pokemon)} summaries={summaries} actions={actions} />
+        <div>
+          <BoxGrid
+            box={box}
+            name={boxName(box, data.boxNames)}
+            pokemon={data.pokemon.filter((p) => p.slot.area === 'box' && p.slot.box === box)}
+            summaries={summaries}
+            onPrevious={() => showBox(box - 1)}
+            onNext={() => showBox(box + 1)}
+            actions={actions}
+          />
+          <SelectionBar
+            selected={selected}
+            message={message}
+            showHint={data.pokemon.length > 0}
+            onCancel={() => select(null)}
+          />
+        </div>
       </div>
     </>
   );

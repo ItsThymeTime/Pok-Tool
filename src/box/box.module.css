@@ -209,3 +209,64 @@
     gap: 4px;
   }
 }
+
+/* Selecting and moving */
+
+.party {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.party > li {
+  display: grid;
+}
+
+.pmon[aria-pressed='true'],
+.cell[aria-pressed='true'] {
+  border: 2.5px solid var(--highlight-shadow);
+  background: var(--highlight);
+  color: var(--highlight-ink);
+}
+
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.selectionName {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.barButton {
+  padding: 6px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--screen-2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.refusal {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+
+.refusal:empty {
+  margin: 0;
+}

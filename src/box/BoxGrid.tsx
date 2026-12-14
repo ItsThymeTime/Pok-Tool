@@ -6,21 +6,26 @@ import styles from './box.module.css';
 import { BOX_COLUMNS, CELL_SPRITE_SIZE } from './limits';
 import { monLabel } from './monLabel';
 import { MonSprite } from './MonSprite';
+import { slotButton, type SlotActions } from './slotActions';
 
 /** One box: ◀ name ▶, then its slots as a grid. */
 export function BoxGrid({
+  box,
   name,
   pokemon,
   summaries,
   onPrevious,
   onNext,
+  actions,
 }: {
+  box: number;
   name: string;
   /** The Pokémon in this box. */
   pokemon: PokemonSheet[];
   summaries: Map<string, PokemonSummary>;
   onPrevious(): void;
   onNext(): void;
+  actions: SlotActions;
 }) {
   const bySlot = new Map(pokemon.map((p) => [p.slot.index, p]));
   return (
@@ -43,7 +48,12 @@ export function BoxGrid({
         {Array.from({ length: BOX_SLOTS }, (_, index) => {
           const sheet = bySlot.get(index);
           return sheet ? (
-            <button key={index} type="button" className={styles.cell} aria-label={monLabel(sheet)}>
+            <button
+              key={index}
+              className={styles.cell}
+              aria-label={monLabel(sheet)}
+              {...slotButton(actions, { area: 'box', box, index }, sheet)}
+            >
               <MonSprite
                 sheet={sheet}
                 summary={summaries.get(sheet.speciesId)}
@@ -53,9 +63,9 @@ export function BoxGrid({
           ) : (
             <button
               key={index}
-              type="button"
               className={styles.cell}
               aria-label={`Empty slot ${index + 1}`}
+              {...slotButton(actions, { area: 'box', box, index }, undefined)}
             />
           );
         })}
