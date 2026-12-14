@@ -19,7 +19,7 @@ import type { SlotActions } from './slotActions';
  * The selection survives switching boxes.
  */
 export function BoxView() {
-  const { data, movePokemon } = useSave();
+  const { data, movePokemon, renameBox } = useSave();
   const index = use(loadPokemonIndex());
   const [params, update] = useUrlState();
   const box = boxFromParam(params.get('box'));
@@ -70,6 +70,7 @@ export function BoxView() {
             summaries={summaries}
             onPrevious={() => showBox(box - 1)}
             onNext={() => showBox(box + 1)}
+            onRename={(name) => renameBox(box, name)}
             actions={actions}
           />
           <SelectionBar

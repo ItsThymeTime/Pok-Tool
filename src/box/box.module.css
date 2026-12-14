@@ -138,6 +138,33 @@
   white-space: nowrap;
 }
 
+.boxnameButton {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  text-transform: inherit;
+  cursor: text;
+}
+
+.boxnameInput {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  text-transform: none;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--box-columns), minmax(0, 1fr));

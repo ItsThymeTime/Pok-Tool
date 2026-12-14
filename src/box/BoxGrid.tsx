@@ -3,6 +3,7 @@ import type { PokemonSummary } from '../data/types';
 import type { PokemonSheet } from '../game/pokemonSheet';
 import { BOX_SLOTS } from '../rules';
 import styles from './box.module.css';
+import { BoxTitle } from './BoxTitle';
 import { BOX_COLUMNS, CELL_SPRITE_SIZE } from './limits';
 import { monLabel } from './monLabel';
 import { MonSprite } from './MonSprite';
@@ -16,6 +17,7 @@ export function BoxGrid({
   summaries,
   onPrevious,
   onNext,
+  onRename,
   actions,
 }: {
   box: number;
@@ -25,6 +27,7 @@ export function BoxGrid({
   summaries: Map<string, PokemonSummary>;
   onPrevious(): void;
   onNext(): void;
+  onRename(name: string): void;
   actions: SlotActions;
 }) {
   const bySlot = new Map(pokemon.map((p) => [p.slot.index, p]));
@@ -39,7 +42,7 @@ export function BoxGrid({
         >
           ◀
         </button>
-        <h2 className={styles.boxname}>{name}</h2>
+        <BoxTitle key={box} name={name} onRename={onRename} />
         <button type="button" className={styles.arrow} aria-label="Next box" onClick={onNext}>
           ▶
         </button>
