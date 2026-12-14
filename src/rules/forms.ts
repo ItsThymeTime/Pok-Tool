@@ -44,15 +44,38 @@ export const CHANGE_FORM_GROUPS: readonly (readonly string[])[] = [
   ['eternatus', 'eternatus-eternamax-form'],
 ];
 
-/** Forms that switch on and off (Phase 3b). */
-export const SWITCH_FORM_IDS: readonly string[] = [
-  'groudon-primal-form',
-  'kyogre-primal-form',
-  'greninja-battle-bond-form',
-  'zacian-crown-form',
-  'zamazenta-crown-form',
-  'necrozma-ultra-burst-form',
-];
+/** The kinds of battle form that switch on and off (field list §3). */
+export type BattleFormKind = 'mega' | 'primal' | 'ultra-burst' | 'battle-bond' | 'crown';
+
+export interface SwitchForm {
+  kind: Exclude<BattleFormKind, 'mega'>;
+  /** Item `_id` the Pokémon must hold to switch it on. */
+  unlockItemId?: string;
+}
+
+/** Battle forms besides Megas, which are found from evolution kind `Mega`. */
+export const SWITCH_FORMS: Readonly<Record<string, SwitchForm>> = {
+  'groudon-primal-form': { kind: 'primal' },
+  'kyogre-primal-form': { kind: 'primal' },
+  'greninja-battle-bond-form': { kind: 'battle-bond' },
+  'zacian-crown-form': { kind: 'crown' },
+  'zamazenta-crown-form': { kind: 'crown' },
+  'necrozma-ultra-burst-form': { kind: 'ultra-burst', unlockItemId: 'ultranecrozium-z' },
+};
+
+/** Forms that switch on and off, besides Megas. */
+export const SWITCH_FORM_IDS: readonly string[] = Object.keys(SWITCH_FORMS);
+
+/** Kinds whose original form keeps its own HP, Will and statuses (p.622; field list §3). */
+export const SEPARATE_TRACK_KINDS: readonly BattleFormKind[] = ['mega', 'primal', 'ultra-burst'];
+
+/** Kinds that New battle ends (Colton, 2026-12-13). */
+export const NEW_BATTLE_ENDS_KINDS: readonly BattleFormKind[] = ['mega', 'ultra-burst'];
+
+/** Megas unlocked by knowing a move (move `_id`) instead of holding a Mega Stone. */
+export const MEGA_BY_MOVE: Readonly<Record<string, string>> = {
+  'rayquaza-mega-form': 'dragon-ascent',
+};
 
 /** Forms that are separate Pokémon, with no switching. */
 export const STANDALONE_FORM_IDS: readonly string[] = [

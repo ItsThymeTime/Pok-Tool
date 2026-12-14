@@ -19,6 +19,7 @@ import {
   maxWill,
 } from '../rules';
 import type {
+  BattleFormKind,
   DefenseOption,
   PokemonAttribute,
   PokemonSkill,
@@ -62,6 +63,26 @@ export interface FormBuild {
   ability: string;
 }
 
+/** What a Pokémon in a battle form goes back to when it switches off. */
+export interface BattleFormState {
+  kind: BattleFormKind;
+  base: {
+    speciesId: string;
+    speciesName: string;
+    attributePoints: Record<PokemonAttribute, number>;
+    ability: string;
+  };
+  /** The original form's HP, Will and statuses, for kinds that keep them apart; else null. */
+  baseTrack: {
+    damage: number;
+    lethalDamage: number;
+    willSpent: number;
+    statuses: StatusCondition[];
+  } | null;
+  /** New round asked "Stay Mega?" and it isn't answered yet. */
+  stayPending: boolean;
+}
+
 export interface PokemonSheet {
   uid: string;
   speciesId: string;
@@ -93,6 +114,8 @@ export interface PokemonSheet {
    * Absent until the first form change (and in saves from before it existed).
    */
   formBuilds?: Record<string, FormBuild>;
+  /** Set while a battle form is on: `speciesId` is then the form. Absent otherwise. */
+  battleForm?: BattleFormState;
 }
 
 export interface SheetDerived {
