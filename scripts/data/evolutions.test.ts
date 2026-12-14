@@ -134,3 +134,54 @@ describe('buildEvolutionFamilies', () => {
     });
   });
 });
+
+describe('evolution fixes', () => {
+  const megaEdge = { from: 'abomasnow', to: 'abomasnow-mega-form' };
+  const fixed = (when: object) => ({
+    ...megaEdge,
+    when,
+    replace: [{ ...megaEdge, kind: 'Mega', item: 'Fixed Stone' }],
+    why: 'test',
+  });
+  const edgesOf = (result: ReturnType<typeof buildEvolutionFamilies>) =>
+    result.families.flatMap((f) => f.edges);
+
+  it('a fix replaces the edge it matches', () => {
+    const result = buildEvolutionFamilies(data, [fixed({ item: 'Abomasite' })]);
+    const e = edgesOf(result).find((x) => x.from === 'abomasnow' && x.to === 'abomasnow-mega-form');
+    expect(e?.item).toBe('Fixed Stone');
+    expect(result.warnings.filter((w) => w.kind === 'stale-fix')).toEqual([]);
+  });
+
+  it('a fix that no longer matches warns', () => {
+    const result = buildEvolutionFamilies(data, [fixed({ item: 'Wrong' })]);
+    const e = edgesOf(result).find((x) => x.from === 'abomasnow' && x.to === 'abomasnow-mega-form');
+    expect(e?.item).toBe('Abomasite');
+    expect(result.warnings).toContainEqual({
+      kind: 'stale-fix',
+      from: 'abomasnow',
+      ref: 'abomasnow-mega-form',
+    });
+  });
+
+  it('a fix for a Pokémon not in the dataset is skipped', () => {
+    const result = buildEvolutionFamilies(data, [
+      { ...fixed({}), from: 'latios', to: 'latios-mega-form' },
+    ]);
+    expect(result.warnings.filter((w) => w.kind === 'stale-fix')).toEqual([]);
+  });
+
+  it('a fix can move an edge to new sources', () => {
+    const result = buildEvolutionFamilies(data, [
+      {
+        ...megaEdge,
+        when: { kind: 'Mega' },
+        replace: [{ from: 'snover', to: 'abomasnow-mega-form', kind: 'Mega' }],
+        why: 'test',
+      },
+    ]);
+    const edges = edgesOf(result);
+    expect(edges.some((x) => x.from === 'snover' && x.to === 'abomasnow-mega-form')).toBe(true);
+    expect(edges.some((x) => x.from === 'abomasnow' && x.to === 'abomasnow-mega-form')).toBe(false);
+  });
+});

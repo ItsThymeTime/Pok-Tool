@@ -51,7 +51,9 @@ export interface BuildWarning {
     /** The two Pokémon describe the same evolution differently; the evolving Pokémon's record is used. */
     | 'conflicting-evolution'
     /** A Pokémon lists itself as its own evolution; the link is dropped. */
-    | 'self-evolution';
+    | 'self-evolution'
+    /** A dataset fix no longer applies; remove it from `scripts/data/fixes.ts`. */
+    | 'stale-fix';
   /** `_id` of the record holding the reference. */
   from: string;
   /** The name as written in the dataset. */

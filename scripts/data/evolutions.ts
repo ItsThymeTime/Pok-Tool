@@ -1,4 +1,5 @@
 import type { BuildWarning, EvolutionEdge, EvolutionFamily } from '../../src/data/types.ts';
+import { EVOLUTION_FIXES, applyEvolutionFixes, type EvolutionFix } from './fixes.ts';
 import { nameIndex } from './indexes.ts';
 import type { Dataset } from './load.ts';
 import { normalizeName } from '../../src/data/normalize.ts';
@@ -59,7 +60,10 @@ function merge(
   return { edge: merged, conflict };
 }
 
-export function buildEvolutionFamilies(d: Dataset): {
+export function buildEvolutionFamilies(
+  d: Dataset,
+  fixes: readonly EvolutionFix[] = EVOLUTION_FIXES,
+): {
   families: EvolutionFamily[];
   familyOf: Record<string, string>;
   warnings: BuildWarning[];
@@ -93,13 +97,15 @@ export function buildEvolutionFamilies(d: Dataset): {
   }
 
   const names = new Map(d.pokemon.map((p) => [p._id, p.Name]));
-  const edges = [...sides.values()].map((s) => {
+  const merged = [...sides.values()].map((s) => {
     const { edge, conflict } = merge(s.viaFrom, s.viaTo);
     if (conflict) {
       warnings.push({ kind: 'conflicting-evolution', from: edge.from, ref: names.get(edge.to)! });
     }
     return edge;
   });
+  const { edges, stale } = applyEvolutionFixes(merged, new Set(names.keys()), fixes);
+  for (const fix of stale) warnings.push({ kind: 'stale-fix', from: fix.from, ref: fix.to });
   const neighbours = new Map<string, Set<string>>(d.pokemon.map((p) => [p._id, new Set()]));
   for (const e of edges) {
     neighbours.get(e.from)!.add(e.to);

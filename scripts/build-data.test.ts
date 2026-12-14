@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { EvolutionsFile } from '../src/data/records.ts';
 import type { PokemonSummary } from '../src/data/types.ts';
 import { rollTags } from './data/moveTags.ts';
 import { buildData } from './data/write.ts';
@@ -96,4 +97,12 @@ it('builds the real dataset', () => {
   const index: PokemonSummary[] = readJson(out, 'pokemon-index.json');
   expect(index.filter((p) => p.isMega).length).toBeGreaterThanOrEqual(48);
   expect(readdirSync(path.join(out, 'pokemon'))).toHaveLength(index.length);
+  expect(warnings.filter((w) => w.kind === 'stale-fix')).toEqual([]);
+  const { families }: EvolutionsFile = readJson(out, 'evolutions.json');
+  const edges = families.flatMap((f) => f.edges);
+  expect(edges.find((e) => e.from === 'latios' && e.to === 'latios-mega-form')?.item).toBe(
+    'Latiosite',
+  );
+  const burst = edges.filter((e) => e.to === 'necrozma-ultra-burst-form').map((e) => e.from);
+  expect(burst.sort()).toEqual(['necrozma-dawn-wings-form', 'necrozma-dusk-mane-form']);
 }, 30_000);
