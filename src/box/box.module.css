@@ -297,3 +297,79 @@
 .refusal:empty {
   margin: 0;
 }
+
+/* The box actions and All boxes */
+
+.boxActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.boxActions > * {
+  flex: 1;
+}
+
+.barButton[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--screen);
+}
+
+.allBoxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.boxTile {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--screen-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.boxTileHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.boxTileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miniGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--box-columns), minmax(0, 1fr));
+  gap: 2px;
+}
+
+.miniCell,
+.miniFilled {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--screen);
+}
+
+.miniFilled {
+  background: var(--accent-soft);
+}
+
+.miniFilled img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

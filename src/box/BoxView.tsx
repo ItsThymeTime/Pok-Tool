@@ -1,12 +1,13 @@
 import { use, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { loadPokemonIndex } from '../data/client';
+import { loadMeta, loadPokemonIndex } from '../data/client';
 import { useUrlState } from '../dex/useUrlState';
 import type { Slot } from '../game/pokemonSheet';
 import { BOX_COUNT, PARTY_SIZE } from '../rules';
 import { useSave } from '../save/SaveContext';
 import { boxName, partyMembers } from '../save/slots';
 import styles from './box.module.css';
+import { AllBoxes } from './AllBoxes';
 import { BoxGrid } from './BoxGrid';
 import { boxFromParam, boxParam } from './boxParam';
 import { PartyColumn } from './PartyColumn';
@@ -21,11 +22,14 @@ import type { SlotActions } from './slotActions';
 export function BoxView() {
   const { data, movePokemon, renameBox } = useSave();
   const index = use(loadPokemonIndex());
+  // Sprites read this; loading it here keeps opening All boxes or Search from suspending the screen.
+  use(loadMeta());
   const [params, update] = useUrlState();
   const box = boxFromParam(params.get('box'));
   const summaries = useMemo(() => new Map(index.map((s) => [s.id, s])), [index]);
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [showAll, setShowAll] = useState(false);
   // A selected Pokémon that's gone (released in another screen) is no selection.
   const selected = data.pokemon.find((p) => p.uid === selectedUid);
 
@@ -63,22 +67,44 @@ export function BoxView() {
       <div className={styles.boxwrap}>
         <PartyColumn members={partyMembers(data.pokemon)} summaries={summaries} actions={actions} />
         <div>
-          <BoxGrid
-            box={box}
-            name={boxName(box, data.boxNames)}
-            pokemon={data.pokemon.filter((p) => p.slot.area === 'box' && p.slot.box === box)}
-            summaries={summaries}
-            onPrevious={() => showBox(box - 1)}
-            onNext={() => showBox(box + 1)}
-            onRename={(name) => renameBox(box, name)}
-            actions={actions}
-          />
+          {showAll ? (
+            <AllBoxes
+              pokemon={data.pokemon}
+              names={data.boxNames}
+              summaries={summaries}
+              onChoose={(next) => {
+                showBox(next);
+                setShowAll(false);
+              }}
+            />
+          ) : (
+            <BoxGrid
+              box={box}
+              name={boxName(box, data.boxNames)}
+              pokemon={data.pokemon.filter((p) => p.slot.area === 'box' && p.slot.box === box)}
+              summaries={summaries}
+              onPrevious={() => showBox(box - 1)}
+              onNext={() => showBox(box + 1)}
+              onRename={(name) => renameBox(box, name)}
+              actions={actions}
+            />
+          )}
           <SelectionBar
             selected={selected}
             message={message}
             showHint={data.pokemon.length > 0}
             onCancel={() => select(null)}
           />
+          <div className={styles.boxActions}>
+            <button
+              type="button"
+              className={styles.barButton}
+              aria-pressed={showAll}
+              onClick={() => setShowAll((open) => !open)}
+            >
+              <span aria-hidden="true">▦</span> All boxes
+            </button>
+          </div>
         </div>
       </div>
     </>
