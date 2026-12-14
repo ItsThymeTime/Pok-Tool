@@ -11,9 +11,18 @@ import {
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../Pokerole-Data/v3.0');
 
+/** Reads the real dataset from disk, slow under a full parallel run (as in build-data.test.ts). */
+const DATASET_READ_TIMEOUT_MS = 30_000;
+
+/** Reading a folder is slow (1,200+ files), so each is read once. */
+const cache = new Map<string, Set<string>>();
+
 function datasetIds(folder = 'Pokedex'): Set<string> {
+  const cached = cache.get(folder);
+  if (cached) return cached;
   const DEX_DIR = path.join(DATA_DIR, folder);
   const ids = new Set<string>();
+  cache.set(folder, ids);
   for (const file of readdirSync(DEX_DIR).filter((f) => f.endsWith('.json'))) {
     const record = JSON.parse(readFileSync(path.join(DEX_DIR, file), 'utf-8')) as { _id: string };
     ids.add(record._id);
@@ -33,11 +42,15 @@ it('no id is in two lists, or in two groups', () => {
   expect(dupes).toEqual([]);
 });
 
-it('every unlock item and Mega move exists in the dataset', () => {
-  const items = datasetIds('Items');
-  const moves = datasetIds('Moves');
-  const unlockItems = Object.values(SWITCH_FORMS).flatMap((f) => f.unlockItemId ?? []);
-  expect(unlockItems.filter((id) => !items.has(id))).toEqual([]);
-  expect(Object.values(MEGA_BY_MOVE).filter((id) => !moves.has(id))).toEqual([]);
-  expect(Object.keys(MEGA_BY_MOVE).filter((id) => !datasetIds().has(id))).toEqual([]);
-});
+it(
+  'every unlock item and Mega move exists in the dataset',
+  () => {
+    const items = datasetIds('Items');
+    const moves = datasetIds('Moves');
+    const unlockItems = Object.values(SWITCH_FORMS).flatMap((f) => f.unlockItemId ?? []);
+    expect(unlockItems.filter((id) => !items.has(id))).toEqual([]);
+    expect(Object.values(MEGA_BY_MOVE).filter((id) => !moves.has(id))).toEqual([]);
+    expect(Object.keys(MEGA_BY_MOVE).filter((id) => !datasetIds().has(id))).toEqual([]);
+  },
+  DATASET_READ_TIMEOUT_MS,
+);
