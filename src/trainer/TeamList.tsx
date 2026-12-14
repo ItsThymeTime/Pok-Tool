@@ -7,6 +7,7 @@ import { Sprite } from '../dex/components/Sprite';
 import { sheetHref } from '../dex/links';
 import { deriveSheet, type PokemonSheet } from '../game/pokemonSheet';
 import { useSave } from '../save/SaveContext';
+import { partyMembers } from '../save/slots';
 import { itemRefText } from '../sheet/itemText';
 import { displayName } from '../sheet/useSheet';
 import styles from './trainer.module.css';
@@ -17,9 +18,7 @@ const COMPACT_SPRITE_SIZE = 32;
 /** The party, live from the save, in slot order (until 3c, the first six slots filled). */
 function useParty(): PokemonSheet[] {
   const { data } = useSave();
-  return data.pokemon
-    .filter((p) => p.slot.area === 'party')
-    .sort((a, b) => a.slot.index - b.slot.index);
+  return partyMembers(data.pokemon);
 }
 
 function Hp({ sheet, file }: { sheet: PokemonSheet; file: string }) {

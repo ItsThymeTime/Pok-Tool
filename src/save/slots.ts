@@ -25,3 +25,8 @@ export function firstFreeSlot(pokemon: PokemonSheet[]): Slot | null {
 export function slotLabel(slot: Slot): string {
   return slot.area === 'party' ? 'Party' : `Box ${slot.box + 1}`;
 }
+
+/** The party, in slot order. */
+export function partyMembers(pokemon: readonly PokemonSheet[]): PokemonSheet[] {
+  return pokemon.filter((p) => p.slot.area === 'party').sort((a, b) => a.slot.index - b.slot.index);
+}

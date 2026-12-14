@@ -21,6 +21,7 @@ import {
   isHighRank,
   maxHp,
   maxWill,
+  rankIndex,
 } from '../rules';
 import type {
   AgeGroup,
@@ -68,6 +69,8 @@ export interface TrainerSheet {
   /** Important items that aren't carried in a pocket: a bike, a fishing rod… */
   keyItems: string[];
   keyStone: { owned: boolean; charges: number };
+  /** The party Pokémon (uid) chosen to hold the top Battle Bond level in a tie (p.614). */
+  battleBondLead: string | null;
 }
 
 export interface TrainerDerived {
@@ -109,6 +112,7 @@ export function createTrainer(): TrainerSheet {
     badges: [],
     keyItems: [],
     keyStone: { owned: false, charges: KEY_STONE_CHARGES },
+    battleBondLead: null,
   };
 }
 
@@ -311,4 +315,9 @@ export function stepKeyStone(t: TrainerSheet, delta: 1 | -1): Change {
 
 export function rechargeKeyStone(t: TrainerSheet): TrainerSheet {
   return { ...t, keyStone: { ...t.keyStone, charges: KEY_STONE_CHARGES } };
+}
+
+/** Whether a Pokémon's rank is above its trainer's; false with no trainer (field list §1). */
+export function rankedPastTrainer(rank: Rank, trainer: TrainerSheet | undefined): boolean {
+  return trainer !== undefined && rankIndex(rank) > rankIndex(trainer.rank);
 }

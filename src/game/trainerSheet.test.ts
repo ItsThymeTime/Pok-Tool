@@ -4,6 +4,7 @@ import {
   createTrainer,
   deriveTrainer,
   openPotion,
+  rankedPastTrainer,
   rechargeKeyStone,
   setMoney,
   stepKeyStone,
@@ -148,5 +149,18 @@ describe('trainer sheet', () => {
     };
     expect(stepPocketQuantity(t, 'bigPocket', 0, -1)).toEqual({ ok: false, reason: 'at-minimum' });
     expect(ok(stepPocketQuantity(t, 'bigPocket', 0, 1)).bigPocket[0].quantity).toBe(2);
+  });
+});
+
+describe('3b-2 trainer fields', () => {
+  it('a new trainer has no Battle Bond lead', () =>
+    expect(createTrainer().battleBondLead).toBeNull());
+
+  it('rankedPastTrainer', () => {
+    const rookie = createTrainer();
+    expect(rankedPastTrainer('Ace', rookie)).toBe(true);
+    expect(rankedPastTrainer('Rookie', rookie)).toBe(false);
+    expect(rankedPastTrainer('Starter', rookie)).toBe(false);
+    expect(rankedPastTrainer('Champion', undefined)).toBe(false);
   });
 });

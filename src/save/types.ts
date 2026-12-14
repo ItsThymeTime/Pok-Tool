@@ -150,6 +150,8 @@ const trainerSchema = z.object({
   // Defaults to none, so trainers saved before key items still load.
   keyItems: z.array(z.string()).default([]),
   keyStone: z.object({ owned: z.boolean(), charges: z.number() }),
+  // Defaults to none, so trainers saved before the Battle Bond lead still load.
+  battleBondLead: z.string().nullable().default(null),
 });
 
 /** Checks a loaded save: the right version and shape, or it isn't read. */
