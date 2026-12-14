@@ -34,7 +34,7 @@ describe('device shell', () => {
   it('navigates to Box', async () => {
     await renderApp('#/');
     await userEvent.click(screen.getByRole('link', { name: 'Box' }));
-    expect(await screen.findByRole('heading', { name: /Box/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Box' })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/box');
   });
 

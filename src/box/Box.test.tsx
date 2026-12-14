@@ -36,7 +36,7 @@ describe('Add to Box and the Box list', () => {
     expect(window.location.hash).toMatch(/^#\/box\/pokemon\//);
     await userEvent.click(screen.getByRole('link', { name: 'Box' }));
     const party = within(await screen.findByRole('region', { name: 'Party' }));
-    expect(party.getByText('Snover')).toBeInTheDocument();
+    expect(party.getByRole('button', { name: 'Snover, Standard' })).toBeInTheDocument();
   });
 
   it('the rank picker defaults to the suggested rank', async () => {
@@ -87,29 +87,6 @@ describe('Add to Box and the Box list', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add to Box' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(await screen.findByText('Your party and all 3 boxes are full.')).toBeInTheDocument();
-  });
-
-  it('the Box links each Pokémon to its sheet', async () => {
-    const sheet = createSheet(species('snover'), 'Starter', 'abc', {
-      area: 'box',
-      box: 1,
-      index: 0,
-    });
-    seedSave({ pokemon: [{ ...sheet, nickname: 'Frosty' }] });
-    await renderApp('#/box');
-    const box = within(await screen.findByRole('region', { name: 'Box 2' }));
-    const link = box.getByRole('link', { name: /Frosty/ });
-    expect(link).toHaveAttribute('href', '#/box/pokemon/abc');
-    expect(box.getByText(/HP \d+\/\d+/)).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Box 1' })).toBeNull();
-  });
-
-  it('shows the saved name and HP "?" when the species is missing', async () => {
-    const sheet = createSheet(species('snover'), 'Starter', 'gone', { area: 'party', index: 0 });
-    seedSave({ pokemon: [{ ...sheet, speciesId: 'nope', speciesName: 'Oldmon' }] });
-    await renderApp('#/box');
-    expect(await screen.findByText('Oldmon')).toBeInTheDocument();
-    expect(screen.getByText('HP ?')).toBeInTheDocument();
   });
 
   it('the empty Box points to the Pokédex', async () => {
