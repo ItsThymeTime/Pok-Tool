@@ -4,15 +4,20 @@ import dex from '../dex/dex.module.css';
 import { useDice } from '../dice/DiceContext';
 import {
   canUse,
-  newBattle,
-  newRound,
   requiredSuccesses,
   // Not a React hook: renamed so the hooks lint doesn't read it as one.
   useAction as takeAction,
   type ActionKey,
 } from '../game/combat';
+import {
+  newBattleForm,
+  newRoundForm,
+  spendMegaCharges,
+  stayMega,
+  switchOff,
+} from '../game/battleForms';
 import { rollMove, type MoveRoll } from '../game/moveRoll';
-import { BATTLE_BOND_HEAL_LEVEL, MAX_ACTIONS_PER_ROUND } from '../rules';
+import { BATTLE_BOND_HEAL_LEVEL, MAX_ACTIONS_PER_ROUND, STAY_MEGA_CHARGE_COST } from '../rules';
 import { useKnownMoves, type KnownMoveView } from './knownMoves';
 import { BattleForms } from './BattleForms';
 import { useBattleFormOptions } from './battleFormOptions';
@@ -31,7 +36,7 @@ interface LastRoll {
 
 /** The action counter, Use buttons, foe defense, the last move roll, New round/battle, Battle Bond. */
 export function CombatPanel(view: SheetView) {
-  const { sheet, derived, update } = view;
+  const { sheet, derived, update, updateWithTrainer } = view;
   const dice = useDice();
   const { known } = useKnownMoves(view);
   // Greninja's Battle Bond turns it into its Battle Bond form: that button is in the form row.
@@ -40,6 +45,9 @@ export function CombatPanel(view: SheetView) {
   const [foeText, setFoeText] = useState('0');
   const [last, setLast] = useState<LastRoll | null>(null);
   const [bonded, setBonded] = useState(false);
+  const [formNotice, setFormNotice] = useState<string | null>(null);
+  // The name it goes back to when a battle form ends.
+  const baseName = displayName(switchOff(sheet));
   const name = displayName(sheet);
   const combat = sheet.combat;
   const foeDefense = Math.max(0, Math.trunc(Number(foeText)) || 0);
@@ -173,7 +181,15 @@ export function CombatPanel(view: SheetView) {
         <button
           type="button"
           className={dex.chip}
-          onClick={() => update((s) => ({ ...s, combat: newRound(s.combat) }))}
+          onClick={() => {
+            const outOfCharges =
+              sheet.battleForm?.kind === 'mega' &&
+              spendMegaCharges(view.trainer, STAY_MEGA_CHARGE_COST) === null;
+            setFormNotice(
+              outOfCharges ? `Out of Mega charges: ${baseName} is back to normal.` : null,
+            );
+            updateWithTrainer((s, t) => ({ sheet: newRoundForm(s, t).sheet }));
+          }}
         >
           New round
         </button>
@@ -181,8 +197,10 @@ export function CombatPanel(view: SheetView) {
           type="button"
           className={dex.chip}
           onClick={() => {
-            update((s) => ({ ...s, combat: newBattle(s.combat) }));
+            const { ended } = newBattleForm(sheet);
+            update((s) => newBattleForm(s).sheet);
             setBonded(false);
+            setFormNotice(ended ? `${baseName} is back to normal.` : null);
           }}
         >
           New battle
@@ -198,6 +216,29 @@ export function CombatPanel(view: SheetView) {
           </button>
         )}
       </div>
+      {sheet.battleForm?.stayPending && (
+        <div role="group" aria-label="Stay Mega?" className={styles.pickList}>
+          <span>{`Spend ${STAY_MEGA_CHARGE_COST} Mega charge to stay Mega?`}</span>
+          <button
+            type="button"
+            className={dex.chip}
+            onClick={() => updateWithTrainer((s, t) => stayMega(s, t))}
+          >
+            Yes
+          </button>
+          <button
+            type="button"
+            className={dex.chip}
+            onClick={() => {
+              update(switchOff);
+              setFormNotice(`${baseName} is back to normal.`);
+            }}
+          >
+            No
+          </button>
+        </div>
+      )}
+      {formNotice && <p role="status">{formNotice}</p>}
       {bonded && combat.battleBondUsed && (
         <p role="status" className={styles.number}>
           {BATTLE_BOND_MESSAGE}
