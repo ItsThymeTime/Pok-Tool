@@ -3,6 +3,7 @@ import type { PokemonSheet } from '../game/pokemonSheet';
 import type { TrainerSheet } from '../game/trainerSheet';
 import {
   AGE_GROUPS,
+  BATTLE_FORM_KINDS,
   DEFAULT_OPTIONS,
   DEFENSE_OPTIONS,
   POKEMON_ATTRIBUTES,
@@ -46,6 +47,25 @@ const heldItemSchema = z.discriminatedUnion('kind', [
 ]);
 
 const attributePointsSchema = z.record(z.enum(POKEMON_ATTRIBUTES), z.number());
+
+const battleFormSchema = z.object({
+  kind: z.enum(BATTLE_FORM_KINDS),
+  base: z.object({
+    speciesId: z.string(),
+    speciesName: z.string(),
+    attributePoints: attributePointsSchema,
+    ability: z.string(),
+  }),
+  baseTrack: z
+    .object({
+      damage: z.number(),
+      lethalDamage: z.number(),
+      willSpent: z.number(),
+      statuses: z.array(z.enum(STATUS_CONDITIONS)),
+    })
+    .nullable(),
+  stayPending: z.boolean(),
+});
 
 const sheetSchema = z.object({
   uid: z.string(),
@@ -96,6 +116,8 @@ const sheetSchema = z.object({
   formBuilds: z
     .record(z.string(), z.object({ attributePoints: attributePointsSchema, ability: z.string() }))
     .optional(),
+  // Optional, so saves from before battle forms still load; absent when no form is on.
+  battleForm: battleFormSchema.optional(),
 });
 
 const pocketSchema = z.array(z.object({ item: heldItemSchema, quantity: z.number() }));

@@ -45,7 +45,8 @@ export const CHANGE_FORM_GROUPS: readonly (readonly string[])[] = [
 ];
 
 /** The kinds of battle form that switch on and off (field list §3). */
-export type BattleFormKind = 'mega' | 'primal' | 'ultra-burst' | 'battle-bond' | 'crown';
+export const BATTLE_FORM_KINDS = ['mega', 'primal', 'ultra-burst', 'battle-bond', 'crown'] as const;
+export type BattleFormKind = (typeof BATTLE_FORM_KINDS)[number];
 
 export interface SwitchForm {
   kind: Exclude<BattleFormKind, 'mega'>;

@@ -7,6 +7,11 @@ import type { Options, SaveData } from './types';
 
 export type AddResult = { ok: true; uid: string; slot: Slot } | { ok: false; reason: 'full' };
 
+export type PokemonWithTrainerChange = (
+  sheet: PokemonSheet,
+  trainer: TrainerSheet | undefined,
+) => { sheet: PokemonSheet; trainer?: TrainerSheet } | null;
+
 export interface SaveApi {
   data: SaveData;
   /** Why the last write failed; null once a write succeeds. */
@@ -15,6 +20,11 @@ export interface SaveApi {
   /** Puts a new Pokémon in the first free slot, or reports that every slot is full. */
   addPokemon(species: PokemonRecord, rank: Rank): AddResult;
   updatePokemon(uid: string, change: (sheet: PokemonSheet) => PokemonSheet): void;
+  /**
+   * Changes a Pokémon and the trainer in one write (Mega Evolving spends a Key Stone charge).
+   * A null result writes nothing; an omitted trainer, or a save with none, leaves it as it is.
+   */
+  updatePokemonWithTrainer(uid: string, change: PokemonWithTrainerChange): void;
   releasePokemon(uid: string): void;
   /** Adds a new trainer when there's none; does nothing when there is one. */
   createTrainer(): void;

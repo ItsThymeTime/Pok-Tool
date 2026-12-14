@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { Component, Suspense, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PokemonRecord } from '../data/records';
+import { createSheet } from '../game/pokemonSheet';
+import { createTrainer } from '../game/trainerSheet';
 import { readSave } from '../test/save';
 import { useSave } from './SaveContext';
 import { SaveProvider } from './SaveProvider';
@@ -178,5 +180,65 @@ describe('SaveProvider: the trainer', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create' }));
     expect(await screen.findByText('Trainer Ash')).toBeInTheDocument();
     await waitFor(async () => expect((await readSave()).trainer?.name).toBe('Ash'));
+  });
+});
+
+function BothConsumer({ result }: { result: 'both' | 'null' }) {
+  const save = useSave();
+  const [first] = save.data.pokemon;
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        save.updatePokemonWithTrainer(first.uid, (s, t) =>
+          result === 'null' || !t
+            ? null
+            : { sheet: { ...s, nickname: 'Frosty' }, trainer: { ...t, name: 'Ash' } },
+        )
+      }
+    >
+      Both
+    </button>
+  );
+}
+
+async function renderBoth(store: SaveStore, result: 'both' | 'null') {
+  await act(async () => {
+    render(
+      <SaveProvider store={store}>
+        <Suspense fallback={<p>Loading save…</p>}>
+          <BothConsumer result={result} />
+        </Suspense>
+      </SaveProvider>,
+    );
+  });
+}
+
+describe('SaveProvider: updatePokemonWithTrainer', () => {
+  const seeded = () => ({
+    ...emptySave(),
+    pokemon: [createSheet(snover, 'Starter', 'u1', { area: 'party', index: 0 })],
+    trainer: createTrainer(),
+  });
+
+  it('writes both in one change', async () => {
+    const memory = createMemoryStore();
+    await memory.save(seeded());
+    const save = vi.fn((data: SaveData) => memory.save(data));
+    await renderBoth({ load: () => memory.load(), save }, 'both');
+    await userEvent.click(await screen.findByRole('button', { name: 'Both' }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const written = save.mock.calls[0][0];
+    expect(written.pokemon[0].nickname).toBe('Frosty');
+    expect(written.trainer?.name).toBe('Ash');
+  });
+
+  it('a null change writes nothing', async () => {
+    const memory = createMemoryStore();
+    await memory.save(seeded());
+    const save = vi.fn((data: SaveData) => memory.save(data));
+    await renderBoth({ load: () => memory.load(), save }, 'null');
+    await userEvent.click(await screen.findByRole('button', { name: 'Both' }));
+    expect(save).not.toHaveBeenCalled();
   });
 });

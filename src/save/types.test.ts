@@ -95,3 +95,45 @@ describe('saveSchema: a changed potion list', () => {
     });
   });
 });
+
+describe('saveSchema: battle forms', () => {
+  const battleForm = {
+    kind: 'mega' as const,
+    base: {
+      speciesId: 'aegislash',
+      speciesName: 'Aegislash',
+      attributePoints: { Strength: 1, Dexterity: 0, Vitality: 0, Special: 0, Insight: 0 },
+      ability: 'Stance Change',
+    },
+    baseTrack: { damage: 2, lethalDamage: 0, willSpent: 1, statuses: ['Poison' as const] },
+    stayPending: true,
+  };
+
+  it('a save from before battle forms loads unchanged', () => {
+    const { battleBondLead: _, ...older } = createTrainer();
+    const parsed = saveSchema.parse({ ...emptySave(), pokemon: [sheet()], trainer: older });
+    expect(parsed.trainer?.battleBondLead).toBeNull();
+    expect(parsed.pokemon[0]).not.toHaveProperty('battleForm');
+  });
+
+  it('a sheet in a battle form round-trips', () => {
+    const save = { ...emptySave(), pokemon: [{ ...sheet(), battleForm }] };
+    expect(saveSchema.parse(save).pokemon[0].battleForm).toEqual(battleForm);
+    const shared = { ...battleForm, kind: 'crown' as const, baseTrack: null };
+    const save2 = { ...emptySave(), pokemon: [{ ...sheet(), battleForm: shared }] };
+    expect(saveSchema.parse(save2).pokemon[0].battleForm).toEqual(shared);
+  });
+
+  it('a battle form of an unknown kind is refused', () => {
+    const save = {
+      ...emptySave(),
+      pokemon: [{ ...sheet(), battleForm: { ...battleForm, kind: 'gmax' } }],
+    };
+    expect(saveSchema.safeParse(save).success).toBe(false);
+  });
+
+  it('a trainer keeps its Battle Bond lead', () => {
+    const trainer = { ...createTrainer(), battleBondLead: 'u1' };
+    expect(saveSchema.parse({ ...emptySave(), trainer }).trainer?.battleBondLead).toBe('u1');
+  });
+});

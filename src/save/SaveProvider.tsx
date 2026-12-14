@@ -154,6 +154,18 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
         const save = session.current();
         change({ ...save, pokemon: save.pokemon.map((p) => (p.uid === uid ? edit(p) : p)) });
       },
+      updatePokemonWithTrainer: (uid, edit) => {
+        const save = session.current();
+        const sheet = save.pokemon.find((p) => p.uid === uid);
+        if (!sheet) return;
+        const result = edit(sheet, save.trainer);
+        if (!result) return;
+        change({
+          ...save,
+          pokemon: save.pokemon.map((p) => (p.uid === uid ? result.sheet : p)),
+          ...(save.trainer && result.trainer ? { trainer: result.trainer } : {}),
+        });
+      },
       releasePokemon: (uid) => {
         const save = session.current();
         change({ ...save, pokemon: save.pokemon.filter((p) => p.uid !== uid) });
