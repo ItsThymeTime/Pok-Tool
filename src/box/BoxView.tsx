@@ -9,6 +9,7 @@ import { boxName, partyMembers } from '../save/slots';
 import styles from './box.module.css';
 import { AllBoxes } from './AllBoxes';
 import { BoxGrid } from './BoxGrid';
+import { BoxSearch } from './BoxSearch';
 import { boxFromParam, boxParam } from './boxParam';
 import { PartyColumn } from './PartyColumn';
 import { SelectionBar } from './SelectionBar';
@@ -30,6 +31,7 @@ export function BoxView() {
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
   // A selected Pokémon that's gone (released in another screen) is no selection.
   const selected = data.pokemon.find((p) => p.uid === selectedUid);
 
@@ -67,6 +69,19 @@ export function BoxView() {
       <div className={styles.boxwrap}>
         <PartyColumn members={partyMembers(data.pokemon)} summaries={summaries} actions={actions} />
         <div>
+          {showSearch && (
+            <BoxSearch
+              pokemon={data.pokemon}
+              names={data.boxNames}
+              summaries={summaries}
+              onChoose={(sheet) => {
+                if (sheet.slot.area === 'box') showBox(sheet.slot.box);
+                setShowAll(false);
+                setShowSearch(false);
+                select(sheet.uid);
+              }}
+            />
+          )}
           {showAll ? (
             <AllBoxes
               pokemon={data.pokemon}
@@ -103,6 +118,14 @@ export function BoxView() {
               onClick={() => setShowAll((open) => !open)}
             >
               <span aria-hidden="true">▦</span> All boxes
+            </button>
+            <button
+              type="button"
+              className={styles.barButton}
+              aria-pressed={showSearch}
+              onClick={() => setShowSearch((open) => !open)}
+            >
+              <span aria-hidden="true">⌕</span> Search
             </button>
           </div>
         </div>
