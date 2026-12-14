@@ -158,7 +158,7 @@ function ChangePanel({ mode, view, choices, itemNames, onDone }: PanelProps) {
 
       <p>
         {mode === 'Evolve'
-          ? `Evolve into ${target.Name}? This spends ${cost} Training Points (you have ${sheet.trainingPoints}).`
+          ? `Evolve into ${target.Name}? This spends ${cost} Training Points (you have ${sheet.trainingPoints})${option?.stone ? ` and uses 1 ${option.stone}` : ''}.`
           : `Change to ${target.Name}? This costs nothing.`}
       </p>
       <div className={styles.actions}>

@@ -2,8 +2,9 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { EvolutionsFile } from '../src/data/records.ts';
+import type { EvolutionsFile, ItemRecord } from '../src/data/records.ts';
 import type { PokemonSummary } from '../src/data/types.ts';
+import { EVOLUTION_STONES } from '../src/rules/evolution.ts';
 import { rollTags } from './data/moveTags.ts';
 import { buildData } from './data/write.ts';
 import { FIXTURES } from './data/testing.ts';
@@ -105,6 +106,13 @@ it('builds the real dataset', () => {
   );
   const burst = edges.filter((e) => e.to === 'necrozma-ultra-burst-form').map((e) => e.from);
   expect(burst.sort()).toEqual(['necrozma-dawn-wings-form', 'necrozma-dusk-mane-form']);
+  // Stone evolutions lock on EVOLUTION_STONES by exact name: a renamed stone would quietly unlock them.
+  const stones: readonly string[] = EVOLUTION_STONES;
+  for (const e of edges.filter((x) => x.kind === 'Stone')) {
+    expect(stones, `${e.from} → ${e.to}`).toContain(e.item ?? e.extra?.Stone);
+  }
+  const itemNames = (readJson(out, 'items.json') as ItemRecord[]).map((i) => i.Name);
+  for (const stone of stones) expect(itemNames).toContain(stone);
   expect(edges.find((e) => e.from === 'kirlia' && e.to === 'gardevoir')).toEqual({
     from: 'kirlia',
     to: 'gardevoir',

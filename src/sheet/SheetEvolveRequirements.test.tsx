@@ -82,6 +82,11 @@ describe('evolution requirements on the sheet (real dataset)', () => {
     await renderApp(SHEET);
     const dialog = await openEvolve();
     await userEvent.click(dialog.getByRole('radio', { name: /^Raichu$/ }));
+    expect(
+      dialog.getByText(
+        'Evolve into Raichu? This spends 0 Training Points (you have 0) and uses 1 Thunder Stone.',
+      ),
+    ).toBeInTheDocument();
     await userEvent.click(dialog.getByRole('button', { name: 'Confirm' }));
     expect(
       await screen.findByText('Pikachu evolved into Raichu! Used 1 Thunder Stone.'),
