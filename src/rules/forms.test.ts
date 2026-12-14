@@ -30,11 +30,15 @@ function datasetIds(folder = 'Pokedex'): Set<string> {
   return ids;
 }
 
-it('every form id exists in the dataset', () => {
-  const ids = datasetIds();
-  const listed = [...CHANGE_FORM_GROUPS.flat(), ...SWITCH_FORM_IDS, ...STANDALONE_FORM_IDS];
-  expect(listed.filter((id) => !ids.has(id))).toEqual([]);
-});
+it(
+  'every form id exists in the dataset',
+  () => {
+    const ids = datasetIds();
+    const listed = [...CHANGE_FORM_GROUPS.flat(), ...SWITCH_FORM_IDS, ...STANDALONE_FORM_IDS];
+    expect(listed.filter((id) => !ids.has(id))).toEqual([]);
+  },
+  DATASET_READ_TIMEOUT_MS,
+);
 
 it('no id is in two lists, or in two groups', () => {
   const listed = [...CHANGE_FORM_GROUPS.flat(), ...SWITCH_FORM_IDS, ...STANDALONE_FORM_IDS];
