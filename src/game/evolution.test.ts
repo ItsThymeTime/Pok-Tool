@@ -10,8 +10,13 @@ import {
   evolve,
   formAbility,
   formOptions,
-  requirementText,
+  checkEvolution,
+  findStone,
+  reminderParts,
+  takeStone,
+  type EvolutionOption,
 } from './evolution';
+import { createTrainer, type PocketEntry } from './trainerSheet';
 
 const family = (id: string, edges: EvolutionEdge[]): EvolutionFamily => ({
   id,
@@ -36,7 +41,9 @@ describe('evolutionOptions', () => {
     expect(rest).toEqual([]);
     expect(option.targetId).toBe('abomasnow');
     expect(option.cost).toEqual({ kind: 'fixed', points: 30 });
-    expect(option.requirement).toBeNull();
+    expect(option.reminders).toEqual([]);
+    expect(option.stats).toEqual([]);
+    expect(option.stone).toBeNull();
   });
 
   it('a Mega edge is not an evolution', () => {
@@ -53,19 +60,20 @@ describe('evolutionOptions', () => {
       { kind: 'fixed', points: 0 },
       { kind: 'fixed', points: 0 },
     ]);
-    expect(options.map((o) => o.requirement)).toEqual([
-      'Needs Wearing Auspicious Armor',
-      'Needs Wearing Malicious Armor',
+    expect(options.map((o) => o.reminders)).toEqual([
+      ['Wearing Auspicious Armor'],
+      ['Wearing Malicious Armor'],
     ]);
   });
 
-  it('a Special edge with an item is free and names the item', () => {
+  it('a Special edge with a stone is free and needs the stone', () => {
     const kirlia = family('kirlia', [
       { from: 'kirlia', to: 'gallade', kind: 'Special', item: 'Dawn Stone' },
     ]);
     const [option] = evolutionOptions('kirlia', kirlia);
     expect(option.cost).toEqual({ kind: 'fixed', points: 0 });
-    expect(option.requirement).toBe('Needs Dawn Stone');
+    expect(option.stone).toBe('Dawn Stone');
+    expect(option.reminders).toEqual([]);
   });
 
   it('a level edge without speed asks for a speed', () => {
@@ -89,24 +97,27 @@ describe('evolutionOptions', () => {
   });
 });
 
-describe('requirementText', () => {
-  it('stat requirement text', () => {
-    expect(requirementText({ from: 'a', to: 'b', kind: 'Stat', stat: 'Loyalty', value: '5' })).toBe(
-      'Needs Loyalty 5',
+describe('reminderParts', () => {
+  it('an enforced stat is not a reminder; another stat is', () => {
+    expect(
+      reminderParts({ from: 'a', to: 'b', kind: 'Stat', stat: 'Loyalty', value: '5' }),
+    ).toEqual([]);
+    expect(reminderParts({ from: 'a', to: 'b', kind: 'Stat', stat: 'Beauty', value: '5' })).toEqual(
+      ['Beauty 5'],
     );
   });
 
   it('trades and extras', () => {
     expect(
-      requirementText({
+      reminderParts({
         from: 'a',
         to: 'b',
         kind: 'Trade',
         item: 'Metal Coat',
         extra: { Region: 'Alola' },
       }),
-    ).toBe('Needs Metal Coat, a trade, Alola');
-    expect(requirementText({ from: 'a', to: 'b', kind: 'Level', speed: 'Fast' })).toBeNull();
+    ).toEqual(['Metal Coat', 'a trade', 'Alola']);
+    expect(reminderParts({ from: 'a', to: 'b', kind: 'Level', speed: 'Fast' })).toEqual([]);
   });
 });
 
@@ -279,5 +290,147 @@ describe('changeForm keeps a build per form', () => {
     const next = evolve(shieldSheet(), blade, 'Stance Change', 0);
     expect(next.attributePoints.Vitality).toBe(2);
     expect(next.formBuilds).toBeUndefined();
+  });
+});
+
+describe('evolution requirements', () => {
+  const only = (id: string, edge: EvolutionEdge): EvolutionOption =>
+    evolutionOptions(id, family(id, [edge]))[0];
+  const trainerWith = (big: PocketEntry[], small: PocketEntry[] = []) => ({
+    ...createTrainer(),
+    bigPocket: big,
+    smallPocket: small,
+  });
+  const items = new Map([
+    ['fire-stone', 'Fire Stone'],
+    ['thunder-stone', 'Thunder Stone'],
+  ]);
+  const fire = { kind: 'item', itemId: 'fire-stone' } as const;
+  const growlithe = only('growlithe', {
+    from: 'growlithe',
+    to: 'arcanine',
+    kind: 'Stone',
+    item: 'Fire Stone',
+  });
+
+  it('a stat edge needs that stat and leaves no reminder', () => {
+    const o = only('riolu', {
+      from: 'riolu',
+      to: 'lucario',
+      kind: 'Stat',
+      stat: 'Loyalty',
+      value: '5',
+    });
+    expect(o.stats).toEqual([{ stat: 'Loyalty', needs: 5 }]);
+    expect(o.reminders).toEqual([]);
+  });
+
+  it('Espeon checks Happiness and keeps Sunlight as a reminder', () => {
+    const o = only('eevee', {
+      from: 'eevee',
+      to: 'espeon',
+      kind: 'Special',
+      stat: 'Happiness',
+      value: '4',
+      special: 'Sunlight',
+    });
+    const sheet = { ...sheetWith(), happiness: 2 };
+    expect(checkEvolution(o, sheet, undefined, items)).toEqual({
+      locked: true,
+      text: 'Needs Happiness 4 (has 2), Sunlight',
+      stone: null,
+    });
+    expect(checkEvolution(o, { ...sheet, happiness: 4 }, undefined, items)).toEqual({
+      locked: false,
+      text: 'Needs Sunlight',
+      stone: null,
+    });
+  });
+
+  it('a stat value that is not a number stays a reminder', () => {
+    const o = only('a', { from: 'a', to: 'b', kind: 'Stat', stat: 'Happiness', value: 'High' });
+    expect(o.stats).toEqual([]);
+    expect(o.reminders).toEqual(['Happiness High']);
+  });
+
+  it('Tadbulb names its stone in extra.Stone', () => {
+    const o = only('tadbulb', {
+      from: 'tadbulb',
+      to: 'bellibolt',
+      kind: 'Stone',
+      extra: { Stone: 'Thunder Stone' },
+    });
+    expect(o.stone).toBe('Thunder Stone');
+    expect(o.reminders).toEqual([]);
+  });
+
+  it('Alolan Raichu needs the stone and keeps the region as a reminder', () => {
+    const o = only('pikachu', {
+      from: 'pikachu',
+      to: 'raichu-alolan-form',
+      kind: 'Stone',
+      item: 'Thunder Stone',
+      extra: { Region: 'Alola' },
+    });
+    expect(o.stone).toBe('Thunder Stone');
+    expect(o.reminders).toEqual(['Alola']);
+  });
+
+  it('a held item named Stone is not an evolution stone', () => {
+    const o = only('happiny', {
+      from: 'happiny',
+      to: 'chansey',
+      kind: 'Level',
+      item: 'Oval Stone',
+    });
+    expect(o.stone).toBeNull();
+    expect(o.reminders).toEqual(['Oval Stone']);
+  });
+
+  it('findStone looks in the big pocket, then the small one, by name', () => {
+    expect(findStone(trainerWith([], [{ item: fire, quantity: 1 }]), 'Fire Stone', items)).toEqual({
+      pocket: 'smallPocket',
+      index: 0,
+    });
+    const text = { kind: 'text', text: '  fire STONE' } as const;
+    expect(findStone(trainerWith([{ item: text, quantity: 2 }]), 'Fire Stone', items)).toEqual({
+      pocket: 'bigPocket',
+      index: 0,
+    });
+    const gone = { kind: 'item', itemId: 'gone' } as const;
+    expect(findStone(trainerWith([{ item: gone, quantity: 1 }]), 'Fire Stone', items)).toBeNull();
+    expect(findStone(undefined, 'Fire Stone', items)).toBeNull();
+  });
+
+  it('a stone evolution is locked without the stone and says so', () => {
+    expect(checkEvolution(growlithe, sheetWith(), undefined, items)).toEqual({
+      locked: true,
+      text: 'Needs a Fire Stone in the bag',
+      stone: null,
+    });
+    const t = trainerWith([{ item: fire, quantity: 1 }]);
+    expect(checkEvolution(growlithe, sheetWith(), t, items)).toEqual({
+      locked: false,
+      text: null,
+      stone: { pocket: 'bigPocket', index: 0 },
+    });
+  });
+
+  it('takeStone takes one, and removes the entry at zero', () => {
+    const t = trainerWith([
+      { item: fire, quantity: 2 },
+      { item: fire, quantity: 1 },
+    ]);
+    expect(takeStone(t, { pocket: 'bigPocket', index: 0 }).bigPocket).toEqual([
+      { item: fire, quantity: 1 },
+      { item: fire, quantity: 1 },
+    ]);
+    expect(takeStone(t, { pocket: 'bigPocket', index: 1 }).bigPocket).toEqual([
+      { item: fire, quantity: 2 },
+    ]);
+  });
+
+  it('takeStone refuses a slot that is gone', () => {
+    expect(() => takeStone(trainerWith([]), { pocket: 'bigPocket', index: 0 })).toThrow();
   });
 });
