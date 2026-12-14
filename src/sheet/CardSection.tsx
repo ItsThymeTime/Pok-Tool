@@ -87,6 +87,7 @@ export function CardSection(view: SheetView) {
           id={ids.ability}
           className={dex.chip}
           value={sheet.ability}
+          disabled={sheet.battleForm !== undefined}
           onChange={(e) => {
             const ability = e.target.value;
             update((s) => ({ ...s, ability }));

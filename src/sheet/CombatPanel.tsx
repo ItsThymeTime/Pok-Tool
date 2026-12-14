@@ -176,11 +176,13 @@ export function CombatPanel(view: SheetView) {
           />
         )}
       </div>
-      <BattleForms {...view} />
+      <BattleForms view={view} onNotice={setFormNotice} />
       <div className={styles.pickList}>
         <button
           type="button"
-          className={dex.chip}
+          className={`${dex.chip} ${styles.action}`}
+          // Answer Stay Mega first, or the Mega would get a round without paying.
+          disabled={sheet.battleForm?.stayPending === true}
           onClick={() => {
             const outOfCharges =
               sheet.battleForm?.kind === 'mega' &&

@@ -1,4 +1,4 @@
-import { Suspense, use, useState } from 'react';
+import { Suspense, use } from 'react';
 import { loadItems, loadMoves, loadPokemon, loadPokemonIndex } from '../data/client';
 import type { PokemonSummary } from '../data/types';
 import dex from '../dex/dex.module.css';
@@ -77,13 +77,19 @@ function FormSwitch({ view, option, summary, label, onDone }: SwitchProps) {
 
 /**
  * The Battle form row in the Combat panel: a switch per battle form, or the current form with
- * Switch off. Greninja's Battle Bond form is turned on by its Battle Bond button.
+ * Switch off. Greninja's Battle Bond form is turned on by its Battle Bond button. Messages go
+ * to the Combat panel's one notice, so an old one never outlives the form it was about.
  */
-export function BattleForms(view: SheetView) {
+export function BattleForms({
+  view,
+  onNotice,
+}: {
+  view: SheetView;
+  onNotice(message: string): void;
+}) {
   const { sheet, update } = view;
   const index = use(loadPokemonIndex());
   const options = useBattleFormOptions(view);
-  const [notice, setNotice] = useState<string | null>(null);
   const summaries = new Map(index.map((s) => [s.id, s]));
   const shown = options.flatMap((option) => {
     const summary = summaries.get(option.formId);
@@ -104,7 +110,7 @@ export function BattleForms(view: SheetView) {
               // The name it goes back to, not the form's.
               const name = displayName(switchOff(sheet));
               update(switchOff);
-              setNotice(`${name} is back to normal.`);
+              onNotice(`${name} is back to normal.`);
             }}
           >
             Switch off
@@ -119,13 +125,12 @@ export function BattleForms(view: SheetView) {
                 option={option}
                 summary={summary}
                 label={option.kind === 'battle-bond' ? 'Battle Bond' : undefined}
-                onDone={setNotice}
+                onDone={onNotice}
               />
             </Suspense>
           ))}
         </ul>
       )}
-      {notice && <p role="status">{notice}</p>}
     </div>
   );
 }

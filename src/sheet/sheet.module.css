@@ -379,6 +379,7 @@
 }
 
 /* ---------- Combat ---------- */
+.stepButton:disabled,
 .action:disabled {
   opacity: 0.45;
   cursor: not-allowed;

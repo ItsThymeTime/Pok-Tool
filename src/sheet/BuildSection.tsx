@@ -37,6 +37,8 @@ const DEFAULT_ROLL_ATTRIBUTE: Record<SkillGroup | 'Extra', RollAttribute> = {
 export function BuildSection({ sheet, species, derived, update }: SheetView) {
   const name = displayName(sheet);
   const limit = derived.skillLimit;
+  // Switching a battle form off restores the original build, so it can't be changed in one.
+  const formLocked = sheet.battleForm !== undefined;
   /** Applies a change to the latest sheet; returns its result on the sheet shown. */
   const apply = (change: (s: PokemonSheet) => ChangeResult): ChangeResult => {
     const result = change(sheet);
@@ -57,12 +59,14 @@ export function BuildSection({ sheet, species, derived, update }: SheetView) {
   return (
     <Panel title="Build">
       <BudgetBlock title="Attributes" budget={budgets.attributes}>
+        {formLocked && <p className={styles.hint}>Switch off to change its build.</p>}
         {POKEMON_ATTRIBUTES.map((a) => (
           <Stepper
             key={a}
             label={a}
             value={`${derived.attributes[a]} / ${derived.attributeCaps[a]}`}
             onStep={(d) => apply((s) => changeAttribute(s, species, a, d))}
+            disabled={formLocked}
           />
         ))}
       </BudgetBlock>

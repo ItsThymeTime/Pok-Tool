@@ -76,4 +76,12 @@ describe('Stay Mega and New battle', () => {
     await waitFor(async () => expect((await saved()).speciesId).toBe('abomasnow'));
     expect(await screen.findByText('Abomasnow is back to normal.')).toBeInTheDocument();
   });
+
+  it('New round waits for the Stay Mega answer', async () => {
+    seedMega(5);
+    await renderApp(SHEET);
+    await userEvent.click(await screen.findByRole('button', { name: 'New round' }));
+    await stayGroup();
+    expect(screen.getByRole('button', { name: 'New round' })).toBeDisabled();
+  });
 });

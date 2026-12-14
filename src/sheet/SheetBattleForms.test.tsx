@@ -91,4 +91,29 @@ describe('battle forms on the sheet', () => {
     expect(await screen.findByRole('heading', { name: 'Snover' })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Battle form' })).toBeNull();
   });
+
+  it('the build is locked while a battle form is on', async () => {
+    const mega = switchOn(abomasnow(holding), record('abomasnow-mega-form'), 'mega');
+    seedSave({ pokemon: [mega], trainer: keyStone });
+    await renderApp(SHEET);
+    expect(await screen.findByRole('button', { name: 'Raise Strength' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lower Strength' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: 'Ability' })).toBeDisabled();
+    expect(screen.getByText('Switch off to change its build.')).toBeInTheDocument();
+  });
+
+  it('ending the Mega clears the Mega Evolved message', async () => {
+    seedSave({
+      pokemon: [abomasnow(holding)],
+      trainer: { ...keyStone, keyStone: { owned: true, charges: 1 } },
+    });
+    await renderApp(SHEET);
+    await userEvent.click(await (await formRow()).findByRole('button', { name: MEGA }));
+    expect(await screen.findByText(`Abomasnow Mega Evolved into ${MEGA}!`)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'New round' }));
+    expect(
+      await screen.findByText('Out of Mega charges: Abomasnow is back to normal.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Mega Evolved into/)).toBeNull();
+  });
 });

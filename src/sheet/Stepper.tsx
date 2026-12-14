@@ -31,13 +31,15 @@ interface StepperProps {
   value: string | number;
   /** Called with +1 or −1. A refused ChangeResult shows its message. */
   onStep: (delta: 1 | -1) => ChangeResult<unknown> | void;
+  /** Both buttons off (e.g. the build while a battle form is on). */
+  disabled?: boolean;
 }
 
 /**
  * "Label value" with − and + buttons. A refusal shows in the surrounding
  * RefusalArea, or under the stepper when there isn't one.
  */
-export function Stepper({ label, value, onStep }: StepperProps) {
+export function Stepper({ label, value, onStep, disabled = false }: StepperProps) {
   const area = use(RefusalTarget);
   const [own, setOwn] = useState<string | null>(null);
   const report = area ?? setOwn;
@@ -54,6 +56,7 @@ export function Stepper({ label, value, onStep }: StepperProps) {
         type="button"
         className={styles.stepButton}
         aria-label={`Lower ${label}`}
+        disabled={disabled}
         onClick={() => step(-1)}
       >
         −
@@ -62,6 +65,7 @@ export function Stepper({ label, value, onStep }: StepperProps) {
         type="button"
         className={styles.stepButton}
         aria-label={`Raise ${label}`}
+        disabled={disabled}
         onClick={() => step(1)}
       >
         +
