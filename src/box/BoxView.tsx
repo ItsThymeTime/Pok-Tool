@@ -113,7 +113,7 @@ export function BoxView() {
           <div className={styles.boxActions}>
             <button
               type="button"
-              className={styles.barButton}
+              className={styles.actionButton}
               aria-pressed={showAll}
               onClick={() => setShowAll((open) => !open)}
             >
@@ -121,7 +121,7 @@ export function BoxView() {
             </button>
             <button
               type="button"
-              className={styles.barButton}
+              className={styles.actionButton}
               aria-pressed={showSearch}
               onClick={() => setShowSearch((open) => !open)}
             >
