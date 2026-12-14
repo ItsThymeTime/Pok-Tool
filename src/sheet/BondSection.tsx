@@ -6,7 +6,7 @@ import { BOND_TRAIT_MAX } from '../rules';
 import { useSave } from '../save/SaveContext';
 import { Stepper } from './Stepper';
 import styles from './sheet.module.css';
-import type { SheetView } from './useSheet';
+import { displayName, type SheetView } from './useSheet';
 
 type Dungeon = PokemonSheet['mysteryDungeon'];
 
@@ -68,7 +68,11 @@ function NameList({
 }
 
 /** A whole-number input for Training Points: blank or invalid text changes nothing; never below 0. */
-function TrainingPoints({ sheet, species, update }: Omit<SheetView, 'derived'>) {
+function TrainingPoints({
+  sheet,
+  species,
+  update,
+}: Pick<SheetView, 'sheet' | 'species' | 'update'>) {
   const { options } = useSave().data;
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
@@ -96,8 +100,17 @@ function TrainingPoints({ sheet, species, update }: Omit<SheetView, 'derived'>) 
 }
 
 /** Happiness, Loyalty, Battle Bond, Training Points, accessories, notes and Mystery Dungeon. */
-export function BondSection({ sheet, species, derived, update }: SheetView) {
-  const { options } = useSave().data;
+function bondText(level: number, bond: SheetView['bond'], holderName: string | null): string {
+  if (level === 0) return 'Battle Bond level: None yet';
+  if (bond.cappedBy && holderName !== null) {
+    return `Battle Bond level ${level} (capped: ${holderName} holds level ${level + 1})`;
+  }
+  return bond.inBox ? `Battle Bond level ${level} (in the box)` : `Battle Bond level ${level}`;
+}
+
+export function BondSection({ sheet, species, derived, update, bond }: SheetView) {
+  const { options, pokemon } = useSave().data;
+  const holder = pokemon.find((p) => p.uid === bond.cappedBy);
   const notesId = useId();
   const instinctId = useId();
   const logicId = useId();
@@ -119,9 +132,7 @@ export function BondSection({ sheet, species, derived, update }: SheetView) {
         onStep={trait('loyalty')}
       />
       <p className={styles.number}>
-        {derived.battleBond > 0
-          ? `Battle Bond level ${derived.battleBond}`
-          : 'Battle Bond level: None yet'}
+        {bondText(derived.battleBond, bond, holder ? displayName(holder) : null)}
       </p>
       <TrainingPoints sheet={sheet} species={species} update={update} />
       <NameList

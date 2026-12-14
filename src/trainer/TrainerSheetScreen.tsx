@@ -6,6 +6,7 @@ import { BadgesSection } from './BadgesSection';
 import { BuildSection } from './BuildSection';
 import { CardSection } from './CardSection';
 import { CharacterSection } from './CharacterSection';
+import { BondLead } from './BondLead';
 import { TeamList } from './TeamList';
 import { NoTrainer } from './TrainerCard';
 import { VitalsSection } from './VitalsSection';
@@ -25,6 +26,7 @@ function TrainerSheet() {
           <BadgesSection {...view} />
           <Panel title="Team">
             <TeamList />
+            <BondLead />
           </Panel>
         </div>
         <div>

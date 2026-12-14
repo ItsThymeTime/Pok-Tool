@@ -8,6 +8,7 @@ import dex from '../dex/dex.module.css';
 import { pokemonHref } from '../dex/links';
 import { byId } from '../dex/lookups';
 import { speciesAbilities, type PokemonSheet } from '../game/pokemonSheet';
+import { rankedPastTrainer } from '../game/trainerSheet';
 import { RANKS, STATUS_CONDITIONS, type Rank, type StatusCondition } from '../rules';
 import { itemRefFromText, itemRefText } from './itemText';
 import styles from './sheet.module.css';
@@ -99,21 +100,27 @@ export function CardSection(view: SheetView) {
         </select>
 
         <label htmlFor={ids.rank}>Rank</label>
-        <select
-          id={ids.rank}
-          className={dex.chip}
-          value={sheet.rank}
-          onChange={(e) => {
-            const rank = e.target.value as Rank;
-            update((s) => ({ ...s, rank }));
-          }}
-        >
-          {RANKS.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
+        <div>
+          <select
+            id={ids.rank}
+            className={dex.chip}
+            value={sheet.rank}
+            onChange={(e) => {
+              const rank = e.target.value as Rank;
+              update((s) => ({ ...s, rank }));
+            }}
+          >
+            {RANKS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+          {/* A warning only: a Pokémon may outrank its trainer (field list §1). */}
+          {view.trainer && rankedPastTrainer(sheet.rank, view.trainer) && (
+            <p className={styles.hint}>⚠ Ranked past its trainer ({view.trainer.rank})</p>
+          )}
+        </div>
 
         <label htmlFor={ids.nature}>Nature</label>
         <div>
