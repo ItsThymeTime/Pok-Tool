@@ -14,6 +14,9 @@ import {
 import { rollMove, type MoveRoll } from '../game/moveRoll';
 import { BATTLE_BOND_HEAL_LEVEL, MAX_ACTIONS_PER_ROUND } from '../rules';
 import { useKnownMoves, type KnownMoveView } from './knownMoves';
+import { BattleForms } from './BattleForms';
+import { useBattleFormOptions } from './battleFormOptions';
+import { BATTLE_BOND_MESSAGE } from './battleFormText';
 import { MoveRollResult } from './MoveRollResult';
 import styles from './sheet.module.css';
 import { displayName, type SheetView } from './useSheet';
@@ -26,14 +29,13 @@ interface LastRoll {
   handDamage: boolean;
 }
 
-const BATTLE_BOND_MESSAGE =
-  'Battle Bond! Fully healed. It stays conscious at 0 HP until the end of the Round.';
-
 /** The action counter, Use buttons, foe defense, the last move roll, New round/battle, Battle Bond. */
 export function CombatPanel(view: SheetView) {
   const { sheet, derived, update } = view;
   const dice = useDice();
   const { known } = useKnownMoves(view);
+  // Greninja's Battle Bond turns it into its Battle Bond form: that button is in the form row.
+  const transforms = useBattleFormOptions(view).some((o) => o.kind === 'battle-bond');
   const foeId = useId();
   const [foeText, setFoeText] = useState('0');
   const [last, setLast] = useState<LastRoll | null>(null);
@@ -166,6 +168,7 @@ export function CombatPanel(view: SheetView) {
           />
         )}
       </div>
+      <BattleForms {...view} />
       <div className={styles.pickList}>
         <button
           type="button"
@@ -184,7 +187,7 @@ export function CombatPanel(view: SheetView) {
         >
           New battle
         </button>
-        {derived.battleBond >= BATTLE_BOND_HEAL_LEVEL && (
+        {!transforms && derived.battleBond >= BATTLE_BOND_HEAL_LEVEL && (
           <button
             type="button"
             className={`${dex.chip} ${styles.action}`}

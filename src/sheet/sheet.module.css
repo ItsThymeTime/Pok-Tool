@@ -400,6 +400,22 @@
   margin-top: 4px;
 }
 
+/* ---------- Battle forms ---------- */
+.formSwitches {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.formSwitches li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
 /* ---------- Evolve and Change Form ---------- */
 .actions {
   display: flex;

@@ -178,6 +178,8 @@ export function SpeciesChange(view: SheetView) {
   });
 
   const requirements = evolutions.filter((c) => c.option?.requirement);
+  // A battle form is undone with Switch off, not evolved or changed (design 2026-12-13).
+  if (sheet.battleForm) return null;
   const shown = open === 'Evolve' ? evolutions : forms;
   const done = (message: string | null) => {
     setOpen(null);
