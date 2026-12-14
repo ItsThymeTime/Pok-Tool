@@ -105,4 +105,10 @@ it('builds the real dataset', () => {
   );
   const burst = edges.filter((e) => e.to === 'necrozma-ultra-burst-form').map((e) => e.from);
   expect(burst.sort()).toEqual(['necrozma-dawn-wings-form', 'necrozma-dusk-mane-form']);
+  expect(edges.find((e) => e.from === 'kirlia' && e.to === 'gardevoir')).toEqual({
+    from: 'kirlia',
+    to: 'gardevoir',
+    kind: 'Level',
+    speed: 'Medium',
+  });
 }, 30_000);

@@ -14,7 +14,7 @@ export interface EvolutionFix {
   why: string;
 }
 
-/** Decided by Colton, 2026-12-11 (field list §3, "Dataset fixes the app applies"). */
+/** Decided by Colton, 2026-12-11 and 2026-12-14 (field list §3, "Dataset fixes the app applies"). */
 export const EVOLUTION_FIXES: readonly EvolutionFix[] = [
   {
     from: 'latios',
@@ -32,6 +32,13 @@ export const EVOLUTION_FIXES: readonly EvolutionFix[] = [
       { from: 'necrozma-dawn-wings-form', to: 'necrozma-ultra-burst-form', kind: 'Special' },
     ],
     why: 'Ultra Burst comes from Dusk Mane and Dawn Wings; the dataset links it from Necrozma.',
+  },
+  {
+    from: 'kirlia',
+    to: 'gardevoir',
+    when: { kind: 'Special', item: 'Dawn Stone' },
+    replace: [{ from: 'kirlia', to: 'gardevoir', kind: 'Level', speed: 'Medium' }],
+    why: 'Kirlia → Gardevoir is a Medium Level evolution; only Gallade needs a Dawn Stone (Colton, 2026-12-14).',
   },
 ];
 

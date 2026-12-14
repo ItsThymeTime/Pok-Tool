@@ -229,6 +229,7 @@ Each switch form, with what unlocks it and what turning it on does (Colton, 2026
 - **Dataset fixes the app applies.** These go in a fix list like `BOOK_SPRITE_FIXES`, and each entry is removed once the dataset is fixed upstream:
   - Latios's Mega uses **Latiosite**; the dataset says Latiasite.
   - Ultra Burst comes from Dusk Mane and Dawn Wings; the dataset links it from plain Necrozma.
+  - Kirlia → Gardevoir is a **Medium** Level evolution (30 Training Points); the dataset gives it Gallade's Dawn Stone (Colton, 2026-12-14).
 
 ### Change Form button
 Pokémon that can easily change form get a **Change Form** button. It lists every other form in the Pokémon's group, both ways, including the base form: Heat Rotom can become Wash Rotom or plain Rotom, and Zygarde 50% can become 10%, 100% or Cell. The new form stays until it's changed again. It costs nothing.
