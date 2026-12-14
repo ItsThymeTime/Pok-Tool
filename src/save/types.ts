@@ -31,6 +31,8 @@ export interface SaveData {
   pokemon: PokemonSheet[];
   /** The save's one trainer; absent until the player creates one. */
   trainer?: TrainerSheet;
+  /** The player's box names, by box; a missing or blank one shows as 'Box N'. */
+  boxNames?: string[];
 }
 
 /** Bump when SaveData changes shape (and add a migration). */
@@ -183,6 +185,8 @@ export const saveSchema: z.ZodType<SaveData> = z.object({
   pokemon: z.array(sheetSchema),
   // Optional, so saves from before the trainer sheet still load (and stay without one).
   trainer: trainerSchema.optional(),
+  // Optional, so saves from before box names still load.
+  boxNames: z.array(z.string()).optional(),
 });
 
 export function emptySave(): SaveData {

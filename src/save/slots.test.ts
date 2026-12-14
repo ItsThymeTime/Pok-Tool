@@ -112,6 +112,11 @@ describe('moving Pokémon', () => {
     expect(moved(start, 'nobody', B(0, 0))).toEqual(start);
   });
 
+  it('a move that changes nothing returns the same list', () => {
+    const start = [mon('A', P(0)), mon('B', P(1))];
+    expect(moved(start, 'B', P(4))).toBe(start);
+  });
+
   it('a party with gaps is renumbered when a move touches it', () => {
     const r = moved([mon('A', P(0)), mon('C', P(2))], 'A', P(1));
     expect(slots(r)).toEqual({ C: P(0), A: P(1) });

@@ -17,7 +17,7 @@ function AddToBoxControl({
   species: PokemonRecord;
   suggestedRank: Rank;
 }) {
-  const { addPokemon } = useSave();
+  const { data, addPokemon } = useSave();
   const rankId = useId();
   const [open, setOpen] = useState(false);
   const [rank, setRank] = useState<Rank>(suggestedRank);
@@ -27,7 +27,7 @@ function AddToBoxControl({
     const result = addPokemon(species, rank);
     setOutcome(
       result.ok
-        ? { kind: 'added', uid: result.uid, where: slotLabel(result.slot) }
+        ? { kind: 'added', uid: result.uid, where: slotLabel(result.slot, data.boxNames) }
         : { kind: 'full' },
     );
     setOpen(false);

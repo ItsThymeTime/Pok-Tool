@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Component, Suspense, type ReactNode } from 'react';
+import { Component, Suspense, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PokemonRecord } from '../data/records';
 import { createSheet } from '../game/pokemonSheet';
@@ -240,5 +240,97 @@ describe('SaveProvider: updatePokemonWithTrainer', () => {
     await renderBoth({ load: () => memory.load(), save }, 'null');
     await userEvent.click(await screen.findByRole('button', { name: 'Both' }));
     expect(save).not.toHaveBeenCalled();
+  });
+});
+
+function BoxConsumer() {
+  const save = useSave();
+  const [result, setResult] = useState('');
+  return (
+    <div>
+      <p>{result}</p>
+      <button
+        type="button"
+        onClick={() => {
+          const r = save.movePokemon('box', { area: 'party', index: 6 });
+          setResult(r.ok ? 'moved' : r.reason);
+        }}
+      >
+        Join party
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          const r = save.movePokemon('u0', { area: 'box', box: 1, index: 3 });
+          setResult(r.ok ? 'moved' : r.reason);
+        }}
+      >
+        To box
+      </button>
+      <button type="button" onClick={() => save.renameBox(1, '  Fire types  ')}>
+        Rename
+      </button>
+    </div>
+  );
+}
+
+async function renderBox(store: SaveStore) {
+  await act(async () => {
+    render(
+      <SaveProvider store={store}>
+        <Suspense fallback={<p>Loading save…</p>}>
+          <BoxConsumer />
+        </Suspense>
+      </SaveProvider>,
+    );
+  });
+}
+
+describe('SaveProvider: the box', () => {
+  const seeded = (partySize: number) => ({
+    ...emptySave(),
+    pokemon: [
+      ...Array.from({ length: partySize }, (_, index) =>
+        createSheet(snover, 'Starter', `u${index}`, { area: 'party', index }),
+      ),
+      createSheet(snover, 'Starter', 'box', { area: 'box', box: 0, index: 0 }),
+    ],
+  });
+
+  it('movePokemon writes the move', async () => {
+    const memory = createMemoryStore();
+    await memory.save(seeded(2));
+    const save = vi.fn((data: SaveData) => memory.save(data));
+    await renderBox({ load: () => memory.load(), save });
+    await userEvent.click(await screen.findByRole('button', { name: 'To box' }));
+    expect(await screen.findByText('moved')).toBeInTheDocument();
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const written = save.mock.calls[0][0];
+    expect(written.pokemon.find((p) => p.uid === 'u0')?.slot).toEqual({
+      area: 'box',
+      box: 1,
+      index: 3,
+    });
+    expect(written.pokemon.find((p) => p.uid === 'u1')?.slot).toEqual({ area: 'party', index: 0 });
+  });
+
+  it('a refused move writes nothing', async () => {
+    const memory = createMemoryStore();
+    await memory.save(seeded(6));
+    const save = vi.fn((data: SaveData) => memory.save(data));
+    await renderBox({ load: () => memory.load(), save });
+    await userEvent.click(await screen.findByRole('button', { name: 'Join party' }));
+    expect(await screen.findByText('party-full')).toBeInTheDocument();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('renameBox trims and stores the name', async () => {
+    const memory = createMemoryStore();
+    await memory.save(seeded(1));
+    await renderBox(memory);
+    await userEvent.click(await screen.findByRole('button', { name: 'Rename' }));
+    await waitFor(async () =>
+      expect((await memory.load()) as SaveData).toMatchObject({ boxNames: ['', 'Fire types'] }),
+    );
   });
 });

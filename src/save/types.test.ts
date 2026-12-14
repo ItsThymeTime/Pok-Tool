@@ -137,3 +137,14 @@ describe('saveSchema: battle forms', () => {
     expect(saveSchema.parse({ ...emptySave(), trainer }).trainer?.battleBondLead).toBe('u1');
   });
 });
+
+describe('saveSchema: box names', () => {
+  it('a save without box names loads', () => {
+    expect(saveSchema.parse(emptySave())).not.toHaveProperty('boxNames');
+  });
+
+  it('box names round-trip', () => {
+    const boxNames = ['', 'Fire types'];
+    expect(saveSchema.parse({ ...emptySave(), boxNames }).boxNames).toEqual(boxNames);
+  });
+});

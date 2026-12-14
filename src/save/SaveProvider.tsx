@@ -4,7 +4,8 @@ import { createTrainer as newTrainer } from '../game/trainerSheet';
 import { openSaveChannel } from './saveChannel';
 import { SaveContext, type SaveApi } from './SaveContext';
 import { SaveLoadError } from './saveLoadError';
-import { firstFreeSlot } from './slots';
+import { BOX_NAME_MAX_LENGTH } from '../box/limits';
+import { firstFreeSlot, movePokemonTo } from './slots';
 import type { SaveStore } from './store';
 import { emptySave, saveSchema, type SaveData } from './types';
 
@@ -169,6 +170,22 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
       releasePokemon: (uid) => {
         const save = session.current();
         change({ ...save, pokemon: save.pokemon.filter((p) => p.uid !== uid) });
+      },
+      movePokemon: (uid, to) => {
+        const save = session.current();
+        const result = movePokemonTo(save.pokemon, uid, to);
+        if (result.ok && result.pokemon !== save.pokemon)
+          change({ ...save, pokemon: result.pokemon });
+        return result;
+      },
+      renameBox: (box, name) => {
+        const save = session.current();
+        const boxNames = Array.from(
+          { length: Math.max(save.boxNames?.length ?? 0, box + 1) },
+          (_, i) => save.boxNames?.[i] ?? '',
+        );
+        boxNames[box] = name.trim().slice(0, BOX_NAME_MAX_LENGTH);
+        change({ ...save, boxNames });
       },
       createTrainer: () => {
         const save = session.current();

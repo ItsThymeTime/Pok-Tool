@@ -47,7 +47,8 @@ function sameSlot(a: Slot, b: Slot): boolean {
  * Moves a Pokémon to a slot. The party is always packed: a party target below
  * the party's length is that member (they swap); at or past it, the Pokémon
  * joins the end. A box target that's taken swaps the two; a party member that
- * leaves for an empty box slot closes the gap behind it. Only `slot` changes.
+ * leaves for an empty box slot closes the gap behind it. Only `slot` changes, and a
+ * move that changes nothing returns the same list.
  */
 export function movePokemonTo(pokemon: PokemonSheet[], uid: string, to: Slot): MoveResult {
   const mover = pokemon.find((p) => p.uid === uid);
@@ -94,11 +95,12 @@ export function movePokemonTo(pokemon: PokemonSheet[], uid: string, to: Slot): M
   }
 
   if (partyTouched) party.forEach((id, index) => moved.set(id, { area: 'party', index }));
-  return {
-    ok: true,
-    pokemon: pokemon.map((p) => {
-      const slot = moved.get(p.uid);
-      return slot && !sameSlot(slot, p.slot) ? { ...p, slot } : p;
-    }),
-  };
+  let changed = false;
+  const next = pokemon.map((p) => {
+    const slot = moved.get(p.uid);
+    if (!slot || sameSlot(slot, p.slot)) return p;
+    changed = true;
+    return { ...p, slot };
+  });
+  return { ok: true, pokemon: changed ? next : pokemon };
 }

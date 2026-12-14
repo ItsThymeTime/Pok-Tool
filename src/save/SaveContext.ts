@@ -3,6 +3,7 @@ import type { PokemonRecord } from '../data/records';
 import type { PokemonSheet, Slot } from '../game/pokemonSheet';
 import type { TrainerSheet } from '../game/trainerSheet';
 import type { Rank } from '../rules';
+import type { MoveResult } from './slots';
 import type { Options, SaveData } from './types';
 
 export type AddResult = { ok: true; uid: string; slot: Slot } | { ok: false; reason: 'full' };
@@ -26,6 +27,10 @@ export interface SaveApi {
    */
   updatePokemonWithTrainer(uid: string, change: PokemonWithTrainerChange): void;
   releasePokemon(uid: string): void;
+  /** Moves a Pokémon to a slot (see movePokemonTo); writes only when something moved. */
+  movePokemon(uid: string, to: Slot): MoveResult;
+  /** Names a box (trimmed and cut to length); a blank name brings back 'Box N'. */
+  renameBox(box: number, name: string): void;
   /** Adds a new trainer when there's none; does nothing when there is one. */
   createTrainer(): void;
   /** Changes the trainer; does nothing when there's no trainer. */

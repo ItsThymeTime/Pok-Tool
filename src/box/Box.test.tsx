@@ -72,6 +72,15 @@ describe('Add to Box and the Box list', () => {
     expect(await screen.findByText("Your Box can't be opened right now.")).toBeInTheDocument();
   });
 
+  it('Add to Box names a renamed box', async () => {
+    const party = fullSheets(species('snover')).slice(0, PARTY_SIZE);
+    seedSave({ pokemon: party, boxNames: ['Fire types'] });
+    await renderApp('#/dex/pokemon/snover');
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to Box' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('Added Snover to your Fire types.')).toBeInTheDocument();
+  });
+
   it('a full Box says so', async () => {
     seedSave({ pokemon: fullSheets(species('snover')) });
     await renderApp('#/dex/pokemon/snover');
