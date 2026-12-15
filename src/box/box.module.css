@@ -173,6 +173,7 @@
 }
 
 .cell {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -187,6 +188,9 @@
 }
 
 .cell img {
+  /* Out of the flow, so every cell is the same square whatever the picture's shape. */
+  position: absolute;
+  inset: 8%;
   width: 84%;
   height: 84%;
   object-fit: contain;
