@@ -35,6 +35,21 @@ A Pokédex-themed web app for one group playing **Pokérole v3.0**. The roadmap 
 - **Never commit the corebook PDF** (`EN_Pokerole Corebook v3.pdf`; it's gitignored and 182 MB).
 - **Never stage `README.md`** unless Colton asks. Stage exact paths, never `git add -A` / `git add .`.
 - Use `_id` as the key for dataset records. `DexID` is not unique (the Oinkologne forms share `0916`).
+- **HANDOFF.md** When a hook message says context has reached the handoff threshold, or I say "handoff":
+    1. Finish the smallest piece of work you're in the middle of. Don't start anything new.
+    2. Write HANDOFF.md in the project root, replacing any older one. Keep it under ~150 lines, and point to files by path instead of pasting code. Use these sections:
+        - **Goal**: what we're trying to do overall
+        - **Done**: what was finished this session, with file paths
+        - **In progress**: exactly where you stopped, including any half-finished change
+        - **Next steps**: in order and concrete; make the first one small enough to start right away
+        - **Decisions & gotchas**: choices made and why, dead ends to avoid, commands that work
+        - **Open questions**: anything you need me to decide
+    3. Stop and reply only: "Handoff written. Run /clear to start fresh. The new session will load HANDOFF.md."
+
+When a session starts with HANDOFF.md loaded:
+- Check what it says against the repo (git status, the files it names) before relying on it.
+- Tell me the next step in two lines and wait for my go-ahead.
+- When everything in it is done, delete HANDOFF.md.
 
 ## Dataset quirks the build handles
 - Learnsets reference `FIre Blast` (typo), and the `Strength` move record's name has a trailing space (`"Strength "`). Names are matched after normalizing (lowercase, no accents, trimmed), so both resolve. Mew's `Any Move` stays unresolved, as a build warning.
