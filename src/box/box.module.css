@@ -329,6 +329,8 @@
   text-align: center;
   text-decoration: none;
   text-transform: uppercase;
+  /* The row of buttons wraps on phones, not the words in them. */
+  white-space: nowrap;
   cursor: pointer;
 }
 

@@ -16,7 +16,7 @@ export function StartOver() {
   if (!hasContent(data)) {
     return step === 'done' ? <p role="status">Started a new save.</p> : null;
   }
-  const summary = saveSummary(data);
+  const summary = saveSummary(data, 'your trainer');
   return (
     <Panel title="Start over">
       {step === 'confirming' ? (

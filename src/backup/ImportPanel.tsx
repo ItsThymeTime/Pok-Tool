@@ -119,11 +119,11 @@ function SaveChoice({
   const replaces = hasContent(data);
   return (
     <>
-      <p>{saveSummary(save) || 'A save with no trainer and no Pokémon'}</p>
+      <p>{saveSummary(save, 'A trainer') || 'A save with no trainer and no Pokémon'}</p>
       {replaces && (
         <p>
-          This replaces everything: {saveSummary(data) || 'your box names'}. This can&apos;t be
-          undone.
+          This replaces everything: {saveSummary(data, 'your trainer') || 'your box names'}. This
+          can&apos;t be undone.
         </p>
       )}
       <div className={styles.actions}>
