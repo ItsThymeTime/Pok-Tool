@@ -1,4 +1,5 @@
 import { createContext, use, useContext, useMemo } from 'react';
+import type { PortablePokemon } from '../backup/file';
 import type { PokemonRecord } from '../data/records';
 import type { PokemonSheet, Slot } from '../game/pokemonSheet';
 import type { TrainerSheet } from '../game/trainerSheet';
@@ -35,6 +36,19 @@ export interface SaveApi {
   createTrainer(): void;
   /** Changes the trainer; does nothing when there's no trainer. */
   updateTrainer(change: (trainer: TrainerSheet) => TrainerSheet): void;
+  /**
+   * Adds a Pokémon from a file to the first free slot, with a new uid if its own is taken.
+   * With `replace`, it takes the place of the Pokémon with its uid, if there is one.
+   */
+  importPokemon(sheet: PortablePokemon, options: { replace: boolean }): AddResult;
+  /** Puts this trainer in the save, in place of any other. */
+  importTrainer(trainer: TrainerSheet): void;
+  /** Replaces the whole save. `exportedAt` is the date of the file it came from, if any. */
+  replaceSave(next: SaveData, exportedAt?: string): void;
+  /** Records a full export at this ISO date: everything is backed up. */
+  markExported(at: string): void;
+  /** Hides the backup reminder until this ISO date. */
+  snoozeBackup(until: string): void;
 }
 
 export interface SaveContextValue {

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } 
 import { createSheet } from '../game/pokemonSheet';
 import { createTrainer as newTrainer } from '../game/trainerSheet';
 import { openSaveChannel } from './saveChannel';
+import { askToKeepStorage } from './persist';
 import { SaveContext, type SaveApi } from './SaveContext';
 import { SaveLoadError } from './saveLoadError';
 import { BOX_NAME_MAX_LENGTH } from '../box/limits';
@@ -56,6 +57,7 @@ function createSession(store: SaveStore): Session {
   let saveError: Error | null = null;
   let changedElsewhere = false;
   let canRetryLoad = false;
+  let askedToKeep = false;
   const listeners = new Set<() => void>();
   const notify = () => {
     for (const listener of listeners) listener();
@@ -94,6 +96,11 @@ function createSession(store: SaveStore): Session {
           if (changedElsewhere) return;
           await store.save(next);
           channel?.announce();
+          // Once there's something to lose. Asking earlier could prompt someone just reading the Dex.
+          if (!askedToKeep) {
+            askedToKeep = true;
+            void askToKeepStorage();
+          }
         })
         .then(
           () => setSaveError(null),
@@ -137,10 +144,16 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
   const changedElsewhere = useSyncExternalStore(session.subscribe, session.changedElsewhere);
 
   const actions = useMemo<Omit<SaveApi, 'data' | 'saveError'>>(() => {
-    const change = (next: SaveData) => {
+    const write = (next: SaveData) => {
       session.commit(next);
       setData(next);
     };
+    /** Writes a change of the player's, and dates it if it's the first since the last backup. */
+    const change = (next: SaveData) =>
+      write({
+        ...next,
+        backup: { ...next.backup, changedAt: next.backup?.changedAt ?? new Date().toISOString() },
+      });
     return {
       setOptions: (options) => change({ ...session.current(), options }),
       addPokemon: (species, rank) => {
@@ -194,6 +207,29 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
       updateTrainer: (edit) => {
         const save = session.current();
         if (save.trainer) change({ ...save, trainer: edit(save.trainer) });
+      },
+      importPokemon: (sheet, { replace }) => {
+        const save = session.current();
+        const existing = save.pokemon.find((p) => p.uid === sheet.uid);
+        if (existing && replace) {
+          const { uid, slot } = existing;
+          const pokemon = save.pokemon.map((p) => (p === existing ? { ...sheet, slot } : p));
+          change({ ...save, pokemon });
+          return { ok: true, uid, slot };
+        }
+        const slot = firstFreeSlot(save.pokemon);
+        if (!slot) return { ok: false, reason: 'full' };
+        const uid = existing ? crypto.randomUUID() : sheet.uid;
+        change({ ...save, pokemon: [...save.pokemon, { ...sheet, uid, slot }] });
+        return { ok: true, uid, slot };
+      },
+      importTrainer: (trainer) => change({ ...session.current(), trainer }),
+      replaceSave: ({ backup: _, ...next }, exportedAt) =>
+        write({ ...next, ...(exportedAt !== undefined && { backup: { exportedAt } }) }),
+      markExported: (at) => write({ ...session.current(), backup: { exportedAt: at } }),
+      snoozeBackup: (until) => {
+        const save = session.current();
+        write({ ...save, backup: { ...save.backup, snoozedUntil: until } });
       },
     };
   }, [session]);
