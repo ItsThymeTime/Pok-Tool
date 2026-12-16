@@ -4,6 +4,8 @@ import { useSave } from '../save/SaveContext';
 import styles from './backup.module.css';
 import { ExportButton } from './ExportButton';
 import { saveContent } from './file';
+import { ImportPanel } from './ImportPanel';
+import { StartOver } from './StartOver';
 import { StorageStatus } from './StorageStatus';
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -42,9 +44,11 @@ export function BackupScreen() {
       <DataBoundary>
         <div className={styles.panels}>
           <ExportPanel />
+          <ImportPanel />
           <Panel title="This browser">
             <StorageStatus />
           </Panel>
+          <StartOver />
         </div>
       </DataBoundary>
     </section>

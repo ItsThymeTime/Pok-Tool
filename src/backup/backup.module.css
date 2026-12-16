@@ -14,6 +14,11 @@
   margin-bottom: 10px;
 }
 
+.panels .message {
+  margin: 0;
+  font-weight: 600;
+}
+
 .panels .note {
   margin-bottom: 4px;
   font-size: 13px;

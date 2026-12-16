@@ -62,6 +62,6 @@ export function useSheet(uid: string): SheetView | MissingSheet {
 }
 
 /** The name shown for a Pokémon: its nickname, or its species. */
-export function displayName(sheet: PokemonSheet): string {
+export function displayName(sheet: Pick<PokemonSheet, 'nickname' | 'speciesName'>): string {
   return sheet.nickname.trim() || sheet.speciesName;
 }
