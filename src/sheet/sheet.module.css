@@ -304,7 +304,14 @@
   font-weight: 600;
 }
 
-/* ---------- Release ---------- */
+/* ---------- Export and Release, at the end of a sheet ---------- */
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px;
+}
+
 .release p {
   margin: 0 0 8px;
 }

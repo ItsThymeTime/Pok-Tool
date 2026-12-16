@@ -1,3 +1,4 @@
+import { ExportButton } from '../backup/ExportButton';
 import { Panel } from '../dex/components/Panel';
 import { DataBoundary } from '../dex/DataBoundary';
 import sheet from '../sheet/sheet.module.css';
@@ -34,6 +35,7 @@ function TrainerSheet() {
           <BackpackSection {...view} />
         </div>
       </div>
+      <ExportButton content={{ kind: 'trainer', data: view.trainer }}>Export trainer</ExportButton>
     </article>
   );
 }

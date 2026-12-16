@@ -1,6 +1,7 @@
 import { use, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { loadMeta, loadPokemonIndex } from '../data/client';
+import { backupHref } from '../dex/links';
 import { useUrlState } from '../dex/useUrlState';
 import type { Slot } from '../game/pokemonSheet';
 import { BOX_COUNT, PARTY_SIZE } from '../rules';
@@ -127,6 +128,9 @@ export function BoxView() {
             >
               <span aria-hidden="true">⌕</span> Search
             </button>
+            <Link to={backupHref} className={styles.actionButton}>
+              <span aria-hidden="true">⇩</span> Export / Import
+            </Link>
           </div>
         </div>
       </div>

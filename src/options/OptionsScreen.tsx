@@ -1,6 +1,9 @@
+import { Link } from 'react-router';
 import { DEFENSE_OPTIONS, type DefenseOption } from '../rules/options';
 import { useSave } from '../save/SaveContext';
 import { DataBoundary } from '../dex/DataBoundary';
+import dex from '../dex/dex.module.css';
+import { backupHref } from '../dex/links';
 
 const DEFENSE_LABELS: Record<DefenseOption, string> = {
   'vitality-both': 'Option 1: Defense and Sp. Defense both use Vitality',
@@ -46,6 +49,11 @@ export function OptionsScreen() {
       <DataBoundary>
         <OptionsForm />
       </DataBoundary>
+      <p>
+        <Link to={backupHref} className={dex.chip}>
+          Backup
+        </Link>
+      </p>
     </section>
   );
 }

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { ExportButton } from '../backup/ExportButton';
+import { pokemonContent } from '../backup/file';
 import { DataBoundary } from '../dex/DataBoundary';
 import { NotFound } from '../dex/components/NotFound';
 import dex from '../dex/dex.module.css';
@@ -57,7 +59,10 @@ function Sheet({ uid }: { uid: string }) {
       <section>
         <h1 className="screen-title">{displayName(view.sheet)}</h1>
         <p>{name} isn&apos;t in the Pokédex any more, so its sheet can&apos;t be shown.</p>
-        <ReleaseButton uid={uid} name={displayName(view.sheet)} />
+        <div className={styles.sheetActions}>
+          <ExportButton content={pokemonContent(view.sheet)}>Export</ExportButton>
+          <ReleaseButton uid={uid} name={displayName(view.sheet)} />
+        </div>
       </section>
     );
   }
@@ -78,7 +83,10 @@ function Sheet({ uid }: { uid: string }) {
           <BondSection {...view} />
         </div>
       </div>
-      <ReleaseButton uid={uid} name={name} />
+      <div className={styles.sheetActions}>
+        <ExportButton content={pokemonContent(view.sheet)}>Export</ExportButton>
+        <ReleaseButton uid={uid} name={name} />
+      </div>
     </article>
   );
 }

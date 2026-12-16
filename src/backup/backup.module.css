@@ -1,0 +1,21 @@
+/* The Backup screen: plain panels of text and actions, kept to a readable width. */
+.panels {
+  max-width: 640px;
+}
+
+.panels p {
+  margin: 0 0 10px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.panels .note {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}

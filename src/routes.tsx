@@ -1,4 +1,5 @@
 import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { BackupScreen } from './backup/BackupScreen';
 import { DexLayout } from './dex/DexLayout';
 import { AbilityScreen } from './dex/screens/AbilityScreen';
 import { AbilitySearchScreen } from './dex/screens/AbilitySearchScreen';
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: 'box', element: <BoxScreen /> },
+      { path: 'box/backup', element: <BackupScreen /> },
       { path: 'box/trainer', element: <TrainerSheetScreen /> },
       { path: 'box/pokemon/:uid', element: <PokemonSheetScreen /> },
       { path: 'options', element: <OptionsScreen /> },
