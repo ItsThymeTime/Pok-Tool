@@ -24,6 +24,16 @@ export interface Options {
   lethalDamage: boolean;
 }
 
+/** When the save was last backed up, for the reminder. ISO dates. */
+export interface BackupInfo {
+  /** The last full export, or the date of the full save that was imported. */
+  exportedAt?: string;
+  /** The first change since then; absent when everything is backed up. */
+  changedAt?: string;
+  /** "Later" hides the reminder until this date. */
+  snoozedUntil?: string;
+}
+
 /** Everything the app keeps between visits, stored as one document. */
 export interface SaveData {
   version: 1;
@@ -33,6 +43,8 @@ export interface SaveData {
   trainer?: TrainerSheet;
   /** The player's box names, by box; a missing or blank one shows as 'Box N'. */
   boxNames?: string[];
+  /** Absent until the first change. */
+  backup?: BackupInfo;
 }
 
 /** Bump when SaveData changes shape (and add a migration). */
@@ -69,7 +81,7 @@ const battleFormSchema = z.object({
   stayPending: z.boolean(),
 });
 
-const sheetSchema = z.object({
+export const sheetSchema = z.object({
   uid: z.string(),
   speciesId: z.string(),
   speciesName: z.string(),
@@ -150,7 +162,7 @@ const openPotionSchema = z
 
 // Unknown keys are dropped, so trainers saved with the old League / Trainer's Licence
 // and Concept fields (removed by Colton, 2026-12-12) still load.
-const trainerSchema = z.object({
+export const trainerSchema = z.object({
   name: z.string(),
   playerName: z.string(),
   picture: z.string().nullable(),
@@ -187,6 +199,14 @@ export const saveSchema: z.ZodType<SaveData> = z.object({
   trainer: trainerSchema.optional(),
   // Optional, so saves from before box names still load.
   boxNames: z.array(z.string()).optional(),
+  // Optional, so saves from before backups still load.
+  backup: z
+    .object({
+      exportedAt: z.string().optional(),
+      changedAt: z.string().optional(),
+      snoozedUntil: z.string().optional(),
+    })
+    .optional(),
 });
 
 export function emptySave(): SaveData {

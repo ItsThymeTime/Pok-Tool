@@ -148,3 +148,18 @@ describe('saveSchema: box names', () => {
     expect(saveSchema.parse({ ...emptySave(), boxNames }).boxNames).toEqual(boxNames);
   });
 });
+
+describe('saveSchema: backup dates', () => {
+  it('a save without backup dates loads', () => {
+    expect(saveSchema.parse(emptySave())).not.toHaveProperty('backup');
+  });
+
+  it('backup dates round-trip', () => {
+    const backup = {
+      exportedAt: '2026-12-01T10:00:00.000Z',
+      changedAt: '2026-12-02T10:00:00.000Z',
+      snoozedUntil: '2026-12-20T10:00:00.000Z',
+    };
+    expect(saveSchema.parse({ ...emptySave(), backup }).backup).toEqual(backup);
+  });
+});
