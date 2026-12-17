@@ -11,8 +11,12 @@ import { renderApp } from '../test/renderApp';
 import { readSave, seedSave } from '../test/save';
 import { cappedNotice } from './useGeneratedView';
 
+/** Waits for data loading: the 1 s default is too short under a full parallel run. */
+const LOAD_WAIT = { timeout: 5_000 };
+
 /** The generator form: the sheet below it has its own Rank select. */
-const form = async () => within(await screen.findByRole('form', { name: 'Generate a Pokémon' }));
+const form = async () =>
+  within(await screen.findByRole('form', { name: 'Generate a Pokémon' }, LOAD_WAIT));
 
 async function generate(name: string, rank?: string) {
   const f = await form();
@@ -30,25 +34,30 @@ describe('the GM generator screen', () => {
   it('generates a chosen Pokémon at a chosen rank', async () => {
     await renderApp('#/gm');
     await generate('Snover', 'Advanced');
-    expect(await screen.findByRole('heading', { name: 'Snover' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Snover' }, LOAD_WAIT)).toBeInTheDocument();
     expect(screen.getByText('Snover · Advanced · Random')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Attributes 0 points left' })).toBeInTheDocument();
   });
 
   it('a blank Pokémon and rank still generate', async () => {
     await renderApp('#/gm');
-    await screen.findByLabelText('Pokémon');
+    await screen.findByLabelText('Pokémon', {}, LOAD_WAIT);
+    const random = vi.spyOn(Math, 'random');
     for (const value of [0, 0.3, 0.6, 0.99]) {
-      vi.spyOn(Math, 'random').mockReturnValue(value);
+      random.mockClear().mockReturnValue(value);
       await userEvent.click(screen.getByRole('button', { name: 'Generate' }));
-      expect(await screen.findByText('Random Pokémon · Random rank · Random')).toBeInTheDocument();
+      // The mode line doesn't change between runs: wait for this run to have rolled.
+      await waitFor(() => expect(random).toHaveBeenCalled(), LOAD_WAIT);
+      expect(
+        await screen.findByText('Random Pokémon · Random rank · Random', {}, LOAD_WAIT),
+      ).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: 'Abomasnow (Mega Form)' })).toBeNull();
     }
   });
 
   it('an unknown name disables Generate', async () => {
     await renderApp('#/gm');
-    await userEvent.type(await screen.findByLabelText('Pokémon'), 'Snov');
+    await userEvent.type(await screen.findByLabelText('Pokémon', {}, LOAD_WAIT), 'Snov');
     expect(screen.getByText('No Pokémon called "Snov".')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Generate' })).toBeDisabled();
   });
@@ -56,25 +65,27 @@ describe('the GM generator screen', () => {
   it('a name matches whatever its case or accents', async () => {
     await renderApp('#/gm');
     await generate('flabebe');
-    expect(await screen.findByRole('heading', { name: 'Flabébé' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Flabébé' }, LOAD_WAIT)).toBeInTheDocument();
   });
 
   it('optimized mode shows in the mode line', async () => {
     await renderApp('#/gm');
-    await userEvent.click(await screen.findByRole('button', { name: 'Optimized' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Optimized' }, LOAD_WAIT));
     expect(screen.getByRole('button', { name: 'Optimized' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     expect(screen.getByRole('button', { name: 'Random' })).toHaveAttribute('aria-pressed', 'false');
     await generate('Snover');
-    expect(await screen.findByText('Snover · Random rank · Optimized')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Snover · Random rank · Optimized', {}, LOAD_WAIT),
+    ).toBeInTheDocument();
   });
 
   it('the GM screen hides Evolve, the battle form row and Release', async () => {
     await renderApp('#/gm');
     await generate('Snover', 'Rookie');
-    await screen.findByRole('heading', { name: 'Snover' });
+    await screen.findByRole('heading', { name: 'Snover' }, LOAD_WAIT);
     // Enough Training Points that a saved Snover would show Evolve.
     const tp = screen.getByLabelText('Training Points');
     await userEvent.clear(tp);
@@ -83,7 +94,7 @@ describe('the GM generator screen', () => {
     expect(screen.queryByRole('button', { name: 'Release' })).toBeNull();
     // Abomasnow could Mega Evolve on a saved sheet.
     await generate('Abomasnow', 'Expert');
-    await screen.findByRole('heading', { name: 'Abomasnow' });
+    await screen.findByRole('heading', { name: 'Abomasnow' }, LOAD_WAIT);
     expect(screen.queryByRole('group', { name: 'Battle form' })).toBeNull();
   });
 
@@ -92,14 +103,14 @@ describe('the GM generator screen', () => {
     await renderApp('#/gm');
     const before = await waitFor(readSave);
     await generate('Snover', 'Rookie');
-    await screen.findByRole('heading', { name: 'Snover' });
+    await screen.findByRole('heading', { name: 'Snover' }, LOAD_WAIT);
     await userEvent.click(screen.getByRole('button', { name: 'Raise Happiness' }));
     expect(screen.getByText(`Happiness 3 / ${BOND_TRAIT_MAX}`)).toBeInTheDocument();
     const nav = within(screen.getByRole('navigation', { name: 'Main' }));
     await userEvent.click(nav.getByRole('link', { name: 'Dex' }));
-    await screen.findByRole('searchbox');
+    await screen.findByRole('searchbox', {}, LOAD_WAIT);
     await userEvent.click(nav.getByRole('link', { name: 'GM' }));
-    expect(await screen.findByRole('heading', { name: 'Snover' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Snover' }, LOAD_WAIT)).toBeInTheDocument();
     expect(screen.getByText(`Happiness 3 / ${BOND_TRAIT_MAX}`)).toBeInTheDocument();
     expect(screen.getByText('Snover · Rookie · Random')).toBeInTheDocument();
     expect((await form()).getByLabelText('Pokémon')).toHaveValue('Snover');
@@ -109,7 +120,7 @@ describe('the GM generator screen', () => {
   it("doesn't say every attribute is at its limit when one has room", async () => {
     await renderApp('#/gm');
     await generate('Snover', 'Advanced');
-    await screen.findByRole('heading', { name: 'Snover' });
+    await screen.findByRole('heading', { name: 'Snover' }, LOAD_WAIT);
     expect(screen.queryByText('Every attribute is at its limit.')).toBeNull();
   });
 });
