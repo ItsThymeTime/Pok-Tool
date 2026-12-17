@@ -9,6 +9,7 @@ import { MovesSection } from '../sheet/MovesSection';
 import { VitalsSection } from '../sheet/VitalsSection';
 import sheetStyles from '../sheet/sheet.module.css';
 import { displayName } from '../sheet/useSheet';
+import { GeneratedActions } from './GeneratedActions';
 import { GeneratorForm } from './GeneratorForm';
 import { useGm } from './GmContext';
 import styles from './gm.module.css';
@@ -37,6 +38,8 @@ function GeneratedSheet() {
           <BondSection {...view} />
         </div>
       </div>
+      {/* A new Pokémon starts with no Sent or Copied message. */}
+      <GeneratedActions key={view.sheet.uid} view={view} />
     </article>
   );
 }

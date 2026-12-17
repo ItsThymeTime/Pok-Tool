@@ -13,6 +13,8 @@ import { cappedNotice } from './useGeneratedView';
 
 /** Waits for data loading: the 1 s default is too short under a full parallel run. */
 const LOAD_WAIT = { timeout: 5_000 };
+/** Longer than LOAD_WAIT, so a missing element fails with its own message. */
+const APP_TEST_TIMEOUT_MS = 20_000;
 
 /** The generator form: the sheet below it has its own Rank select. */
 const form = async () =>
@@ -27,7 +29,7 @@ async function generate(name: string, rank?: string) {
   await userEvent.click(f.getByRole('button', { name: 'Generate' }));
 }
 
-describe('the GM generator screen', () => {
+describe('the GM generator screen', { timeout: APP_TEST_TIMEOUT_MS }, () => {
   useFixtureData();
   afterEach(() => vi.restoreAllMocks());
 
