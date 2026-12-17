@@ -16,6 +16,8 @@ export interface GmState {
   label: string | null;
   /** Why the last Generate made nothing, or null. */
   notice: string | null;
+  /** Whether the latest Generate is still loading data. */
+  generating: boolean;
   setSpeciesQuery(q: string): void;
   setRank(r: Rank | null): void;
   setMode(m: StatMode): void;

@@ -25,11 +25,13 @@ export function GmProvider({ children }: { children: ReactNode }) {
   const [sheet, setSheet] = useState<PokemonSheet | null>(null);
   const [label, setLabel] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
   // Only the latest Generate may set the result, if an earlier one finishes after it.
   const latest = useRef(0);
 
   const generate = useCallback(async () => {
     const run = ++latest.current;
+    setGenerating(true);
     try {
       const index = await loadPokemonIndex();
       const chosen = matchSpecies(index, speciesQuery);
@@ -58,6 +60,8 @@ export function GmProvider({ children }: { children: ReactNode }) {
       // A failed fetch stays cached until cleared, so clear it: the next press loads again.
       clearDataCache();
       if (run === latest.current) setNotice(LOAD_FAILED);
+    } finally {
+      if (run === latest.current) setGenerating(false);
     }
   }, [speciesQuery, rank, mode]);
 
@@ -73,13 +77,14 @@ export function GmProvider({ children }: { children: ReactNode }) {
       sheet,
       label,
       notice,
+      generating,
       setSpeciesQuery,
       setRank,
       setMode,
       generate,
       update,
     }),
-    [speciesQuery, rank, mode, sheet, label, notice, generate, update],
+    [speciesQuery, rank, mode, sheet, label, notice, generating, generate, update],
   );
   return <GmContext value={value}>{children}</GmContext>;
 }

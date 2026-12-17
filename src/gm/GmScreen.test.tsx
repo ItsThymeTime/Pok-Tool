@@ -57,6 +57,26 @@ describe('the GM generator screen', { timeout: APP_TEST_TIMEOUT_MS }, () => {
     }
   });
 
+  it('says Generating… while the data loads', async () => {
+    await renderApp('#/gm');
+    const f = await form();
+    // Hold back Snover's data file until the test lets it through.
+    const served = globalThis.fetch;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    vi.stubGlobal('fetch', async (url: string | URL) => {
+      if (String(url).endsWith('/pokemon/snover.json')) await held;
+      return served(url);
+    });
+    await userEvent.type(f.getByLabelText('Pokémon'), 'Snover');
+    await userEvent.click(f.getByRole('button', { name: 'Generate' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Generating…');
+    expect(f.getByRole('button', { name: 'Generate' })).toBeEnabled();
+    release();
+    expect(await screen.findByRole('heading', { name: 'Snover' }, LOAD_WAIT)).toBeInTheDocument();
+    expect(screen.queryByText('Generating…')).not.toBeInTheDocument();
+  });
+
   it('a failed load says so, and Generate tries again', async () => {
     await renderApp('#/gm');
     const f = await form();

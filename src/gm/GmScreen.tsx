@@ -45,10 +45,10 @@ function GeneratedSheet() {
 }
 
 function ModeLine() {
-  const { label, notice } = useGm();
+  const { label, notice, generating } = useGm();
   return (
     <p className={styles.modeLine} role="status">
-      {notice ?? label}
+      {generating ? 'Generating…' : (notice ?? label)}
     </p>
   );
 }
