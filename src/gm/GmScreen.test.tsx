@@ -6,7 +6,7 @@ import { GENERATED_SLOT } from '../game/generatorBuild';
 import { createSheet, deriveSheet } from '../game/pokemonSheet';
 import { BOND_TRAIT_MAX } from '../rules';
 import { species } from '../test/generatorFixtures';
-import { useFixtureData } from '../test/fixtureData';
+import { failNextFetch, useFixtureData } from '../test/fixtureData';
 import { renderApp } from '../test/renderApp';
 import { readSave, seedSave } from '../test/save';
 import { cappedNotice } from './useGeneratedView';
@@ -55,6 +55,23 @@ describe('the GM generator screen', { timeout: APP_TEST_TIMEOUT_MS }, () => {
       ).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: 'Abomasnow (Mega Form)' })).toBeNull();
     }
+  });
+
+  it('a failed load says so, and Generate tries again', async () => {
+    await renderApp('#/gm');
+    const f = await form();
+    await userEvent.type(f.getByLabelText('Pokémon'), 'Snover');
+    failNextFetch();
+    await userEvent.click(f.getByRole('button', { name: 'Generate' }));
+    expect(
+      await screen.findByText(
+        "Couldn't load the Pokédex data. Check your connection and press Generate again.",
+        {},
+        LOAD_WAIT,
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(f.getByRole('button', { name: 'Generate' }));
+    expect(await screen.findByRole('heading', { name: 'Snover' }, LOAD_WAIT)).toBeInTheDocument();
   });
 
   it('an unknown name disables Generate', async () => {

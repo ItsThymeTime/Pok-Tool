@@ -1,10 +1,19 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { loadMoves, loadNatures, loadPokemon, loadPokemonIndex } from '../data/client';
+import {
+  clearDataCache,
+  loadMoves,
+  loadNatures,
+  loadPokemon,
+  loadPokemonIndex,
+} from '../data/client';
 import { pickTarget } from '../game/generator';
 import { generatePokemon, type StatMode } from '../game/generatorBuild';
 import type { PokemonSheet } from '../game/pokemonSheet';
 import type { Rank } from '../rules';
 import { GmContext, matchSpecies, type GmState } from './GmContext';
+
+const LOAD_FAILED =
+  "Couldn't load the Pokédex data. Check your connection and press Generate again.";
 
 const MODE_NAMES: Record<StatMode, string> = { random: 'Random', optimized: 'Optimized' };
 
@@ -21,30 +30,35 @@ export function GmProvider({ children }: { children: ReactNode }) {
 
   const generate = useCallback(async () => {
     const run = ++latest.current;
-    const index = await loadPokemonIndex();
-    const chosen = matchSpecies(index, speciesQuery);
-    if (chosen === undefined) return;
-    const target = pickTarget(index, { speciesId: chosen?.id ?? null, rank }, Math.random);
-    if (!target) {
+    try {
+      const index = await loadPokemonIndex();
+      const chosen = matchSpecies(index, speciesQuery);
+      if (chosen === undefined) return;
+      const target = pickTarget(index, { speciesId: chosen?.id ?? null, rank }, Math.random);
+      if (!target) {
+        if (run === latest.current) setNotice(`No Pokémon can be generated at ${rank}.`);
+        return;
+      }
+      const [species, moves, natures] = await Promise.all([
+        loadPokemon(target.summary.file),
+        loadMoves(),
+        loadNatures(),
+      ]);
       if (run !== latest.current) return;
-      setNotice(`No Pokémon can be generated at ${rank}.`);
-      return;
+      const generated = generatePokemon(
+        { species, rank: target.rank, mode, moves, natures, uid: crypto.randomUUID() },
+        Math.random,
+      );
+      setSheet(generated);
+      setNotice(null);
+      setLabel(
+        [chosen?.name ?? 'Random Pokémon', rank ?? 'Random rank', MODE_NAMES[mode]].join(' · '),
+      );
+    } catch {
+      // A failed fetch stays cached until cleared, so clear it: the next press loads again.
+      clearDataCache();
+      if (run === latest.current) setNotice(LOAD_FAILED);
     }
-    const [species, moves, natures] = await Promise.all([
-      loadPokemon(target.summary.file),
-      loadMoves(),
-      loadNatures(),
-    ]);
-    if (run !== latest.current) return;
-    const generated = generatePokemon(
-      { species, rank: target.rank, mode, moves, natures, uid: crypto.randomUUID() },
-      Math.random,
-    );
-    setSheet(generated);
-    setNotice(null);
-    setLabel(
-      [chosen?.name ?? 'Random Pokémon', rank ?? 'Random rank', MODE_NAMES[mode]].join(' · '),
-    );
   }, [speciesQuery, rank, mode]);
 
   const update = useCallback((change: (s: PokemonSheet) => PokemonSheet) => {
