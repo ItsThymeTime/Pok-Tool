@@ -31,9 +31,8 @@ export function About() {
   return (
     <Panel title="About">
       <div className={styles.about}>
+        <p>PokéTool is an unofficial, fan-made helper for playing Pokérole 3.0.</p>
         <p>
-          PokéTool is an unofficial, fan-made helper for playing Pokérole 3.0.
-          <br />
           The tool includes a Pokédex, Pokémon and trainer sheets, a dice roller, and GM tools to
           generate Pokémon.
         </p>
