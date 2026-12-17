@@ -16,19 +16,34 @@ import {
 /** Returns a number in [0, 1), like `Math.random`. */
 export type Rng = () => number;
 
-/** The weight of every rank for a species with this suggested rank: 0 outside the spread. */
-export function rankOdds(suggested: Rank): Record<Rank, number> {
+/**
+ * The weight of every rank for a species with this suggested rank: 0 outside the spread.
+ * A rank below the suggested one where it learns no move yet (below `firstMoveRank`) gives its
+ * weight to the suggested rank, so a random Legendary never comes out with no moves
+ * (Colton, 2026-12-17).
+ */
+export function rankOdds(suggested: Rank, firstMoveRank: Rank | null = null): Record<Rank, number> {
   const odds = Object.fromEntries(RANKS.map((r) => [r, 0])) as Record<Rank, number>;
   const at = rankIndex(suggested);
+  const lowest = firstMoveRank === null ? 0 : rankIndex(firstMoveRank);
   odds[suggested] = SUGGESTED_RANK_WEIGHT;
   for (let step = 1; step <= STANDARD_RANK_SPREAD; step++) {
     for (const index of [at - step, at + step]) {
       const rank = RANKS[index];
-      // A side that falls off the end of the ranks gives its weight to the suggested rank.
-      if (rank) odds[rank] += ADJACENT_RANK_WEIGHT;
+      // A side that falls off the end of the ranks, or a lower rank where it learns no move
+      // yet, gives its weight to the suggested rank.
+      if (rank && (index >= at || index >= lowest)) odds[rank] += ADJACENT_RANK_WEIGHT;
       else odds[suggested] += ADJACENT_RANK_WEIGHT;
     }
   }
+  // A random rank never lands where it learns no move (Colton, 2026-12-17): Zygarde 10% is
+  // suggested at Ace but learns everything at Master.
+  let removed = 0;
+  for (const rank of RANKS.slice(0, lowest)) {
+    removed += odds[rank];
+    odds[rank] = 0;
+  }
+  if (firstMoveRank !== null && RANKS.every((r) => odds[r] === 0)) odds[firstMoveRank] = removed;
   return odds;
 }
 
@@ -63,9 +78,9 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
 }
 
 /** A rank rolled from a species' odds. */
-export function rollRank(suggested: Rank, rng: Rng): Rank {
-  const odds = rankOdds(suggested);
-  return pickWeighted(RANKS, (r) => odds[r], rng) ?? suggested;
+export function rollRank(summary: PokemonSummary, rng: Rng): Rank {
+  const odds = rankOdds(summary.suggestedRank, summary.firstMoveRank);
+  return pickWeighted(RANKS, (r) => odds[r], rng) ?? summary.suggestedRank;
 }
 
 /** The species that can be picked at random: no Megas, nothing on the excluded list. */
@@ -90,8 +105,12 @@ export function pickTarget(
     summary = pickOne(randomPool(index), rng);
   } else {
     const rank = input.rank;
-    summary = pickWeighted(randomPool(index), (s) => rankOdds(s.suggestedRank)[rank], rng);
+    summary = pickWeighted(
+      randomPool(index),
+      (s) => rankOdds(s.suggestedRank, s.firstMoveRank)[rank],
+      rng,
+    );
   }
   if (!summary) return null;
-  return { summary, rank: input.rank ?? rollRank(summary.suggestedRank, rng) };
+  return { summary, rank: input.rank ?? rollRank(summary, rng) };
 }

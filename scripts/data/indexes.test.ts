@@ -47,7 +47,25 @@ describe('buildSummaries', () => {
       goodStarter: true,
       isMega: false,
       image: 'charcadet.png',
+      firstMoveRank: 'Starter',
     }));
+
+  it('firstMoveRank is the lowest rank of a move that resolves, or null', () => {
+    const base = byName('Charcadet');
+    const late = {
+      ...base,
+      _id: 'late',
+      Moves: [
+        { Name: 'Any Move', Learned: 'Starter' as const },
+        { Name: 'Ember', Learned: 'Ace' as const },
+        { Name: 'Leer', Learned: 'Expert' as const },
+      ],
+    };
+    const none = { ...base, _id: 'none', Moves: [] };
+    const out = buildSummaries({ ...data, pokemon: [late, none] });
+    expect(out.find((s) => s.id === 'late')?.firstMoveRank).toBe('Expert');
+    expect(out.find((s) => s.id === 'none')?.firstMoveRank).toBeNull();
+  });
 
   it('sorts by dex number', () => {
     const numbers = summaries.map((s) => s.number);

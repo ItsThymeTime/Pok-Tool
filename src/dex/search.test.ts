@@ -16,6 +16,7 @@ function mon(name: string, number: number, extra: Partial<PokemonSummary> = {}):
     goodStarter: false,
     isMega: false,
     image: '',
+    firstMoveRank: 'Starter',
     ...extra,
   };
 }

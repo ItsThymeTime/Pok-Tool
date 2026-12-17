@@ -16,6 +16,11 @@ export interface PokemonSummary {
   goodStarter: boolean;
   isMega: boolean;
   image: string;
+  /**
+   * The lowest rank it learns a move at (counting only moves in the dataset), or null when it
+   * learns none. The generator never rolls a lower rank below its suggested one (Colton, 2026-12-17).
+   */
+  firstMoveRank: Rank | null;
 }
 
 /**

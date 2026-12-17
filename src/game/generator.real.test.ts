@@ -7,8 +7,8 @@ import { GENERATOR_EXCLUDED_IDS, RANKS } from '../rules';
 import { useRealData } from '../test/fixtureData';
 import { legalProblems } from '../test/legal';
 import { seededRng } from '../test/rng';
-import { pickTarget } from './generator';
-import { generatePokemon, type StatMode } from './generatorBuild';
+import { pickTarget, rankOdds } from './generator';
+import { generatePokemon, learnableMoves, type StatMode } from './generatorBuild';
 
 /** Every species × every rank × both modes: about 20,000 builds. */
 const SWEEP_TIMEOUT_MS = 180_000;
@@ -55,6 +55,23 @@ describe('the generator on the real dataset', () => {
         bad.push(target.summary.id);
     }
     expect(bad).toEqual([]);
+  });
+
+  it('a randomly rolled rank always leaves it moves to learn', () => {
+    // Colton, 2026-12-17: a Legendary that learns nothing below its suggested rank never rolls lower.
+    const index = read<PokemonSummary[]>('pokemon-index.json');
+    const moves = read<MoveRecord[]>('moves.json');
+    const empty: string[] = [];
+    for (const summary of index) {
+      if (summary.firstMoveRank === null) continue;
+      const species = read<PokemonRecord>(`pokemon/${summary.file}.json`);
+      for (const rank of RANKS) {
+        const rolled = rankOdds(summary.suggestedRank, summary.firstMoveRank)[rank] > 0;
+        if (rolled && learnableMoves(species, rank, moves).length === 0)
+          empty.push(`${summary.id} ${rank}`);
+      }
+    }
+    expect(empty).toEqual([]);
   });
 
   it('every rank can be generated with the Pokémon left blank', () => {

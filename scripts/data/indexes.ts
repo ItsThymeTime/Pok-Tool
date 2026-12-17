@@ -7,6 +7,7 @@ import type {
 } from '../../src/data/types.ts';
 import type { Dataset } from './load.ts';
 import { normalizeName } from '../../src/data/normalize.ts';
+import { RANKS, type Rank } from '../../src/rules/ranks.ts';
 import type { RawPokemon } from './schemas.ts';
 
 /** URL-safe file name for an id: every character outside [a-z0-9-] becomes '-'. */
@@ -24,8 +25,17 @@ export function nameIndex(records: { Name: string; _id: string }[]): Map<string,
   return new Map(records.map((r) => [normalizeName(r.Name), r._id]));
 }
 
+/** The lowest rank of a learnset entry that names a move in the dataset; null when none does. */
+function firstMoveRank(p: RawPokemon, moveIds: Map<string, string>): Rank | null {
+  const ranks = p.Moves.filter((m) => moveIds.has(normalizeName(m.Name))).map((m) =>
+    RANKS.indexOf(m.Learned),
+  );
+  return ranks.length === 0 ? null : RANKS[Math.min(...ranks)];
+}
+
 export function buildSummaries(d: Dataset): PokemonSummary[] {
   const byFile = new Map<string, string>();
+  const moveIds = nameIndex(d.moves);
   const summaries = d.pokemon.map((p): PokemonSummary => {
     const file = fileSlug(p._id);
     const clash = byFile.get(file);
@@ -45,6 +55,7 @@ export function buildSummaries(d: Dataset): PokemonSummary[] {
       goodStarter: p.GoodStarter,
       isMega: isMega(p),
       image: p.Image,
+      firstMoveRank: firstMoveRank(p, moveIds),
     };
   });
   return summaries.sort(

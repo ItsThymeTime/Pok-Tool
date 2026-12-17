@@ -17,6 +17,7 @@ function summary(id: string, suggestedRank: Rank = 'Standard', isMega = false): 
     goodStarter: false,
     isMega,
     image: '',
+    firstMoveRank: 'Starter',
   };
 }
 
@@ -35,6 +36,31 @@ describe('rankOdds', () => {
 
   it('a Legendary uses the same rule', () =>
     expect(rankOdds('Ace')).toEqual(only({ Expert: 20, Ace: 60, Master: 20 })));
+
+  it('a lower rank where it knows no moves gives its weight to the suggested rank', () => {
+    // Colton, 2026-12-17: Mewtwo (Ace) learns nothing below Ace, so it never rolls Expert.
+    expect(rankOdds('Ace', 'Ace')).toEqual(only({ Ace: 80, Master: 20 }));
+    expect(rankOdds('Ace', 'Expert')).toEqual(only({ Expert: 20, Ace: 60, Master: 20 }));
+    // Zygarde 10% (Ace) learns nothing below Master: a random rank never lands where it has no moves.
+    expect(rankOdds('Ace', 'Master')).toEqual(only({ Master: 20 }));
+    // Further up than the spread reaches, the whole weight goes to its first move rank.
+    expect(rankOdds('Standard', 'Ace')).toEqual(only({ Ace: 100 }));
+    // A species with no moves at all keeps the usual odds.
+    expect(rankOdds('Ace', null)).toEqual(only({ Expert: 20, Ace: 60, Master: 20 }));
+  });
+
+  it('the species pick uses its first move rank', () => {
+    const late = { ...summary('late', 'Ace'), firstMoveRank: 'Ace' as const };
+    expect(pickTarget([late], { speciesId: null, rank: 'Expert' }, seededRng(1))).toBeNull();
+    for (let seed = 0; seed < 50; seed++)
+      expect(pickTarget([late], { speciesId: 'late', rank: null }, seededRng(seed))?.rank).not.toBe(
+        'Expert',
+      );
+    // Chosen by hand, a rank with no moves is still allowed.
+    expect(pickTarget([late], { speciesId: 'late', rank: 'Expert' }, seededRng(1))?.rank).toBe(
+      'Expert',
+    );
+  });
 });
 
 describe('species pick', () => {
