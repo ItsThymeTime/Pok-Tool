@@ -16,6 +16,7 @@ import {
 } from '../rules';
 import type { Rng } from './generator';
 import { pickOne, shuffle } from './generator';
+import { generateOptimized } from './generatorOptimized';
 import {
   attributeBase,
   changeAttribute,
@@ -165,7 +166,7 @@ export function insightOf(sheet: PokemonSheet, species: PokemonRecord): number {
 
 /** A complete, rules-legal generated Pokémon. */
 export function generatePokemon(input: GenerateInput, rng: Rng): PokemonSheet {
-  if (input.mode === 'optimized') throw new Error('Optimized mode is not built yet');
+  if (input.mode === 'optimized') return generateOptimized(input, rng);
   const { species } = input;
   let sheet = baseSheet(input, rng);
   sheet = spreadAttributesRandom(sheet, species, rng);
