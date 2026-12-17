@@ -2,6 +2,7 @@ import { useCallback, useRef, type ReactNode } from 'react';
 import { useDice } from '../dice/DiceContext';
 import { DiceDrawer } from '../dice/DiceDrawer';
 import { DiceProvider } from '../dice/DiceProvider';
+import { GmProvider } from '../gm/GmProvider';
 import { Link } from 'react-router';
 import { SaveProvider } from '../save/SaveProvider';
 import { defaultSaveStore } from '../save/store';
@@ -16,7 +17,9 @@ export function DeviceShell({ children }: { children: ReactNode }) {
   return (
     <SaveProvider store={defaultSaveStore()}>
       <DiceProvider>
-        <Device>{children}</Device>
+        <GmProvider>
+          <Device>{children}</Device>
+        </GmProvider>
       </DiceProvider>
     </SaveProvider>
   );

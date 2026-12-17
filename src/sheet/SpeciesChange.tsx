@@ -184,7 +184,8 @@ export function SpeciesChange(view: SheetView) {
   const [notice, setNotice] = useState<string | null>(null);
 
   const family = families.find((f) => f.id === species.familyId);
-  const evolutions: Choice[] = evolutionOptions(species._id, family)
+  // Evolving spends Training Points and the trainer's stones, so a generated Pokémon can't.
+  const evolutions: Choice[] = (view.saved ? evolutionOptions(species._id, family) : [])
     .filter((o) => affordable(o, sheet.trainingPoints))
     .flatMap((option) => {
       const summary = index.find((s) => s.id === option.targetId);

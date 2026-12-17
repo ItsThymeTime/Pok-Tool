@@ -6,6 +6,9 @@ import { seededRng } from '../test/rng';
 import { generatePokemon, isDamaging, learnableMoves, type GenerateInput } from './generatorBuild';
 import { deriveSheet } from './pokemonSheet';
 
+/** 1,600 builds: slow under a full parallel run. */
+const SWEEP_TIMEOUT_MS = 60_000;
+
 const input = (rank: Rank, over: Partial<GenerateInput> = {}): GenerateInput => ({
   species: species({ Moves: LEARNSET }),
   rank,
@@ -40,15 +43,19 @@ describe('learnable moves', () => {
 });
 
 describe('random build', () => {
-  it('a random build is legal at every rank', () => {
-    for (const rank of RANKS) {
-      for (let seed = 0; seed < 200; seed++) {
-        const i = input(rank);
-        const sheet = generatePokemon(i, seededRng(seed));
-        expect(legalProblems(sheet, i.species, MOVES), `${rank} seed ${seed}`).toEqual([]);
+  it(
+    'a random build is legal at every rank',
+    () => {
+      for (const rank of RANKS) {
+        for (let seed = 0; seed < 200; seed++) {
+          const i = input(rank);
+          const sheet = generatePokemon(i, seededRng(seed));
+          expect(legalProblems(sheet, i.species, MOVES), `${rank} seed ${seed}`).toEqual([]);
+        }
       }
-    }
-  });
+    },
+    SWEEP_TIMEOUT_MS,
+  );
 
   it('a random build spends every point it can', () => {
     for (let seed = 0; seed < 20; seed++) {

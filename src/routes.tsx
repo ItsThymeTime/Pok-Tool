@@ -10,7 +10,7 @@ import { PokemonSearchScreen } from './dex/screens/PokemonSearchScreen';
 import { OptionsScreen } from './options/OptionsScreen';
 import { BoxScreen } from './screens/BoxScreen';
 import { TrainerSheetScreen } from './trainer/TrainerSheetScreen';
-import { GmScreen } from './screens/GmScreen';
+import { GmScreen } from './gm/GmScreen';
 import { PokemonSheetScreen } from './sheet/PokemonSheetScreen';
 import { DeviceShell } from './shell/DeviceShell';
 

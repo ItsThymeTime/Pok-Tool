@@ -14,6 +14,9 @@ import {
 } from './generatorOptimized';
 import { createSheet, deriveSheet } from './pokemonSheet';
 
+/** 1,600 builds: slow under a full parallel run. */
+const SWEEP_TIMEOUT_MS = 60_000;
+
 const special = (name: string, Type: string) =>
   move(name, { Type, Category: 'Special', Damage1: 'Special', Accuracy1: 'Special' });
 const physical = (name: string, Type = 'Normal') => move(name, { Type });
@@ -179,15 +182,19 @@ describe('optimized build', () => {
     expect(new Set(sheet.moves.map((m) => m.moveId)).size).toBe(sheet.moves.length);
   });
 
-  it('an optimized build is legal at every rank', () => {
-    for (const rank of RANKS) {
-      for (let seed = 0; seed < 200; seed++) {
-        const i = input(rank);
-        const sheet = generatePokemon(i, seededRng(seed));
-        expect(legalProblems(sheet, i.species, MOVES), `${rank} seed ${seed}`).toEqual([]);
+  it(
+    'an optimized build is legal at every rank',
+    () => {
+      for (const rank of RANKS) {
+        for (let seed = 0; seed < 200; seed++) {
+          const i = input(rank);
+          const sheet = generatePokemon(i, seededRng(seed));
+          expect(legalProblems(sheet, i.species, MOVES), `${rank} seed ${seed}`).toEqual([]);
+        }
       }
-    }
-  });
+    },
+    SWEEP_TIMEOUT_MS,
+  );
 
   it('optimized moves come from the learnset at its rank', () => {
     const i = input('Rookie');

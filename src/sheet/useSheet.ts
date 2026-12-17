@@ -26,6 +26,11 @@ export interface SheetView {
   bond: BondStanding;
   /** Saves a change to this Pokémon and the trainer in one write. */
   updateWithTrainer(change: PokemonWithTrainerChange): void;
+  /**
+   * True for a Pokémon in the save; false for the GM's generated one, which hides the parts
+   * that need the save (Evolve, the Battle form row).
+   */
+  saved: boolean;
 }
 
 /** No Pokémon has this uid, or its species `_id` isn't in the dataset any more. */
@@ -58,6 +63,7 @@ export function useSheet(uid: string): SheetView | MissingSheet {
     trainer: data.trainer,
     bond,
     updateWithTrainer: (change) => updatePokemonWithTrainer(uid, change),
+    saved: true,
   };
 }
 

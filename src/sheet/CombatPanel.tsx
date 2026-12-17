@@ -176,7 +176,8 @@ export function CombatPanel(view: SheetView) {
           />
         )}
       </div>
-      <BattleForms view={view} onNotice={setFormNotice} />
+      {/* A battle form needs the trainer's Key Stone, so a generated Pokémon has none. */}
+      {view.saved && <BattleForms view={view} onNotice={setFormNotice} />}
       <div className={styles.pickList}>
         <button
           type="button"
