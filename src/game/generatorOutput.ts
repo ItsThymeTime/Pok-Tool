@@ -1,7 +1,7 @@
 /** What the GM screen does with a generated Pokémon: Mega to normal form, and Copy as text. */
 import type { MoveRecord, PokemonRecord } from '../data/records';
 import type { EvolutionFamily } from '../data/types';
-import { POKEMON_ATTRIBUTES, POKEMON_SKILLS, SOCIAL_ATTRIBUTES } from '../rules';
+import { POKEMON_ATTRIBUTES, POKEMON_SKILLS, SOCIAL_ATTRIBUTES, SWITCH_FORMS } from '../rules';
 import { changeSpecies } from './evolution';
 import type { Rng } from './generator';
 import { pickOne } from './generator';
@@ -9,17 +9,25 @@ import { rollableAbilities } from './generatorBuild';
 import { movePools, sheetStats } from './moveRoll';
 import type { PokemonSheet, SheetDerived } from './pokemonSheet';
 
-/** The normal form a Mega comes from (its `Mega` edge), or null when it isn't a Mega. */
-export function megaBaseId(megaId: string, family: EvolutionFamily | undefined): string | null {
-  return family?.edges.find((e) => e.kind === 'Mega' && e.to === megaId)?.from ?? null;
+/**
+ * The normal forms a battle form switches on from: a Mega's base, or a switch form's (Primal,
+ * Crowned, Battle Bond; Ultra Burst has two, Dusk Mane and Dawn Wings). Empty for anything
+ * else. Sent to the Box, a battle form arrives as one of these (Colton, 2026-12-16 and -17).
+ */
+export function normalFormIds(formId: string, family: EvolutionFamily | undefined): string[] {
+  const isSwitchForm = Object.hasOwn(SWITCH_FORMS, formId);
+  const from = (family?.edges ?? [])
+    .filter((e) => e.to === formId && (e.kind === 'Mega' || isSwitchForm))
+    .map((e) => e.from);
+  return [...new Set(from)];
 }
 
 /**
- * A Mega turned into its normal form, for the Box: points cut to the normal form's limits.
+ * A battle form turned into its normal form, for the Box: points cut to the normal form's limits.
  * It keeps its ability when the normal form has it as Ability 1 or 2; otherwise one of those
  * at random (design 2026-12-16).
  */
-export function megaToNormal(sheet: PokemonSheet, normal: PokemonRecord, rng: Rng): PokemonSheet {
+export function toNormalForm(sheet: PokemonSheet, normal: PokemonRecord, rng: Rng): PokemonSheet {
   const abilities = rollableAbilities(normal);
   const ability = abilities.includes(sheet.ability)
     ? sheet.ability

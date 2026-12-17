@@ -11,8 +11,8 @@ import {
 } from '../data/client';
 import dex from '../dex/dex.module.css';
 import { sheetHref } from '../dex/links';
-import { megaBaseId, megaToNormal, pokemonText } from '../game/generatorOutput';
-import type { PokemonSheet } from '../game/pokemonSheet';
+import { normalFormIds, pokemonText, toNormalForm } from '../game/generatorOutput';
+import type { PokemonSummary } from '../data/types';
 import { useSave } from '../save/SaveContext';
 import { slotLabel } from '../save/slots';
 import sheetStyles from '../sheet/sheet.module.css';
@@ -32,26 +32,33 @@ export function GeneratedActions({ view }: { view: SheetView }) {
   const natures = use(loadNatures());
   const [sent, setSent] = useState<SendOutcome>(null);
   const [copy, setCopy] = useState<CopyOutcome>(null);
+  /** The normal forms to choose between, when a battle form has more than one (Ultra Burst). */
+  const [choosing, setChoosing] = useState<PokemonSummary[] | null>(null);
   const { sheet } = view;
+  const family = families.find((f) => f.id === view.species.familyId);
+  /** A Mega or switch form goes to the Box as its normal form (Colton, 2026-12-16 and -17). */
+  const normalForms = normalFormIds(sheet.speciesId, family).flatMap(
+    (id) => index.find((s) => s.id === id) ?? [],
+  );
 
-  /** A Mega goes to the Box as its normal form (design 2026-12-16); anything else as it is. */
-  const forTheBox = async (): Promise<PokemonSheet> => {
-    if (!index.find((s) => s.id === sheet.speciesId)?.isMega) return sheet;
-    const family = families.find((f) => f.id === view.species.familyId);
-    const normal = index.find((s) => s.id === megaBaseId(sheet.speciesId, family));
-    if (!normal) return sheet;
-    return megaToNormal(sheet, await loadPokemon(normal.file), Math.random);
-  };
-
-  const send = async () => {
-    const { slot: _, ...portable } = await forTheBox();
-    // Each press adds another copy: importPokemon gives a uid already in the save a new one.
+  /** Sends a copy, as `normal` when given. Each press adds another copy: importPokemon gives a
+   * uid already in the save a new one. */
+  const sendAs = async (normal: PokemonSummary | null) => {
+    setChoosing(null);
+    const boxed = normal ? toNormalForm(sheet, await loadPokemon(normal.file), Math.random) : sheet;
+    const { slot: _, ...portable } = boxed;
     const result = importPokemon(portable, { replace: false });
     setSent(
       result.ok
         ? { kind: 'sent', uid: result.uid, where: slotLabel(result.slot, data.boxNames) }
         : { kind: 'full' },
     );
+  };
+
+  const send = () => {
+    setSent(null);
+    if (normalForms.length > 1) setChoosing(normalForms);
+    else void sendAs(normalForms[0] ?? null);
   };
 
   const copyText = async () => {
@@ -79,7 +86,7 @@ export function GeneratedActions({ view }: { view: SheetView }) {
         >
           Re-roll
         </button>
-        <button type="button" className={`${dex.chip} ${dex.chipOn}`} onClick={() => void send()}>
+        <button type="button" className={`${dex.chip} ${dex.chipOn}`} onClick={send}>
           Send to Box
         </button>
         <ExportButton content={pokemonContent(sheet)}>Export</ExportButton>
@@ -87,6 +94,19 @@ export function GeneratedActions({ view }: { view: SheetView }) {
           Copy as text
         </button>
       </div>
+      {choosing && (
+        <div role="group" aria-label="Send to the Box as" className={sheetStyles.sheetActions}>
+          <p>Send it to the Box as:</p>
+          {choosing.map((s) => (
+            <button key={s.id} type="button" className={dex.chip} onClick={() => void sendAs(s)}>
+              {s.name}
+            </button>
+          ))}
+          <button type="button" className={dex.chip} onClick={() => setChoosing(null)}>
+            Cancel
+          </button>
+        </div>
+      )}
       {sent?.kind === 'sent' && (
         <p role="status">
           Sent to {sent.where} · <Link to={sheetHref(sent.uid)}>Open sheet</Link>

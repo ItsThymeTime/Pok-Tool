@@ -3,7 +3,7 @@ import type { EvolutionFamily } from '../data/types';
 import { move, species } from '../test/generatorFixtures';
 import { seededRng } from '../test/rng';
 import { GENERATED_SLOT } from './generatorBuild';
-import { megaBaseId, megaToNormal, pokemonText } from './generatorOutput';
+import { normalFormIds, pokemonText, toNormalForm } from './generatorOutput';
 import { createSheet, deriveSheet, type PokemonSheet } from './pokemonSheet';
 
 const family: EvolutionFamily = {
@@ -16,13 +16,44 @@ const family: EvolutionFamily = {
   ],
 };
 
-describe('mega to normal form', () => {
-  it("megaBaseId finds the Mega's normal form", () =>
-    expect(megaBaseId('abomasnow-mega-form', family)).toBe('abomasnow'));
+describe('battle form to normal form', () => {
+  it("normalFormIds finds the Mega's normal form", () =>
+    expect(normalFormIds('abomasnow-mega-form', family)).toEqual(['abomasnow']));
 
-  it('megaBaseId is null for a non-Mega', () => {
-    expect(megaBaseId('abomasnow', family)).toBeNull();
-    expect(megaBaseId('abomasnow-mega-form', undefined)).toBeNull();
+  it('normalFormIds is empty for a Pokémon that is no battle form', () => {
+    expect(normalFormIds('abomasnow', family)).toEqual([]);
+    expect(normalFormIds('abomasnow-mega-form', undefined)).toEqual([]);
+  });
+
+  it('normalFormIds finds the base of a switch form, and both bases of Ultra Burst', () => {
+    // Colton, 2026-12-17: switch forms go to the Box as their normal form, like Megas.
+    const greninja: EvolutionFamily = {
+      id: 'froakie',
+      roots: ['froakie'],
+      members: ['froakie', 'greninja', 'greninja-battle-bond-form'],
+      edges: [
+        { from: 'froakie', to: 'greninja', kind: 'Level' },
+        { from: 'greninja', to: 'greninja-battle-bond-form', kind: 'Form' },
+      ],
+    };
+    expect(normalFormIds('greninja-battle-bond-form', greninja)).toEqual(['greninja']);
+    const necrozma: EvolutionFamily = {
+      id: 'necrozma',
+      roots: ['necrozma'],
+      members: [],
+      edges: [
+        { from: 'necrozma', to: 'necrozma-dusk-mane-form', kind: 'Special' },
+        { from: 'necrozma', to: 'necrozma-dawn-wings-form', kind: 'Special' },
+        { from: 'necrozma-dusk-mane-form', to: 'necrozma-ultra-burst-form', kind: 'Special' },
+        { from: 'necrozma-dawn-wings-form', to: 'necrozma-ultra-burst-form', kind: 'Special' },
+      ],
+    };
+    expect(normalFormIds('necrozma-ultra-burst-form', necrozma)).toEqual([
+      'necrozma-dusk-mane-form',
+      'necrozma-dawn-wings-form',
+    ]);
+    // Dusk Mane itself is an ordinary evolution, not a battle form.
+    expect(normalFormIds('necrozma-dusk-mane-form', necrozma)).toEqual([]);
   });
 
   const mega = species({
@@ -48,8 +79,8 @@ describe('mega to normal form', () => {
     attributePoints: { Strength: 4, Dexterity: 1, Vitality: 1, Special: 1, Insight: 1 },
   });
 
-  it('megaToNormal keeps points that fit and cuts the rest', () => {
-    const sheet = megaToNormal(megaSheet('Snow Warning'), normal, seededRng(1));
+  it('toNormalForm keeps points that fit and cuts the rest', () => {
+    const sheet = toNormalForm(megaSheet('Snow Warning'), normal, seededRng(1));
     expect(sheet.speciesId).toBe('abomasnow');
     expect(sheet.speciesName).toBe('Abomasnow');
     expect(sheet.attributePoints).toEqual({
@@ -61,13 +92,13 @@ describe('mega to normal form', () => {
     });
   });
 
-  it('megaToNormal keeps the ability when the normal form has it, else picks Ability1 or Ability2', () => {
-    expect(megaToNormal(megaSheet('Snow Warning'), normal, seededRng(1)).ability).toBe(
+  it('toNormalForm keeps the ability when the normal form has it, else picks Ability1 or Ability2', () => {
+    expect(toNormalForm(megaSheet('Snow Warning'), normal, seededRng(1)).ability).toBe(
       'Snow Warning',
     );
     const seen = new Set<string>();
     for (let seed = 0; seed < 100; seed++)
-      seen.add(megaToNormal(megaSheet('Mega Only'), normal, seededRng(seed)).ability);
+      seen.add(toNormalForm(megaSheet('Mega Only'), normal, seededRng(seed)).ability);
     expect([...seen].sort()).toEqual(['Snow Warning', 'Soundproof']);
   });
 });
