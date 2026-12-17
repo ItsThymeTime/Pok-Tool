@@ -19,4 +19,7 @@ beforeEach(() => {
 // synchronous `act`. Run user events outside `act` so React schedules them normally;
 // `findBy…` queries then wait for the data. (userEvent already turns off the act
 // environment while it runs, so this doesn't produce act warnings.)
-configure({ eventWrapper: (cb) => cb() });
+//
+// `findBy…` and `waitFor` wait up to 5 s, not 1 s: a full parallel run is slow enough that data
+// loads missed the 1 s wait (Colton, 2026-12-17).
+configure({ eventWrapper: (cb) => cb(), asyncUtilTimeout: 5_000 });

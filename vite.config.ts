@@ -8,5 +8,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
+    // Longer than the 5 s `findBy…` wait in setup.ts, so a missing element fails with its own
+    // message rather than a timeout.
+    testTimeout: 20_000,
   },
 });
