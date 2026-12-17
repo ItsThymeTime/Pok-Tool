@@ -274,4 +274,8 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
 15. The GM can edit the result before sending it to the Box. A Mega sent to the Box arrives as its normal form.
 16. One Pokémon at a time.
 
+**Decided by Colton (2026-12-17), Phase 4:**
+17. A random rank never lands where the Pokémon learns no moves. A lower rank with none gives its 20% to the suggested rank (123 species, mostly Legendaries, learn nothing below it), and Zygarde 10% (suggested Ace, every move at Master) always rolls Master. A rank the GM chooses is still allowed.
+18. Switch forms (Primal, Crowned, Battle Bond, Ultra Burst) sent to the Box arrive as their normal form, like Megas. Ultra Burst asks whether to send Dusk Mane or Dawn Wings.
+
 **Still open:** nothing blocking.
