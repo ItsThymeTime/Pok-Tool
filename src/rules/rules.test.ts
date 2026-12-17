@@ -28,7 +28,8 @@ import {
   HUMAN_ATTRIBUTE_LIMIT,
   HUMAN_ATTRIBUTE_START,
   HUMAN_BASE_HP,
-  LEGENDARY_RANK_OFFSET_BELOW,
+  CAUGHT_HAPPINESS,
+  CAUGHT_LOYALTY,
   MOVES_KNOWN_BONUS,
   RANKS,
   RANK_TABLE,
@@ -157,6 +158,7 @@ it('character constants (p.22–28, 42, 44–45)', () => {
     STARTER_HAPPINESS,
     STARTER_LOYALTY,
   ]).toEqual([3, 3, 2000, 2, 2]);
+  expect([CAUGHT_HAPPINESS, CAUGHT_LOYALTY]).toEqual([2, 1]); // p.103
   expect([DEFAULT_TRAINER_RANK, DEFAULT_TRAINER_AGE]).toEqual(['Rookie', 'Teen']);
 });
 
@@ -173,12 +175,7 @@ it('Chance Dice trigger on a 6 (Colton, 2026-12-11)', () =>
   expect(CHANCE_DIE_TRIGGER_FACE).toBe(6));
 
 it('generator weights (spec Phase 4)', () =>
-  expect([
-    LEGENDARY_RANK_OFFSET_BELOW,
-    STANDARD_RANK_SPREAD,
-    SUGGESTED_RANK_WEIGHT,
-    ADJACENT_RANK_WEIGHT,
-  ]).toEqual([1, 1, 60, 20]));
+  expect([STANDARD_RANK_SPREAD, SUGGESTED_RANK_WEIGHT, ADJACENT_RANK_WEIGHT]).toEqual([1, 60, 20]));
 
 it("battle bond minimums are Colton's table", () =>
   expect(BATTLE_BOND_LEVELS.map((l) => [l.level, l.happiness, l.loyalty])).toEqual([

@@ -22,6 +22,10 @@ export const STARTING_MONEY = 2000;
 export const STARTER_HAPPINESS = 2;
 /** Loyalty of a starter Pokémon (p.45). */
 export const STARTER_LOYALTY = 2;
+/** Happiness of a newly caught Pokémon (p.103). */
+export const CAUGHT_HAPPINESS = 2;
+/** Loyalty of a newly caught Pokémon (p.103). */
+export const CAUGHT_LOYALTY = 1;
 /** Standard adventures use Rookie trainers (p.41). */
 export const DEFAULT_TRAINER_RANK: Rank = 'Rookie';
 /** Standard adventures use Teen trainers (p.41). */
