@@ -43,13 +43,10 @@ describe('Options', () => {
     await waitFor(async () => expect((await readSave()).options.lethalDamage).toBe(false));
   });
 
-  it('About credits Pokérole and the dataset, with the data version', async () => {
+  it('About describes PokéTool and credits the dataset, with the data version', async () => {
     await renderApp('#/options');
     const about = within(await screen.findByRole('region', { name: 'About' }));
-    expect(about.getByRole('link', { name: 'Pokérole Project' })).toHaveAttribute(
-      'href',
-      'https://www.pokeroleproject.com/',
-    );
+    expect(about.getByText(/The tool includes a Pokédex/)).toBeInTheDocument();
     expect(about.getByRole('link', { name: 'Pokérole Dataset' })).toHaveAttribute(
       'href',
       'https://github.com/Pokerole-Software-Development/Pokerole-Data',
@@ -60,7 +57,9 @@ describe('Options', () => {
       'https://github.com/Pokerole-Software-Development/Pokerole-Data/tree/testsha',
     );
     expect(about.getByText(/11 Pokémon/)).toBeInTheDocument();
-    expect(about.getByText(/isn't affiliated with or endorsed by/)).toBeInTheDocument();
+    expect(
+      about.getByText('Pokémon is © Nintendo, Creatures Inc. and GAME FREAK inc.'),
+    ).toBeInTheDocument();
   });
 
   it('About comes after the options', async () => {

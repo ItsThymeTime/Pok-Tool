@@ -3,7 +3,6 @@ import { DATASET_REPO, loadMeta } from '../data/client';
 import { Panel } from '../dex/components/Panel';
 import styles from './options.module.css';
 
-const POKEROLE_SITE = 'https://www.pokeroleproject.com/';
 /** How many characters of the dataset's commit to show. */
 const SHORT_SHA_LENGTH = 7;
 
@@ -33,15 +32,10 @@ export function About() {
     <Panel title="About">
       <div className={styles.about}>
         <p>
-          PokéTool is an unofficial, fan-made helper for playing Pokérole 3.0: a Pokédex, Pokémon
-          and trainer sheets, dice and a GM generator.
-        </p>
-        <p>
-          Pokérole is written by the{' '}
-          <a href={POKEROLE_SITE} target="_blank" rel="noreferrer">
-            Pokérole Project
-          </a>
-          . Page numbers in PokéTool are from the Pokérole 3.0 corebook.
+          PokéTool is an unofficial, fan-made helper for playing Pokérole 3.0.
+          <br />
+          The tool includes a Pokédex, Pokémon and trainer sheets, a dice roller, and GM tools to
+          generate Pokémon.
         </p>
         <p>
           The Pokédex data and sprites come from the community{' '}
@@ -58,10 +52,7 @@ export function About() {
           , built {new Date(meta.builtAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
           {counts && `, with ${counts}`}.
         </p>
-        <p>
-          Pokémon is © Nintendo, Creatures Inc. and GAME FREAK inc. PokéTool isn&apos;t affiliated
-          with or endorsed by them or by the Pokérole Project.
-        </p>
+        <p>Pokémon is © Nintendo, Creatures Inc. and GAME FREAK inc.</p>
       </div>
     </Panel>
   );
