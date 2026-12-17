@@ -139,23 +139,29 @@ describe('the GM actions', { timeout: APP_TEST_TIMEOUT_MS }, () => {
     expect(screen.getByRole('heading', { name: 'Snover' })).toBeInTheDocument();
   });
 
-  it('re-roll replaces the result', async () => {
+  it('there is no Re-roll: Generate makes another (Colton, 2026-12-17)', async () => {
+    await renderApp('#/gm');
+    await generate('Snover', 'Rookie');
+    expect(screen.queryByRole('button', { name: 'Re-roll' })).not.toBeInTheDocument();
+  });
+
+  it('Generate again replaces the result', async () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     await renderApp('#/gm');
     await generate('Snover', 'Rookie');
     const first = await copied();
     random.mockClear().mockReturnValue(0.99);
-    await userEvent.click(screen.getByRole('button', { name: 'Re-roll' }));
+    await userEvent.click((await form()).getByRole('button', { name: 'Generate' }));
     await waitFor(() => expect(random).toHaveBeenCalled(), LOAD_WAIT);
     await waitFor(async () => expect(await copied()).not.toBe(first));
   });
 
-  it('re-roll replaces edits without asking', async () => {
+  it('Generate again replaces edits without asking', async () => {
     await renderApp('#/gm');
     await generate('Snover', 'Rookie');
     await userEvent.click(screen.getByRole('button', { name: 'Raise Happiness' }));
     expect(screen.getByText('Happiness 3 / 5')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Re-roll' }));
+    await userEvent.click((await form()).getByRole('button', { name: 'Generate' }));
     expect(await screen.findByText('Happiness 2 / 5', {}, LOAD_WAIT)).toBeInTheDocument();
   });
 

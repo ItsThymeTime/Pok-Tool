@@ -278,4 +278,10 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
 17. A random rank never lands where the Pokémon learns no moves. A lower rank with none gives its 20% to the suggested rank (123 species, mostly Legendaries, learn nothing below it), and Zygarde 10% (suggested Ace, every move at Master) always rolls Master. A rank the GM chooses is still allowed.
 18. Switch forms (Primal, Crowned, Battle Bond, Ultra Burst) sent to the Box arrive as their normal form, like Megas. Ultra Burst asks whether to send Dusk Mane or Dawn Wings.
 
+**Decided by Colton (2026-12-17), Phase 5 polish:**
+19. Phase 3d's backup calls stand: the reminder 14 days after the first change that isn't backed up, Later for 7 days, only a full export counts as a backup, no legality check on import, and a trainer picture that isn't image data is dropped. The group plays about once a week.
+20. A save that can't be opened gets "Replace with a backup file" on its error screen: a full save export, after a confirmation.
+21. Options ends with an About section: the dataset credit and version, and the Pokémon copyright line.
+22. The GM screen has no Re-roll button: Generate makes another. A generated Greninja needs no Battle Bond button there; the GM sets its Battle Bond and uses the button once it's in the Box.
+
 **Still open:** nothing blocking.

@@ -17,14 +17,12 @@ import { useSave } from '../save/SaveContext';
 import { slotLabel } from '../save/slots';
 import sheetStyles from '../sheet/sheet.module.css';
 import type { SheetView } from '../sheet/useSheet';
-import { useGm } from './GmContext';
 
 type SendOutcome = { kind: 'sent'; uid: string; where: string } | { kind: 'full' } | null;
 type CopyOutcome = 'copied' | 'blocked' | null;
 
-/** Re-roll, Send to Box, Export and Copy as text, under the generated sheet. */
+/** Send to Box, Export and Copy as text, under the generated sheet. Generate again makes another. */
 export function GeneratedActions({ view }: { view: SheetView }) {
-  const { generate } = useGm();
   const { data, importPokemon } = useSave();
   const index = use(loadPokemonIndex());
   const { families } = use(loadEvolutions());
@@ -75,17 +73,6 @@ export function GeneratedActions({ view }: { view: SheetView }) {
   return (
     <div>
       <div className={sheetStyles.sheetActions}>
-        <button
-          type="button"
-          className={dex.chip}
-          onClick={() => {
-            setSent(null);
-            setCopy(null);
-            void generate();
-          }}
-        >
-          Re-roll
-        </button>
         <button type="button" className={`${dex.chip} ${dex.chipOn}`} onClick={send}>
           Send to Box
         </button>
