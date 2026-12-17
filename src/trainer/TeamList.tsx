@@ -2,7 +2,6 @@ import { use } from 'react';
 import { Link } from 'react-router';
 import { loadItems, loadPokemon, loadPokemonIndex } from '../data/client';
 import type { PokemonSummary } from '../data/types';
-import box from '../box/box.module.css';
 import { Sprite } from '../dex/components/Sprite';
 import { sheetHref } from '../dex/links';
 import { deriveSheet, type PokemonSheet } from '../game/pokemonSheet';
@@ -26,8 +25,8 @@ function Hp({ sheet, file }: { sheet: PokemonSheet; file: string }) {
   const species = use(loadPokemon(file));
   const { currentHp, maxHp } = deriveSheet(sheet, species, options.defense);
   return (
-    <span>
-      HP {currentHp}/{maxHp}
+    <span className={styles.memberHp}>
+      HP: {currentHp}/{maxHp}
     </span>
   );
 }
@@ -36,14 +35,17 @@ function Member({ sheet, summary }: { sheet: PokemonSheet; summary: PokemonSumma
   const items = use(loadItems());
   const held = itemRefText(sheet.heldItem, items);
   return (
-    <Link to={sheetHref(sheet.uid)} className={box.mon}>
+    <Link to={sheetHref(sheet.uid)} className={styles.member}>
       {summary && <Sprite image={summary.image} size={SPRITE_SIZE} />}
-      <span className={box.monText}>
-        <span className={box.monName}>{displayName(sheet)}</span>
-        <span>{sheet.rank}</span>
-        {held && <span>{held}</span>}
-        {summary ? <Hp sheet={sheet} file={summary.file} /> : <span>HP ?</span>}
+      <span className={styles.memberText}>
+        <span className={styles.memberName}>{displayName(sheet)}</span>
+        {held && <span className={styles.memberItem}>{held}</span>}
       </span>
+      {summary ? (
+        <Hp sheet={sheet} file={summary.file} />
+      ) : (
+        <span className={styles.memberHp}>HP: ?</span>
+      )}
     </Link>
   );
 }
@@ -77,7 +79,7 @@ export function TeamList({ compact = false }: { compact?: boolean }) {
     );
   }
   return (
-    <ul className={box.list}>
+    <ul className={styles.team}>
       {party.map((p) => (
         <li key={p.uid}>
           <Member sheet={p} summary={byId.get(p.speciesId)} />

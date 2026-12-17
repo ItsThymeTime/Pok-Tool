@@ -30,7 +30,9 @@ describe('the trainer team', () => {
     await renderApp('#/box/trainer');
     const team = within(await screen.findByRole('region', { name: 'Team' }));
     expect(await team.findByText('Snover')).toBeInTheDocument();
-    expect(team.getByText('HP 5/5')).toBeInTheDocument();
+    expect(team.getByText('HP: 5/5')).toBeInTheDocument();
+    // The rank is on the Pokémon's own sheet, not in the team list.
+    expect(team.queryByText('Rookie')).not.toBeInTheDocument();
     expect(team.getByText('Abomasite')).toBeInTheDocument();
     expect(team.getByRole('link', { name: /Snover/ })).toHaveAttribute(
       'href',
@@ -74,7 +76,7 @@ describe('the trainer team', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Box' }));
     await userEvent.click(await screen.findByRole('link', { name: 'Open trainer sheet' }));
     const after = within(await screen.findByRole('region', { name: 'Team' }));
-    expect(await after.findByText('HP 4/5')).toBeInTheDocument();
+    expect(await after.findByText('HP: 4/5')).toBeInTheDocument();
   });
 
   it('a party member missing from the dataset is listed by name', async () => {
@@ -82,7 +84,7 @@ describe('the trainer team', () => {
     await renderApp('#/box/trainer');
     const team = within(await screen.findByRole('region', { name: 'Team' }));
     expect(await team.findByText('Missingmon')).toBeInTheDocument();
-    expect(team.getByText('HP ?')).toBeInTheDocument();
+    expect(team.getByText('HP: ?')).toBeInTheDocument();
   });
 
   it('an empty party says so', async () => {

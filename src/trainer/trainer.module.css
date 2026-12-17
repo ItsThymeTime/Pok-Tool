@@ -77,3 +77,50 @@
     gap: 4px;
   }
 }
+
+/* The team on the trainer sheet: sprite, name (and held item), then HP. */
+.team {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.memberText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.memberName {
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memberItem {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.memberHp {
+  margin-left: auto;
+  flex: none;
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
