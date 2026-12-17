@@ -193,20 +193,22 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
 - **Rules for random picks** (decided by Colton 2026-12-10). Every number below is a named variable in `src/rules/`.
   - **Megas are never picked at random.** The GM can still choose one by name.
   - **Each species has a set of ranks it can be randomly generated at, each with its own odds.** Rank order: Starter, Rookie, Standard, Advanced, Expert, Ace, Master, Champion.
-    - **Legendaries:** from **one rank below** their suggested rank up to the top rank, each equally likely (`LEGENDARY_RANK_OFFSET_BELOW = 1`). Example: Mewtwo's suggested rank is Ace, so a random Mewtwo is Expert, Ace, Master or Champion at 25% each.
-    - **All other species:** **one rank below to one rank above** their suggested rank (`STANDARD_RANK_SPREAD = 1`), weighted toward the suggested rank (`SUGGESTED_RANK_WEIGHT = 60%`, `ADJACENT_RANK_WEIGHT = 20%` each side). Example: a Standard-rank species is Rookie 20% · Standard 60% · Advanced 20%.
+    - **Every species, Legendaries included** (Colton, 2026-12-16; this replaces the separate Legendary rule): **one rank below to one rank above** their suggested rank (`STANDARD_RANK_SPREAD = 1`), weighted toward the suggested rank (`SUGGESTED_RANK_WEIGHT = 60%`, `ADJACENT_RANK_WEIGHT = 20%` each side). Example: a Standard-rank species is Rookie 20% · Standard 60% · Advanced 20%, and Mewtwo (Ace) is Expert 20% · Ace 60% · Master 20%.
     - *Edge case (decided):* when the suggested rank is Starter or Champion, there's no rank on one side. The missing side's weight **goes to the suggested rank**: Starter 80% · Rookie 20%; Master 20% · Champion 80%.
   - *Random Pokémon at a chosen rank:* every non-Mega species whose rank set includes the chosen rank can appear. Regional variants and other non-Mega forms count.
     - **Weighted toward species whose suggested rank is the chosen rank** (decided). Each species' chance of being picked is proportional to its own odds of having that rank, using the same weight variables as above.
     - So for "random Rookie" (counted from the current dataset), a suggested-Rookie species has weight 60 and a suggested-Standard one has 20. Suggested-Starter species also have 20, because Rookie is their rank above.
     - The result is roughly 69% suggested-Rookie, 21% suggested-Standard and 10% suggested-Starter, against about 42% / 38% / 19% if every species had an equal chance.
-    - A Legendary's weight is its own equal share of its rank range.
   - *Chosen Pokémon, random rank:* roll that species' rank using the odds above.
-  - *Everything random:* pick the species first (every non-Mega species equally likely), then roll its rank using the odds above (decided).
+  - **Never picked at random** (Colton, 2026-12-16), though the GM can choose them by name: Megas; Primal Groudon and Kyogre, Ultra Burst Necrozma, Crowned Zacian and Zamazenta, Battle Bond Greninja; the Egg entry; and the forms that appear mid-battle (Blade Aegislash, Zen Darmanitan in both kinds, Core Minior, Swarm Wishiwashi, No Ice Eiscue, Hero Palafin, Pirouette Meloetta, Terastal and Stellar Terapagos, Eternamax Eternatus). The list is `GENERATOR_EXCLUDED_IDS`.
+  - *Everything random:* pick the species first (every allowed species equally likely), then roll its rank using the odds above (decided).
   - *Chosen Pokémon and chosen rank:* always allowed, even outside the species' usual ranks, and Megas can be chosen this way (decided). **The rolled stats still follow that rank's rules.** For example, an Advanced Pokémon never gets more skill points per skill than the Advanced skill limit allows.
-- Output: the same complete sheet as Phase 3, **rules-legal** for the rank, with every number drawn from `src/rules/`. Nature, ability, attribute/skill spread and moves are chosen randomly within `src/rules/` limits.
-- Actions: re-roll, export (same format as Phase 3), send to own Box, copy as text.
-- Optional: generate several at once for an encounter.
+- Output: the same complete sheet as Phase 3, **rules-legal** for the rank, with every number drawn from `src/rules/`. Design: `2026-12-16-phase-4-generator-design.md`.
+  - **Two stat modes** (Colton, 2026-12-16), Random (the default) and Optimized. Both set the attributes, skills and moves. Random spreads every point at random. Optimized picks moves that make sense together first (a Physical or Special lean, its own types first, at most a third support moves), then gives the attribute, skill and social points to what those moves roll.
+  - Moves: as many as it can know, from its rank or lower, with at least one damaging move if it has one. Nature at random; ability from Ability 1 and 2 only. **Happiness 2, Loyalty 1**, a newly caught Pokémon (p.103).
+  - **The GM can edit the result** in the full sheet before sending it on (Evolve, the Battle form row and Release are hidden). It's held in memory and lost on reload.
+- Actions: re-roll, export (same format as Phase 3), send to own Box, copy as text. **A Mega sent to the Box arrives as its normal form**; exported, it stays a Mega.
+- **One Pokémon at a time** (Colton, 2026-12-16). Generating several for an encounter is left for later.
 - **Exit:** the GM can stat a wild Pokémon in seconds.
 
 ### Phase 5 — Polish & group feedback
@@ -242,7 +244,7 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
 6. Players can create and export a trainer sheet, p.42–43 (Phase 3).
 7. Random generation (Phase 4):
    - no random Megas, though they can be chosen by name
-   - Legendaries: one rank below their suggested rank and up, equal odds
+   - ~~Legendaries: one rank below their suggested rank and up, equal odds~~ (replaced 2026-12-16: Legendaries use the same rule as other species)
    - other species: one rank either side of their suggested rank, 60/20/20; at Starter/Champion the missing 20% goes to the suggested rank (80/20)
    - fully random picks the species first
    - choosing both the Pokémon and the rank skips the species' usual ranks, but stats always follow that rank's rules
@@ -263,5 +265,13 @@ Each phase ends in something deployed and usable. The phases are ordered so the 
    - Forms triggered by an ability in battle, and Eternamax, use Change Form.
    - A Pokémon may out-rank its trainer, with a warning. Point budgets can't be overspent, and Training Points can't go negative.
    - The type chart is the main games' chart. 3 boxes × 30 slots, with no way to add boxes. One held item. No gender or shiny.
+
+**Decided by Colton (2026-12-16), Phase 4:**
+11. Every species, Legendaries included, uses one rank either side of its suggested rank at 20 / 60 / 20.
+12. Two stat modes, Random and Optimized; Optimized picks the moves first and fits the stats to them. Its meaning of "moves that make sense together" was confirmed on 2026-12-17.
+13. Happiness 2 and Loyalty 1 for a generated Pokémon (p.103). Ability from Ability 1 and 2 only.
+14. Never picked at random: Megas, the switch forms, the Egg and the mid-battle forms (listed in Phase 4).
+15. The GM can edit the result before sending it to the Box. A Mega sent to the Box arrives as its normal form.
+16. One Pokémon at a time.
 
 **Still open:** nothing blocking.

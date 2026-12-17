@@ -46,13 +46,13 @@
   Comment each as a generator choice (design 2026-12-16), not a corebook rule.
 - `characters.ts`: `CAUGHT_HAPPINESS = 2` and `CAUGHT_LOYALTY = 1` (p.103), next to the starter values.
 
-- [ ] **Step 1: Write the failing tests.** In `rules.test.ts`, change the `generator weights (spec Phase 4)` test to drop `LEGENDARY_RANK_OFFSET_BELOW`, and add `CAUGHT_HAPPINESS` 2 and `CAUGHT_LOYALTY` 1. Create `generator.test.ts`, which reads the real dataset the way `forms.test.ts` does (copy its `datasetIds` helper and timeout), with:
+- [x] **Step 1: Write the failing tests.** In `rules.test.ts`, change the `generator weights (spec Phase 4)` test to drop `LEGENDARY_RANK_OFFSET_BELOW`, and add `CAUGHT_HAPPINESS` 2 and `CAUGHT_LOYALTY` 1. Create `generator.test.ts`, which reads the real dataset the way `forms.test.ts` does (copy its `datasetIds` helper and timeout), with:
   - `every excluded id is in the dataset`
   - `the excluded list includes every switch form`
-- [ ] **Step 2:** Run `npx vitest run src/rules`. Expected: FAIL (missing exports).
-- [ ] **Step 3: Implement** the values above. Remove `LEGENDARY_RANK_OFFSET_BELOW` from the imports in `rules.test.ts`.
-- [ ] **Step 4:** Run `npx vitest run src/rules && npm run lint`. Expected: PASS, no lint errors.
-- [ ] **Step 5: Commit** `feat(rules): generator values for phase 4`.
+- [x] **Step 2:** Run `npx vitest run src/rules`. Expected: FAIL (missing exports).
+- [x] **Step 3: Implement** the values above. Remove `LEGENDARY_RANK_OFFSET_BELOW` from the imports in `rules.test.ts`.
+- [x] **Step 4:** Run `npx vitest run src/rules && npm run lint`. Expected: PASS, no lint errors.
+- [x] **Step 5: Commit** `feat(rules): generator values for phase 4`.
 
 ### Task 2: Rank odds and the species pick
 
@@ -73,7 +73,7 @@
     - `randomPool(index: readonly PokemonSummary[]): PokemonSummary[]`: drops Megas (`isMega`) and `GENERATOR_EXCLUDED_IDS`
     - `pickTarget(index: readonly PokemonSummary[], input: { speciesId: string | null; rank: Rank | null }, rng: Rng): { summary: PokemonSummary; rank: Rank } | null`. With `speciesId` set, it finds that species in the full index (Megas and excluded ones included) and rolls the rank only when `rank` is null. With `speciesId` null and `rank` null, every species in `randomPool` is equally likely, then its rank is rolled. With only `rank` set, species are weighted by `rankOdds(s.suggestedRank)[rank]`. Null when nothing fits.
 
-- [ ] **Step 1: Write the failing tests** in `generator.test.ts`:
+- [x] **Step 1: Write the failing tests** in `generator.test.ts`:
   - `rankOdds: a Standard species is 20 / 60 / 20`: `{ Rookie: 20, Standard: 60, Advanced: 20 }`, and every other rank 0
   - `rankOdds: Starter is 80 / 20 and Champion is 20 / 80`
   - `rankOdds: a Legendary uses the same rule` (the function takes only the rank, so this checks Ace → Expert 20, Ace 60, Master 20)
@@ -83,10 +83,10 @@
   - `a chosen rank weights species by their own odds`: one Rookie-, one Standard- and one Starter-suggested species, rank Rookie, 3,000 seeded picks. They come out at 60% / 20% / 20%, each within 3 percentage points.
   - `a chosen Pokémon and rank are kept as they are` (Starter-suggested species at Master)
   - `a rank nobody can have gives null`
-- [ ] **Step 2:** Run `npx vitest run src/game/generator.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** `rankOdds` gives the suggested rank `SUGGESTED_RANK_WEIGHT`. Each rank within `STANDARD_RANK_SPREAD` on either side gets `ADJACENT_RANK_WEIGHT`, and the weight of a side that falls off the end of `RANKS` is added to the suggested rank.
-- [ ] **Step 4:** Run `npx vitest run src/game/generator.test.ts && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(game): generator rank odds and species pick`.
+- [x] **Step 2:** Run `npx vitest run src/game/generator.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** `rankOdds` gives the suggested rank `SUGGESTED_RANK_WEIGHT`. Each rank within `STANDARD_RANK_SPREAD` on either side gets `ADJACENT_RANK_WEIGHT`, and the weight of a side that falls off the end of `RANKS` is added to the suggested rank.
+- [x] **Step 4:** Run `npx vitest run src/game/generator.test.ts && npm run lint`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(game): generator rank odds and species pick`.
 
 ### Task 3: The Random build
 
@@ -107,7 +107,7 @@
   - `generatePokemon(input: GenerateInput, rng: Rng): PokemonSheet`: this task implements only `mode: 'random'` (base sheet, then attributes, then skills, then social, then moves up to `maxMovesKnown(Insight after attributes)`). `'optimized'` calls `generateOptimized` from Task 4; until then it throws.
 - Produces (`src/test/legal.ts`): `legalProblems(sheet: PokemonSheet, species: PokemonRecord, moves: readonly MoveRecord[]): string[]`, which returns [] when the sheet keeps every rule. Checks: each budget's `spent ≤ total`; each attribute ≤ its cap; each skill ≤ the skill limit; each social attribute ≤ `SOCIAL_ATTRIBUTE_LIMIT`; `moves.length ≤ maxMoves`; every move is in `learnableMoves`; no move twice; at least one damaging move when `learnableMoves` has one; the ability is in `Ability1` / `Ability2`; Happiness 2 and Loyalty 1.
 
-- [ ] **Step 1: Write the failing tests** in `generatorBuild.test.ts`, with hand-made records like `pokemonSheet.test.ts` does:
+- [x] **Step 1: Write the failing tests** in `generatorBuild.test.ts`, with hand-made records like `pokemonSheet.test.ts` does:
   - `learnableMoves stops at the rank and matches names loosely` (`FIre Blast` and `Strength ` resolve; a Standard move is left out at Rookie; an unknown name is skipped)
   - `isDamaging`: `Physical`, `Special`, `Physical/Special` and `Support/Physical/Special` → true; `Support` → false
   - `a random build is legal at every rank` (200 seeds × every rank: `legalProblems` is `[]`)
@@ -117,10 +117,10 @@
   - `a species with fewer moves than slots gets all of them`
   - `the ability never comes from hidden or event abilities` (500 seeds)
   - `two seeds give different builds` (sanity check)
-- [ ] **Step 2:** Run `npx vitest run src/game/generatorBuild.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Spend points through `changeAttribute` / `changeSkill` / `changeSocial` from `pokemonSheet.ts`, so the limits are the sheet's own. Pick only among choices whose step returns `ok`.
-- [ ] **Step 4:** Run `npx vitest run src/game && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(game): random generator build`.
+- [x] **Step 2:** Run `npx vitest run src/game/generatorBuild.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** Spend points through `changeAttribute` / `changeSkill` / `changeSocial` from `pokemonSheet.ts`, so the limits are the sheet's own. Pick only among choices whose step returns `ok`.
+- [x] **Step 4:** Run `npx vitest run src/game && npm run lint`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(game): random generator build`.
 
 ### Task 4: The Optimized build
 
@@ -160,7 +160,7 @@ then, while slots remain, take more from G1, G2, G4, then S; random within each 
 
 A field with a choice (`Strength/Dexterity`, `Channel/Nature`, `Tough/Cute`) counts toward the option the Pokémon is currently higher in. A field that names nothing in the list (`Will`, `SameAsBaseMove`, `Empathy`, `''`) is ignored. When nothing used is left below its limit, attributes go down `OPTIMIZED_ATTRIBUTE_FALLBACK` and skills down `OPTIMIZED_SKILL_FALLBACK`; after those, the rest go at random. Leftover social points go at random.
 
-- [ ] **Step 1: Write the failing tests** in `generatorOptimized.test.ts`:
+- [x] **Step 1: Write the failing tests** in `generatorOptimized.test.ts`:
   - `lean follows the higher max` (MaxSpecial 5 vs MaxStrength 3 → Special); `a tied max leans to the category with more moves`
   - `optimized moves are mostly damaging moves of the lean, STAB first`: 6 slots, a pool with 3 STAB special, 3 other special, 3 physical and 3 support moves gives the 3 STAB special moves, 1 other special and 2 support (`floor(6 / 3)`), with no physical move
   - `when the lean runs out, the other category fills in before extra support`
@@ -170,10 +170,10 @@ A field with a choice (`Strength/Dexterity`, `Channel/Nature`, `Tough/Cute`) cou
   - `social points follow moves that roll a social attribute` (a Cute + Perform move at Rookie: Cute gets the social points while it has room)
   - `raised Insight adds more moves` (a species whose moves use Insight: final `moves.length === maxMovesKnown(final Insight)` when the pool is big enough)
   - `an optimized build is legal at every rank` (200 seeds × every rank, `legalProblems` is `[]`)
-- [ ] **Step 2:** Run `npx vitest run src/game/generatorOptimized.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement**, spending points through the same `change*` functions as Task 3.
-- [ ] **Step 4:** Run `npx vitest run src/game && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(game): optimized generator build`.
+- [x] **Step 2:** Run `npx vitest run src/game/generatorOptimized.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement**, spending points through the same `change*` functions as Task 3.
+- [x] **Step 4:** Run `npx vitest run src/game && npm run lint`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(game): optimized generator build`.
 
 ### Task 5: Mega to normal form, and Copy as text
 
@@ -201,16 +201,16 @@ Moves:
 ```
 With no nickname, the first line is `Snover, Standard`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `megaBaseId finds the Mega's normal form` (Abomasnow's family); `null for a non-Mega`
   - `megaToNormal keeps points that fit and cuts the rest`
   - `megaToNormal keeps the ability when the normal form has it, else picks Ability1 or Ability2`
   - `pokemonText matches the format` (a fixed sheet, comparing the whole string)
   - `pokemonText leaves out empty lines` (no skills above 0, no nature, a nickname)
-- [ ] **Step 2:** Run `npx vitest run src/game/generatorOutput.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4:** Run `npx vitest run src/game && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(game): mega to normal form and copy as text`.
+- [x] **Step 2:** Run `npx vitest run src/game/generatorOutput.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4:** Run `npx vitest run src/game && npm run lint`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(game): mega to normal form and copy as text`.
 
 ### Task 6: The GM screen: inputs, generate and edit
 
@@ -238,7 +238,7 @@ With no nickname, the first line is `Snover, Standard`.
 - Under it, the same sections as `PokemonSheetScreen` (Card, Vitals, Battle, Combat, Moves, Build, Bond) in the same two columns, fed by `useGeneratedView()`. No Release button.
 - When the attribute budget has points left and every attribute is at its cap: `Every attribute is at its limit.`
 
-- [ ] **Step 1: Write the failing tests** in `GmScreen.test.tsx` (`useFixtureData()`):
+- [x] **Step 1: Write the failing tests** in `GmScreen.test.tsx` (`useFixtureData()`):
   - `generates a chosen Pokémon at a chosen rank`: type `Snover`, pick `Advanced`, Generate. The sheet heading shows Snover, the mode line reads `Snover · Advanced · Random`, and the attribute budget is spent.
   - `a blank Pokémon and rank still generate` (`Math.random` mocked): the mode line reads `Random Pokémon · Random rank · Random`. The Pokémon is not the fixture's Mega.
   - `an unknown name disables Generate`: type `Snov`, and the message and the disabled button show.
@@ -246,10 +246,10 @@ With no nickname, the first line is `Snover, Standard`.
   - `the GM screen hides Evolve, the battle form row and Release`: Snover (which can evolve) shows no Evolve; the Abomasnow Mega shows no "Battle form" row.
   - `the result survives navigation and edits don't write the save`: seed a save, generate, press a + stepper, go to `#/dex` and back. The edited value is still there, and `readSave()` equals the seeded save.
   - `says when attribute points can't be spent`: a unit test of `cappedNotice` (true for a derived value with every attribute at its cap and points left; false when one has room, and false when no points are left). The screen shows `Every attribute is at its limit.` exactly when it's true.
-- [ ] **Step 2:** Run `npx vitest run src/gm`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Wrap the screen in `DataBoundary`, as the other screens do.
-- [ ] **Step 4:** Run `npx vitest run && npm run lint`. Expected: PASS, including every existing sheet test (they now get `saved: true`).
-- [ ] **Step 5: Commit** `feat(gm): generator screen with an editable result`.
+- [x] **Step 2:** Run `npx vitest run src/gm`. Expected: FAIL.
+- [x] **Step 3: Implement.** Wrap the screen in `DataBoundary`, as the other screens do.
+- [x] **Step 4:** Run `npx vitest run && npm run lint`. Expected: PASS, including every existing sheet test (they now get `saved: true`).
+- [x] **Step 5: Commit** `feat(gm): generator screen with an editable result`.
 
 ### Task 7: Actions: Re-roll, Send to Box, Export, Copy as text
 
@@ -270,7 +270,7 @@ With no nickname, the first line is `Snover, Standard`.
 - **Export:** `<ExportButton content={pokemonContent(sheet)}>Export</ExportButton>`. A Mega exports as a Mega.
 - **Copy as text:** `navigator.clipboard.writeText(pokemonText(…))`, then `Copied.`. When the clipboard is missing or refuses: `Couldn't copy: your browser blocked it.`
 
-- [ ] **Step 1: Write the failing tests** in `GmActions.test.tsx` (`useFixtureData()`):
+- [x] **Step 1: Write the failing tests** in `GmActions.test.tsx` (`useFixtureData()`):
   - `send to box saves the build`: generate Snover at Rookie, then Send. `readSave()` (in `waitFor`) has one Pokémon with the same species, rank, attribute points, skills and moves; "Sent to Party" and "Open sheet" show.
   - `send twice adds a copy with a new uid`
   - `a Mega arrives in the Box as its normal form`: Abomasnow (Mega Form) gives a saved species `abomasnow`, with its attribute points within Abomasnow's limits.
@@ -278,10 +278,10 @@ With no nickname, the first line is `Snover, Standard`.
   - `re-roll replaces the result` (`Math.random` mocked to two sequences: the uid or the build changes)
   - `export downloads a Pokémon file` (replace `files.download` as the `src/backup/` tests do; the file's `kind` is `pokemon`)
   - `copy as text writes the summary` (stub `navigator.clipboard.writeText`; its argument starts with `Snover, Rookie`); `copy shows a message when blocked`
-- [ ] **Step 2:** Run `npx vitest run src/gm`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4:** Run `npx vitest run && npm run lint`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(gm): re-roll, send to box, export and copy as text`.
+- [x] **Step 2:** Run `npx vitest run src/gm`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4:** Run `npx vitest run && npm run lint`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(gm): re-roll, send to box, export and copy as text`.
 
 ### Task 8: Real-data sweep, docs and the browser check
 
@@ -289,10 +289,10 @@ With no nickname, the first line is `Snover, Standard`.
 - Create: `src/game/generator.real.test.ts`
 - Modify: `CLAUDE.md`, `docs/superpowers/specs/2026-12-10-poketool-roadmap-design.md`, `docs/superpowers/plans/2026-12-16-phase-4-generator.md` (tick the boxes)
 
-- [ ] **Step 1: Write the sweep test** with `useRealData()`. Read `pokemon-index.json`, every `pokemon/<file>.json` and `moves.json` from `outDir`. For every species, every rank and both modes, with one seed each, `legalProblems` is `[]`. Also check that 2,000 fully random picks (`pickTarget` with both inputs null) never return a Mega or an id in `GENERATOR_EXCLUDED_IDS`. Give the test the real-data build timeout.
-- [ ] **Step 2:** Run `npx vitest run src/game/generator.real.test.ts`. Expected: PASS. If a species fails, fix the generator, not the test, unless the dataset itself is broken; report that to Colton as a dataset quirk.
-- [ ] **Step 3: Update the docs.**
+- [x] **Step 1: Write the sweep test** with `useRealData()`. Read `pokemon-index.json`, every `pokemon/<file>.json` and `moves.json` from `outDir`. For every species, every rank and both modes, with one seed each, `legalProblems` is `[]`. Also check that 2,000 fully random picks (`pickTarget` with both inputs null) never return a Mega or an id in `GENERATOR_EXCLUDED_IDS`. Give the test the real-data build timeout.
+- [x] **Step 2:** Run `npx vitest run src/game/generator.real.test.ts`. Expected: PASS. If a species fails, fix the generator, not the test, unless the dataset itself is broken; report that to Colton as a dataset quirk.
+- [x] **Step 3: Update the docs.**
   - `CLAUDE.md`: an `src/gm/` entry (the provider is in the shell, the result is held in memory and lost on reload, `SheetView.saved`, sending a Mega gives its normal form), and a line in Layout naming `generator*.ts` under `src/game/`.
   - The roadmap's Phase 4 and decisions log: Legendaries use 20/60/20 now; the Random and Optimized modes; Happiness 2 and Loyalty 1; the excluded list; editable results; a Mega sent to the Box arrives as its normal form; one at a time (all Colton, 2026-12-16).
-- [ ] **Step 4: Full check:** `npm test && npm run lint && npm run build`. Expected: all pass. Then `npm run preview` and a browser pass with `playwright-core` driving the installed Edge: generate blank/blank, Pikachu at Rookie in both modes, and Mewtwo at Expert. Edit a value, send to the Box, and open the sheet from the link.
-- [ ] **Step 5: Commit** `test(gm): real-data generator sweep; docs: phase 4 notes`, staging `src/game/generator.real.test.ts`, `CLAUDE.md`, the roadmap and this plan by path.
+- [x] **Step 4: Full check:** `npm test && npm run lint && npm run build`. Expected: all pass. Then `npm run preview` and a browser pass with `playwright-core` driving the installed Edge: generate blank/blank, Pikachu at Rookie in both modes, and Mewtwo at Expert. Edit a value, send to the Box, and open the sheet from the link.
+- [x] **Step 5: Commit** `test(gm): real-data generator sweep; docs: phase 4 notes`, staging `src/game/generator.real.test.ts`, `CLAUDE.md`, the roadmap and this plan by path.
