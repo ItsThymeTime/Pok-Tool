@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { useFixtureData } from '../test/fixtureData';
@@ -41,5 +41,32 @@ describe('Options', () => {
     await waitFor(async () => expect((await readSave()).options.lethalDamage).toBe(true));
     await userEvent.click(box);
     await waitFor(async () => expect((await readSave()).options.lethalDamage).toBe(false));
+  });
+
+  it('About credits Pokérole and the dataset, with the data version', async () => {
+    await renderApp('#/options');
+    const about = within(await screen.findByRole('region', { name: 'About' }));
+    expect(about.getByRole('link', { name: 'Pokérole Project' })).toHaveAttribute(
+      'href',
+      'https://www.pokeroleproject.com/',
+    );
+    expect(about.getByRole('link', { name: 'Pokérole Dataset' })).toHaveAttribute(
+      'href',
+      'https://github.com/Pokerole-Software-Development/Pokerole-Data',
+    );
+    // The fixture data is built from commit "testsha".
+    expect(about.getByRole('link', { name: 'testsha' })).toHaveAttribute(
+      'href',
+      'https://github.com/Pokerole-Software-Development/Pokerole-Data/tree/testsha',
+    );
+    expect(about.getByText(/11 Pokémon/)).toBeInTheDocument();
+    expect(about.getByText(/isn't affiliated with or endorsed by/)).toBeInTheDocument();
+  });
+
+  it('About comes after the options', async () => {
+    await renderApp('#/options');
+    const about = await screen.findByRole('region', { name: 'About' });
+    const defense = screen.getByRole('group', { name: 'Defense (p.27)' });
+    expect(defense.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

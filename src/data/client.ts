@@ -13,6 +13,8 @@ import type {
 } from './records.ts';
 import type { AbilityHolder, MoveLearner, PokemonSummary } from './types.ts';
 
+/** The community Pokérole Dataset on GitHub (the `Pokerole-Data` submodule). */
+export const DATASET_REPO = 'https://github.com/Pokerole-Software-Development/Pokerole-Data';
 const DATASET_RAW = 'https://raw.githubusercontent.com/Pokerole-Software-Development/Pokerole-Data';
 
 const cache = new Map<string, Promise<unknown>>();

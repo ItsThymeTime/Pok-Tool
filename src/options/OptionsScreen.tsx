@@ -4,6 +4,7 @@ import { useSave } from '../save/SaveContext';
 import { DataBoundary } from '../dex/DataBoundary';
 import dex from '../dex/dex.module.css';
 import { backupHref } from '../dex/links';
+import { About } from './About';
 
 const DEFENSE_LABELS: Record<DefenseOption, string> = {
   'vitality-both': 'Option 1: Defense and Sp. Defense both use Vitality',
@@ -41,7 +42,7 @@ function OptionsForm() {
   );
 }
 
-/** Optional rules for the group. Changes save at once. */
+/** Optional rules for the group (changes save at once), then About. */
 export function OptionsScreen() {
   return (
     <section>
@@ -54,6 +55,9 @@ export function OptionsScreen() {
           Backup
         </Link>
       </p>
+      <DataBoundary>
+        <About />
+      </DataBoundary>
     </section>
   );
 }

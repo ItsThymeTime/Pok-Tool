@@ -1,0 +1,5 @@
+/* The About section's links, in the theme's accent instead of the browser's blue. */
+.about a {
+  color: var(--accent);
+  font-weight: 600;
+}
