@@ -62,6 +62,18 @@ describe('the Box screen', () => {
     expect(await screen.findByRole('region', { name: 'Box 1' })).toBeInTheDocument();
   });
 
+  it('two quick taps on Previous box move two boxes', async () => {
+    seedSave({ pokemon: [mon('a', 'First', { area: 'party', index: 0 })] });
+    await renderApp('#/box?box=2');
+    await screen.findByRole('region', { name: 'Box 2' });
+    const previous = screen.getByRole('button', { name: 'Previous box' });
+    // Both clicks land before React re-renders, so the second can't read the new box from the screen.
+    previous.click();
+    previous.click();
+    expect(await screen.findByRole('region', { name: 'Box 3' })).toBeInTheDocument();
+    expect(window.location.hash).toContain('box=3');
+  });
+
   it('the box param opens that box', async () => {
     seedSave({ pokemon: [mon('a', 'First', { area: 'party', index: 0 })] });
     await renderApp('#/box?box=3');

@@ -1,4 +1,4 @@
-import { use, useMemo, useState } from 'react';
+import { use, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { loadMeta, loadPokemonIndex } from '../data/client';
 import { backupHref } from '../dex/links';
@@ -36,7 +36,17 @@ export function BoxView() {
   // A selected Pokémon that's gone (released in another screen) is no selection.
   const selected = data.pokemon.find((p) => p.uid === selectedUid);
 
-  const showBox = (next: number) => update({ box: boxParam((next + BOX_COUNT) % BOX_COUNT) });
+  // The box last asked for. Two quick taps can both land before the screen re-renders,
+  // so Previous and Next step from this, not from the box on screen.
+  const requestedBox = useRef(box);
+  useLayoutEffect(() => {
+    requestedBox.current = box;
+  }, [box]);
+  const showBox = (next: number) => {
+    requestedBox.current = (next + BOX_COUNT) % BOX_COUNT;
+    update({ box: boxParam(requestedBox.current) });
+  };
+  const stepBox = (step: number) => showBox(requestedBox.current + step);
   const select = (uid: string | null) => {
     setSelectedUid(uid);
     setMessage('');
@@ -99,8 +109,8 @@ export function BoxView() {
               name={boxName(box, data.boxNames)}
               pokemon={data.pokemon.filter((p) => p.slot.area === 'box' && p.slot.box === box)}
               summaries={summaries}
-              onPrevious={() => showBox(box - 1)}
-              onNext={() => showBox(box + 1)}
+              onPrevious={() => stepBox(-1)}
+              onNext={() => stepBox(1)}
               onRename={(name) => renameBox(box, name)}
               actions={actions}
             />
