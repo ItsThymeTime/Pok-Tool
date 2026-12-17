@@ -12,15 +12,8 @@ import sheetStyles from '../sheet/sheet.module.css';
 import { displayName } from '../sheet/useSheet';
 import styles from './backup.module.css';
 import { ExportButton } from './ExportButton';
-import { parseExport, saveContent, type ParseResult, type PortablePokemon } from './file';
+import { parseExport, REFUSED, saveContent, type ParseResult, type PortablePokemon } from './file';
 import { hasContent, saveSummary } from './summary';
-
-const REFUSED: Record<Extract<ParseResult, { ok: false }>['reason'], string> = {
-  'not-poketool': "That isn't a PokéTool file.",
-  newer:
-    'That file is from a newer version of PokéTool. Reload the page to update, then try again.',
-  damaged: 'That file is damaged, so nothing was imported.',
-};
 
 interface ChoiceProps {
   /** Ends the choice, with what happened. */

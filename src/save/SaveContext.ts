@@ -62,6 +62,11 @@ export interface SaveContextValue {
   actions: Omit<SaveApi, 'data' | 'saveError'>;
   /** Load the save again, if it failed in a way a retry can fix; otherwise does nothing. */
   retryLoad(): void;
+  /**
+   * Writes a full save from a backup file over a save that failed validation, then loads it.
+   * Rejects, changing nothing, if the write fails.
+   */
+  replaceBrokenSave(next: SaveData, exportedAt: string): Promise<void>;
 }
 
 export const SaveContext = createContext<SaveContextValue | null>(null);
@@ -95,4 +100,9 @@ const noRetry = () => {};
 /** Retry loading the save (a no-op when there's no SaveProvider, or a retry can't help). */
 export function useRetrySaveLoad(): () => void {
   return useContext(SaveContext)?.retryLoad ?? noRetry;
+}
+
+/** Replaces a save that failed validation (see SaveContextValue); null without a SaveProvider. */
+export function useReplaceBrokenSave(): SaveContextValue['replaceBrokenSave'] | null {
+  return useContext(SaveContext)?.replaceBrokenSave ?? null;
 }

@@ -29,6 +29,8 @@ interface Session {
   saveError(): Error | null;
   /** Whether loading failed in a way that loading again might fix (storage, not validation). */
   canRetryLoad(): boolean;
+  /** Whether the save loaded but failed validation. */
+  isBroken(): boolean;
   /** Whether another tab has written the save since this one loaded it. */
   changedElsewhere(): boolean;
   /** Calls `listener` when saveError or changedElsewhere changes; returns the unsubscribe. */
@@ -47,8 +49,13 @@ async function readStore(store: SaveStore): Promise<SaveData> {
   if (raw === undefined) return emptySave();
   const parsed = saveSchema.safeParse(raw);
   // Never retried, and never written over.
-  if (!parsed.success) throw new SaveLoadError(false, parsed.error);
+  if (!parsed.success) throw new SaveLoadError(false, parsed.error, raw);
   return parsed.data;
+}
+
+/** A save from a file: its backup date is the file's, so nothing is waiting to be backed up. */
+function importedSave({ backup: _, ...next }: SaveData, exportedAt?: string): SaveData {
+  return { ...next, ...(exportedAt !== undefined && { backup: { exportedAt } }) };
 }
 
 function createSession(store: SaveStore): Session {
@@ -57,6 +64,7 @@ function createSession(store: SaveStore): Session {
   let saveError: Error | null = null;
   let changedElsewhere = false;
   let canRetryLoad = false;
+  let broken = false;
   let askedToKeep = false;
   const listeners = new Set<() => void>();
   const notify = () => {
@@ -77,7 +85,10 @@ function createSession(store: SaveStore): Session {
   loaded.then(
     (save) => (data = save),
     // Shown by useSave(); only remember whether a retry could help.
-    (error: unknown) => (canRetryLoad = error instanceof SaveLoadError && error.canRetry),
+    (error: unknown) => {
+      canRetryLoad = error instanceof SaveLoadError && error.canRetry;
+      broken = error instanceof SaveLoadError && !error.canRetry;
+    },
   );
   return {
     loaded,
@@ -112,6 +123,7 @@ function createSession(store: SaveStore): Session {
     },
     saveError: () => saveError,
     canRetryLoad: () => canRetryLoad,
+    isBroken: () => broken,
     changedElsewhere: () => changedElsewhere,
     subscribe(listener) {
       listeners.add(listener);
@@ -224,8 +236,7 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
         return { ok: true, uid, slot };
       },
       importTrainer: (trainer) => change({ ...session.current(), trainer }),
-      replaceSave: ({ backup: _, ...next }, exportedAt) =>
-        write({ ...next, ...(exportedAt !== undefined && { backup: { exportedAt } }) }),
+      replaceSave: (next, exportedAt) => write(importedSave(next, exportedAt)),
       markExported: (at) => write({ ...session.current(), backup: { exportedAt: at } }),
       snoozeBackup: (until) => {
         const save = session.current();
@@ -242,9 +253,31 @@ export function SaveProvider({ store, children }: { store: SaveStore; children: 
     }
   }, [store]);
 
+  /**
+   * Writes a backup over a save that failed validation, then loads it in a fresh session.
+   * Rejects, changing nothing, when the write fails or the save isn't one that failed validation.
+   */
+  const replaceBrokenSave = useCallback(
+    async (next: SaveData, exportedAt: string) => {
+      if (!sessions.get(store)?.isBroken()) throw new Error('The save is not broken');
+      await store.save(importedSave(next, exportedAt));
+      sessions.delete(store);
+      setLoadAttempt((n) => n + 1);
+    },
+    [store],
+  );
+
   const value = useMemo(
-    () => ({ loaded: session.loaded, data, saveError, changedElsewhere, actions, retryLoad }),
-    [session, data, saveError, changedElsewhere, actions, retryLoad],
+    () => ({
+      loaded: session.loaded,
+      data,
+      saveError,
+      changedElsewhere,
+      actions,
+      retryLoad,
+      replaceBrokenSave,
+    }),
+    [session, data, saveError, changedElsewhere, actions, retryLoad, replaceBrokenSave],
   );
   return <SaveContext value={value}>{children}</SaveContext>;
 }

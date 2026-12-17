@@ -1,5 +1,6 @@
 import { Component, Suspense, useState, type ReactNode } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
+import { ReplaceBrokenSave } from '../backup/ReplaceBrokenSave';
 import { clearDataCache } from '../data/client';
 import { useRetrySaveLoad } from '../save/SaveContext';
 import { SaveLoadError } from '../save/saveLoadError';
@@ -9,6 +10,8 @@ import { isSearchEdit } from './useUrlState';
 interface CatcherProps {
   children: ReactNode;
   onRetry: () => void;
+  /** Starts the screen again, once a broken save has been replaced. */
+  onReplaced: () => void;
 }
 
 class ErrorCatcher extends Component<CatcherProps, { error: Error | null }> {
@@ -30,10 +33,12 @@ class ErrorCatcher extends Component<CatcherProps, { error: Error | null }> {
               ? "The browser's storage didn't answer."
               : "It isn't in a form this version of PokéTool can read, so it's been left as it is."}
           </p>
-          {error.canRetry && (
+          {error.canRetry ? (
             <button type="button" className={styles.chip} onClick={this.props.onRetry}>
               Retry
             </button>
+          ) : (
+            <ReplaceBrokenSave saved={error.saved} onReplaced={this.props.onReplaced} />
           )}
         </div>
       );
@@ -74,7 +79,11 @@ export function DataBoundary({ children }: { children: ReactNode }) {
   };
   return (
     // A new page or a retry starts with a fresh boundary.
-    <ErrorCatcher key={`${screenKey}#${attempt}`} onRetry={retry}>
+    <ErrorCatcher
+      key={`${screenKey}#${attempt}`}
+      onRetry={retry}
+      onReplaced={() => setAttempt((n) => n + 1)}
+    >
       <Suspense
         fallback={
           <p className={styles.status} role="status">

@@ -5,10 +5,13 @@ export class SaveLoadError extends Error {
    * save loaded but failed validation: it's left as it is, and loading again can't help.
    */
   readonly canRetry: boolean;
+  /** The stored save as it was read, when it failed validation (so the player can keep a copy). */
+  readonly saved: unknown;
 
-  constructor(canRetry: boolean, cause: unknown) {
+  constructor(canRetry: boolean, cause: unknown, saved?: unknown) {
     super("Your saved Pokémon couldn't be opened.", { cause });
     this.name = 'SaveLoadError';
     this.canRetry = canRetry;
+    this.saved = saved;
   }
 }

@@ -43,3 +43,8 @@
   margin: 0;
   font-weight: 600;
 }
+
+/* Actions on a centred message, such as the error screen for a save that can't be opened. */
+.centred {
+  justify-content: center;
+}

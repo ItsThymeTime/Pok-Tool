@@ -23,6 +23,14 @@ export type ParseResult =
   | { ok: true; content: ExportContent; exportedAt: string }
   | { ok: false; reason: 'not-poketool' | 'newer' | 'damaged' };
 
+/** Why a file was refused, in the player's words. */
+export const REFUSED: Record<Extract<ParseResult, { ok: false }>['reason'], string> = {
+  'not-poketool': "That isn't a PokéTool file.",
+  newer:
+    'That file is from a newer version of PokéTool. Reload the page to update, then try again.',
+  damaged: 'That file is damaged, so nothing was imported.',
+};
+
 export function pokemonContent(sheet: PokemonSheet): ExportContent {
   const { slot: _, ...data } = sheet;
   return { kind: 'pokemon', data };
@@ -128,7 +136,12 @@ function label(content: ExportContent): string[] {
 
 /** For example `poketool-frosty-2026-12-16.json`, with the player's own date. */
 export function fileName(content: ExportContent, at: Date): string {
+  return datedFileName(label(content), at);
+}
+
+/** `poketool-<label parts>-<date>.json`, with the player's own date; empty parts are left out. */
+export function datedFileName(labels: string[], at: Date): string {
   const two = (n: number) => String(n).padStart(2, '0');
   const date = [at.getFullYear(), two(at.getMonth() + 1), two(at.getDate())].join('-');
-  return `${[FORMAT, ...label(content), date].filter((part) => part !== '').join('-')}.json`;
+  return `${[FORMAT, ...labels, date].filter((part) => part !== '').join('-')}.json`;
 }
